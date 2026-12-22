@@ -1,0 +1,464 @@
+# Translation template
+# Copyright (C) 2026 DracoDesk Pro
+# This file is distributed under the same license as the DracoDesk Pro package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: DracoDesk Pro 1.0.0\n"
+"Report-Msgid-Bugs-To: https://dracodesk.com/support\n"
+"POT-Creation-Date: 2026-11-23T21:36:08+00:00\n"
+"PO-Revision-Date: 2026-11-23T21:36:08+00:00\n"
+"Last-Translator: DracoDesk Pro\n"
+"Language-Team: Translators\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: dracodesk\n"
+
+
+#: includes/rest/customer-coupons.php:154
+msgid "%1$d days and %2$d hours"
+msgstr ""
+
+#: includes/rest/customer-coupons.php:157
+msgid "%1$d hours and %2$d minutes"
+msgstr ""
+
+#: includes/rest/customer-coupons.php:160
+msgid "%d minutes"
+msgstr ""
+
+#: includes/woocommerce/coupon-categories-filter.php:331
+#: includes/woocommerce/coupon-categories-filter.php:332
+msgid "🎉 You got free shipping!"
+msgstr ""
+
+#: includes/password-reset/template-registry.php:42
+msgid "A professional business layout with your brand placed on the side."
+msgstr ""
+
+#: includes/password-reset/template-registry.php:27
+msgid "A refined luxurious layout with a centered logo and elegant gold accents."
+msgstr ""
+
+#: includes/password-reset/templates/prestige.php:39
+msgid "A request was made to reset the password for your account. To keep your account secure, use the one-time code below."
+msgstr ""
+
+#: includes/account-deletion.php:136
+msgid "Account deletion requested by customer."
+msgstr ""
+
+#: includes/templates/registry.php:223
+msgid "Add-on templates must have js_url or plugin_file defined"
+msgstr ""
+
+#: includes/templates/auth-preview.php:8
+msgid "Auth Preview"
+msgstr ""
+
+#: includes/woocommerce/integration.php:598
+msgid "Automatically updated to \"Completed\" by DracoDesk when the \"Delivered\" stage was set."
+msgstr ""
+
+#: includes/templates/registry.php:71
+msgid "Basic Glow Registration"
+msgstr ""
+
+#: includes/woocommerce/integration.php:1393
+msgid "Cancellation reason"
+msgstr ""
+
+#: includes/woocommerce/integration.php:419
+msgid "Cancelled"
+msgstr ""
+
+#: includes/password-reset/template-registry.php:12
+msgid "Clean, balanced and lightweight — a reliable look for every store."
+msgstr ""
+
+#: includes/templates/registry.php:127
+msgid "Clean, minimal auth card with a blue accent"
+msgstr ""
+
+#: includes/woocommerce/integration.php:1502
+msgid "DracoDesk Customers"
+msgstr ""
+
+#: includes/templates/registry.php:120
+msgid "Cobalt Registration"
+msgstr ""
+
+#: includes/rest/social-auth.php:400
+msgid "Complete Your Profile"
+msgstr ""
+
+#: includes/templates/registry.php:217
+msgid "Core templates must have js_module defined"
+msgstr ""
+
+#: includes/password-reset/template-registry.php:40
+msgid "Corporate"
+msgstr ""
+
+#: includes/woocommerce/product-cost.php:168
+msgid "Cost & profit"
+msgstr ""
+
+#: includes/woocommerce/product-cost.php:169
+msgid "Cost & Profit Management"
+msgstr ""
+
+#: includes/woocommerce/product-cost.php:186
+msgid "Cost is calculated per unit and its total is subtracted from order revenue when calculating net profit."
+msgstr ""
+
+#: includes/woocommerce/product-cost.php:177
+#: includes/woocommerce/product-cost.php:220
+msgid "Cost price"
+msgstr ""
+
+#: includes/woocommerce/product-cost.php:222
+msgid "Cost price for this variation"
+msgstr ""
+
+#: includes/password-reset/templates/corporate.php:37
+#: includes/password-reset/templates/corporate.php:94
+msgid "Customer account services"
+msgstr ""
+
+#: includes/woocommerce/integration.php:1376
+msgid "Customer ID: %d"
+msgstr ""
+
+#: includes/templates/dashboard-preview.php:8
+msgid "Dashboard Preview"
+msgstr ""
+
+#: includes/templates/registry.php:136
+msgid "Default Dashboard"
+msgstr ""
+
+#: includes/woocommerce/integration.php:414
+msgid "Delivered"
+msgstr ""
+
+#: includes/woocommerce/integration.php:1402
+msgid "Delivered at: %s"
+msgstr ""
+
+#: includes/woocommerce/product-cost.php:179
+msgid "Enter the product cost price to calculate net profit in statistics."
+msgstr ""
+
+#: includes/rest/customer-coupons.php:163
+msgid "Expired"
+msgstr ""
+
+#: includes/password-reset/templates/prestige.php:67
+msgid "For your security, please do not share this code with anyone. Our team will never ask you for it."
+msgstr ""
+
+#: includes/woocommerce/coupon-categories-filter.php:261
+msgid "Free shipping"
+msgstr ""
+
+#: includes/templates/registry.php:144
+msgid "Full-featured customer dashboard"
+msgstr ""
+
+#: includes/security/password-reset.php:417
+msgid "Hello %s,"
+msgstr ""
+
+#: includes/security/password-reset.php:417
+msgid "Hello,"
+msgstr ""
+
+#: includes/security/password-reset.php:396
+msgid "If the email address can receive reset codes, a verification code will arrive shortly."
+msgstr ""
+
+#: includes/password-reset/templates/corporate.php:59
+#: includes/password-reset/templates/corporate.php:80
+msgid "If this request was not made by you, please contact our support team immediately"
+msgstr ""
+
+#: includes/security/password-reset.php:423
+msgid "If you did not request a password reset, you can ignore this email."
+msgstr ""
+
+#: includes/password-reset/templates/prestige.php:75
+msgid "If you didn't request this reset, you can safely ignore this email."
+msgstr ""
+
+#: includes/woocommerce/integration.php:910
+msgid "Invalid coupon code"
+msgstr ""
+
+#: includes/templates/registry.php:97
+msgid "Marketing-focused registration form with slides"
+msgstr ""
+
+#: includes/templates/registry.php:112
+msgid "Minimal centered auth form with a slate accent"
+msgstr ""
+
+#: includes/templates/registry.php:79
+msgid "Modern elevated auth form with optional custom background"
+msgstr ""
+
+#: includes/rest/admin.php:3345
+msgid "Module is locked."
+msgstr ""
+
+#: includes/woocommerce/integration.php:467
+msgid "Order received"
+msgstr ""
+
+#: includes/woocommerce/integration.php:1369
+msgid "Order Tracking - DracoDesk"
+msgstr ""
+
+#: includes/rest/admin.php:2977
+msgid "Orders table does not exist. Please reactivate the plugin."
+msgstr ""
+
+#: includes/woocommerce/integration.php:409
+msgid "Out for delivery"
+msgstr ""
+
+#: includes/templates/registry.php:160
+msgid "Paper-ledger light dashboard with flat ink tones and a deep-green accent"
+msgstr ""
+
+#: includes/password-reset/templates/corporate.php:45
+#: includes/password-reset/templates/corporate.php:66
+msgid "Password Reset"
+msgstr ""
+
+#: includes/security/password-reset.php:404
+msgid "Password reset code - %s"
+msgstr ""
+
+#: includes/password-reset/templates/prestige.php:28
+msgid "Password Reset Request"
+msgstr ""
+
+#: includes/woocommerce/integration.php:394
+msgid "Pending confirmation"
+msgstr ""
+
+#: includes/password-reset/template-registry.php:25
+msgid "Prestige"
+msgstr ""
+
+#: includes/templates/registry.php:105
+msgid "Prime Gateway Registration"
+msgstr ""
+
+#: includes/woocommerce/integration.php:399
+msgid "Processing"
+msgstr ""
+
+#: includes/woocommerce/integration.php:404
+msgid "Shipped"
+msgstr ""
+
+#: includes/password-reset/template-registry.php:10
+msgid "Signature"
+msgstr ""
+
+#: includes/woocommerce/coupon-validation.php:61
+msgid "Sorry, the coupon \"%s\" has already been used and cannot be used again. Please remove it from the cart."
+msgstr ""
+
+#: includes/woocommerce/coupon-categories-filter.php:157
+#: includes/woocommerce/coupon-validation.php:96
+msgid "Sorry, this coupon \"%1$s\" only applies to specific categories: %2$s"
+msgstr ""
+
+#: includes/woocommerce/integration.php:936
+#: includes/woocommerce/integration.php:907
+msgid "Sorry, this coupon is not intended for your account."
+msgstr ""
+
+#: includes/woocommerce/integration.php:758
+msgid "Status automatically set to pending by DracoDesk"
+msgstr ""
+
+#: includes/woocommerce/integration.php:1230
+msgid "Status automatically updated from %1$s to %2$s"
+msgstr ""
+
+#: includes/rest/admin.php:3093
+msgid "Synced %1$d orders: %2$d created, %3$d updated, %4$d errors"
+msgstr ""
+
+#: includes/rest/admin.php:2853
+msgid "Synced %1$d users: %2$d created, %3$d updated, %4$d errors"
+msgstr ""
+
+#: includes/rest/admin.php:2942
+msgid "Synced order counts for %d customers"
+msgstr ""
+
+#: includes/rest/admin.php:3179
+msgid "Synced order totals for %d customers"
+msgstr ""
+
+#: includes/templates/registry.php:211
+msgid "Template ID already registered: %s"
+msgstr ""
+
+#: includes/templates/registry.php:205
+msgid "Template ID, name, and type are required"
+msgstr ""
+
+#: includes/database/setup-scheduler.php:293
+msgid "The plugin database is being prepared in the background. Some sections may be temporarily unavailable. Setup will complete automatically in a moment."
+msgstr ""
+
+#: includes/security/password-reset.php:422
+msgid "This code expires in %d minutes."
+msgstr ""
+
+#: includes/woocommerce/coupon-categories-filter.php:165
+#: includes/woocommerce/coupon-validation.php:106
+msgid "This coupon \"%1$s\" cannot be used with products from the category: %2$s"
+msgstr ""
+
+#: includes/woocommerce/coupon-categories-filter.php:147
+#: includes/woocommerce/coupon-validation.php:83
+msgid "This coupon \"%s\" is temporarily unavailable. Please contact the store."
+msgstr ""
+
+#: includes/woocommerce/integration.php:911
+msgid "This coupon cannot be used"
+msgstr ""
+
+#: includes/woocommerce/integration.php:939
+#: includes/woocommerce/integration.php:908
+msgid "This coupon has already been used and cannot be used again"
+msgstr ""
+
+#: includes/woocommerce/integration.php:945
+#: includes/woocommerce/integration.php:904
+msgid "This coupon has expired"
+msgstr ""
+
+#: includes/woocommerce/integration.php:909
+msgid "This coupon has reached its maximum usage limit"
+msgstr ""
+
+#: includes/woocommerce/integration.php:902
+msgid "This coupon is currently unavailable"
+msgstr ""
+
+#: includes/woocommerce/integration.php:930
+#: includes/woocommerce/integration.php:905
+msgid "This coupon is exclusive to site members. Please sign in or create an account to use the discount!"
+msgstr ""
+
+#: includes/woocommerce/integration.php:934
+msgid "This coupon is for the account owner only"
+msgstr ""
+
+#: includes/woocommerce/integration.php:903
+msgid "This coupon is not available yet"
+msgstr ""
+
+#: includes/woocommerce/integration.php:954
+msgid "This coupon only applies to orders of %s or more"
+msgstr ""
+
+#: includes/password-reset/templates/corporate.php:50
+#: includes/password-reset/templates/corporate.php:71
+msgid "To continue resetting your password, please enter the following security code:"
+msgstr ""
+
+#: includes/woocommerce/integration.php:1382
+msgid "Tracking stage"
+msgstr ""
+
+#: includes/rest/social-auth.php:400
+msgid "Update Phone Number"
+msgstr ""
+
+#: includes/templates/registry.php:152
+msgid "Vellum Dashboard"
+msgstr ""
+
+#: includes/password-reset/templates/corporate.php:46
+#: includes/password-reset/templates/corporate.php:67
+msgid "Verification Code Required"
+msgstr ""
+
+#: includes/password-reset/templates/corporate.php:40
+#: includes/password-reset/templates/corporate.php:97
+msgid "Verified Request"
+msgstr ""
+
+#: includes/templates/registry.php:90
+msgid "Vitrine Registration"
+msgstr ""
+
+#: includes/rest/admin.php:2866
+#: includes/rest/admin.php:2955
+#: includes/rest/admin.php:3107
+msgid "WooCommerce is not active"
+msgstr ""
+
+#: includes/woocommerce/integration.php:906
+msgid "You cannot use this coupon again until your previous order is completed."
+msgstr ""
+
+#: includes/roles/staff-bridge.php:72
+msgid "You must start your work shift before performing this action. Please start your shift first."
+msgstr ""
+
+#: includes/password-reset/templates/prestige.php:48
+msgid "Your one-time code"
+msgstr ""
+
+#: includes/security/password-reset.php:420
+msgid "Your password reset code is: %s"
+msgstr ""
+
+#: includes/settings/authentication.php:45
+msgid "Sorry, your account has been disabled. Please contact support."
+msgstr ""
+
+#: includes/support/support.php:130
+msgid "Your request was sent successfully. It will be reviewed soon."
+msgstr ""
+
+#: includes/support/support.php:132
+msgid "We could not send your request. Please check your details and try again."
+msgstr ""
+
+#: includes/support/support.php:141
+msgid "Name"
+msgstr ""
+
+#: includes/support/support.php:142
+msgid "Email"
+msgstr ""
+
+#: includes/support/support.php:143
+msgid "Subject"
+msgstr ""
+
+#: includes/support/support.php:144
+msgid "Message"
+msgstr ""
+
+#: includes/support/support.php:146
+msgid "Send request"
+msgstr ""
+
+#: includes/woocommerce/rest-orders.php:1133
+msgid "Customer"
+msgstr ""

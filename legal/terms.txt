@@ -1,0 +1,185 @@
+DRACODESK TERMS & CONDITIONS
+
+Terms & Conditions — A Clear & Fair Agreement
+
+A transparent agreement that protects everyone
+
+By subscribing to DracoDesk you get a usage license — not ownership of the code. These terms set out your rights and obligations, and my obligations to you, in plain language.
+
+Effective: August 20, 2026
+A clear license for one site
+7 min read
+
+CONTENTS
+
+01. License
+02. One Site
+03. Updates
+04. Support
+05. Intellectual Property
+06. As-Is
+07. Payments & Refunds
+08. Prohibited Use
+09. Backups
+10. Liability
+11. Terms Changes
+12. Law & Contact
+
+------------------------------------------------------------
+
+INTRODUCTION — WELCOME
+An agreement between you and VectorDino
+
+Welcome to DracoDesk. By using this website or purchasing a license for the DracoDesk plugin, you agree to these Terms & Conditions. They are written in plain language — protecting your rights and setting out my obligations.
+
+If you do not agree with any clause, please do not complete the purchase or use the plugin.
+
+In short: with the paid plan you buy a usage license — the right to run the plugin and use its paid features — not ownership of the trademark or the license key. The free version is distributed through the WordPress repository under the license declared there.
+
+------------------------------------------------------------
+
+PAID LICENSE — USAGE, NOT OWNERSHIP
+What exactly are you buying?
+
+When you subscribe to DracoDesk, you receive a personal license, non-transferable to another party and non-sublicensable, to use the plugin under these terms. The source code and all rights in it are owned by VectorDino.
+
+- The license grants you the right of use — running the plugin and enabling its features on your site.
+- The license does not transfer ownership rights — the rights in the code and the trademark remain with VectorDino, and you may not resell a license key or subscription.
+- You may use the paid features as long as your subscription is active and you comply with these terms.
+- Free version: distributed through the WordPress repository under the license declared there.
+
+------------------------------------------------------------
+
+LICENSE SCOPE — ONE SITE
+One license = one site
+
+Each license is tied to a single domain only. The same license key must not be used on more than one site at the same time.
+
+The free version does not require a license key and can be installed on any number of sites.
+
+FOR ONE SITE
+One license covers a single WordPress site — linked automatically upon activation.
+
+MULTIPLE SITES?
+You need a separate license for each additional site — subscribe once per domain.
+
+License transfer: you can move the license to another domain you own after deactivating it on the old one — by deactivating from inside the plugin or contacting me for assistance.
+
+------------------------------------------------------------
+
+UPDATES & SUPPORT
+Support for everyone — updates depend on your version
+
+Support is always available to you — on both the free and paid versions, at no extra cost.
+
+- Free-version updates: always free — fixes and improvements delivered automatically.
+- Paid-feature updates: require an active subscription.
+- After your subscription ends: the free version keeps working and receiving updates, while paid features stop until you renew. I do not delete your data — it stays in your own database.
+
+------------------------------------------------------------
+
+TECHNICAL SUPPORT SCOPE
+Help within clear limits
+
+Support is available on both the free and paid versions, and covers issues related to the plugin itself — installation, activation, conflicts, and software bugs.
+
+- I diagnose the problem and fix any plugin defect as soon as possible.
+- Support does not cover: modifying your site's custom code, your theme design, external hosting problems, or dedicated training.
+- I do not intervene in third-party code — general guidance only.
+
+I test every release before publishing it, and work on resolving any conflict you report. If you face a conflict with another plugin, contact me — I will help you diagnose it.
+
+------------------------------------------------------------
+
+INTELLECTUAL PROPERTY — VECTORDINO
+Copyright and trademark rights
+
+All rights, the logo, and the DracoDesk trademark are owned by VectorDino.
+
+- No one may resell a license key or paid subscription, or claim ownership of the “DracoDesk” trademark or present it as their own.
+- Code license: the free version is distributed through the WordPress repository under the license declared there. The paid subscription (updates, support, and paid features) is governed by this agreement.
+- Removing copyright notices or marks from inside the plugin is prohibited.
+- You may use the plugin as an operational tool on your own site.
+
+Any intellectual-property infringement may lead to license termination without refund.
+
+------------------------------------------------------------
+
+PROVIDED AS-IS — LIMITED DISCLAIMER
+I do my best — but no absolute guarantee
+
+The plugin is provided as-is. I do my utmost to keep it secure and lightweight, and I test every release before publishing it, but no software can be guaranteed 100% free of defects.
+
+- I am not liable for any consequential damages caused by improper installation, misuse, poor hosting, or direct code modifications made by the client.
+- I work on fixing any plugin defect in the next update after it is confirmed.
+
+Important: it is your responsibility to test the plugin in a safe environment first — see the backups section below.
+
+------------------------------------------------------------
+
+PAYMENT, RENEWAL & REFUNDS
+Financial transparency
+
+- Payments are secure through external gateways — I do not store your card details (see the Privacy Policy).
+- Renewal is automatic according to your plan (monthly/yearly) — you can cancel anytime before renewal.
+- A 14-day money-back guarantee — if the plugin does not suit you, the full amount is refunded.
+- After 14 days: no refund, but you can cancel the upcoming renewal and keep using the plugin until the end of the paid period.
+
+------------------------------------------------------------
+
+PROHIBITED USE
+To keep quality for everyone
+
+- Bypassing or disabling license mechanisms, or modifying the code to circumvent paid features, is prohibited.
+- Sharing the license key, selling it, or renting it to a third party is prohibited.
+- Using the plugin in illegal or harmful activities is prohibited.
+- I reserve the right to suspend the license upon breach of these clauses.
+
+------------------------------------------------------------
+
+BACKUPS — YOUR RESPONSIBILITY
+A golden rule before any installation
+
+To keep your site as safe as possible, I always recommend taking a full backup before installing any new plugin — including DracoDesk.
+
+VectorDino is not liable for any data loss or site downtime resulting from failure to take a backup or from directly modifying code without safety precautions.
+
+I recommend using trusted backup plugins or your hosting provider's service — and restoring the backup immediately if any conflict occurs.
+
+------------------------------------------------------------
+
+LIMITATION OF LIABILITY
+Fairness for both parties
+
+To the extent permitted by law, my total liability for any claim related to the paid version is limited to the total amount you actually paid for the license during the last 12 months.
+
+To the extent permitted by law, I bear no liability for any indirect or incidental damages (such as lost profits, data loss, or business interruption) arising from the use of the plugin, conflicts with other plugins, misuse, or failing to take regular backups of your site.
+
+This clause is not intended to limit my liability in cases of fraud or gross direct negligence wherever the law so requires.
+
+------------------------------------------------------------
+
+CHANGES TO THESE TERMS
+The right to update, with transparency
+
+I reserve the right to update these terms when necessary — to improve protection or ensure legal compliance.
+
+- I will publish the updated version here with a new effective date.
+- In case of material changes, I will notify you via email or your account dashboard.
+- Your continued use of the plugin after an update means you accept the new terms. If you do not agree with a material change, you may cancel your subscription before it takes effect.
+
+------------------------------------------------------------
+
+LAW & CONTACT
+Direct contact
+
+- Termination: you may end the license by cancelling your subscription and deleting the plugin. I also reserve the right to terminate a misused license in case of serious violation.
+- Governing law: these terms are governed by the law of the provider's country of residence, while you keep all mandatory rights granted by the law of your own country. Any dispute is best resolved amicably first through contact.
+
+For any question about these terms, reach me through the contact page — I usually reply within one business day, and replies may take up to 48 hours during busy periods.
+
+------------------------------------------------------------
+
+By using DracoDesk, you agree to these terms.
+
+Thank you for your trust — I have kept these terms fair and clear. If you have any question, contact me.

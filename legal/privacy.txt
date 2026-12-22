@@ -1,0 +1,186 @@
+DRACODESK PRIVACY POLICY
+
+Privacy Policy — Clear Transparency
+
+Your privacy is my responsibility
+
+I respect your privacy and am committed to protecting your personal data. This policy explains how I collect, use, and protect your information when you visit the website or use the DracoDesk plugin.
+
+Last updated: August 20, 2026
+Encrypted connection (SSL)
+6 min read
+
+POLICY CONTENTS
+
+01. Introduction
+02. What I Collect
+03. Usage
+04. Never Collected
+05. Protection
+06. Your Rights
+07. Account Deletion
+08. Cookies
+09. Payments
+10. Additional Info
+11. Updates
+
+------------------------------------------------------------
+
+INTRODUCTION & CONSENT
+Welcome to DracoDesk
+
+I respect your privacy and am committed to protecting your personal data. This policy explains how I collect, use, and protect your information when you visit the website or use the DracoDesk plugin. The data controller is VectorDino, the developer of DracoDesk.
+
+By using the website or the plugin, you agree to the practices described in this policy. Where processing relies on your consent, you may withdraw it at any time. If you do not agree, please do not use the website or the plugin.
+
+My principle: I collect only the minimum — what is truly needed to deliver the service, nothing more.
+
+------------------------------------------------------------
+
+WHAT DATA I COLLECT
+Only the necessary minimum
+
+I follow the principle of data minimization — I collect only what is necessary to provide the service:
+
+ACCOUNT & PURCHASE INFO
+Your name, email address, and basic billing details (such as country and tax ID, if applicable) when you create an account or purchase a license.
+
+I never store your card.
+
+TECHNICAL SUPPORT DATA
+Information and messages you send me when reaching out to resolve a technical issue — used only to help you. Attachments may contain data from your store, so please hide customer data before sending.
+
+LICENSE VERIFICATION DATA
+To verify a license, I use the license key and your site domain, and the request may include basic technical data (such as the WordPress and plugin versions) for compatibility and security — without accessing your site content.
+
+BASIC TECHNICAL LOGS
+IP addresses and server logs for security and abuse-prevention purposes — kept for a limited period and never used for marketing tracking.
+
+Important notice: I do not store your credit card details on my servers — processing happens through trusted, encrypted external payment gateways.
+
+------------------------------------------------------------
+
+HOW I USE YOUR DATA
+For the following purposes only
+
+- Processing purchases, providing you with license keys, and activating them on your domain.
+- Sending software updates and security alerts for the plugin — only what matters to you.
+- Providing technical support, answering your inquiries, and resolving issues.
+- Legal basis: performance of the contract (providing the service), compliance with legal obligations, legitimate interests (security and abuse prevention), and consent where required.
+
+I do not use your data for spam marketing and do not send unwanted promotional messages. Every contact is meant to serve you.
+
+------------------------------------------------------------
+
+WHAT I NEVER COLLECT — IMPORTANT NOTICE
+Clear limits
+
+The DracoDesk plugin does not collect or extract any personal data from your site, its visitors, or your customers. I do not track your store visitors' activity, nor send any data from your database to my servers.
+
+- I do not collect your store customers' data, orders, or behavior.
+- I do not collect sensitive data (such as health, religious, or political data) or your card details.
+- I do not access your site content — verification is limited to the license key + domain for activation and updates.
+- Your store data stays in your own database — on your own server.
+
+This is a technical and ethical commitment: a plugin that does not spy, track, or share your data.
+
+------------------------------------------------------------
+
+HOW I PROTECT YOUR DATA
+Practical security measures
+
+I apply reasonable technical and organizational measures to protect your data from unauthorized access, alteration, or disclosure:
+
+- SSL/TLS encryption for connections between you and the website.
+- Secured servers, hashed passwords, and restricted access.
+- Access to data is limited to those who actually need it.
+- I use a hosting provider to operate the official DracoDesk website. That provider stores the website's files, database, logs, and backups and may process limited account, purchase, and technical data on my behalf solely to provide hosting services under appropriate protection terms.
+- Payment gateways are independent third-party providers that process payment details to complete purchases.
+- The DracoDesk license server is operated by VectorDino as part of the official DracoDesk service, not as an independent third-party provider, and processes only the license verification data described above.
+- Fonts and static assets used by the DracoDesk plugin and website are served locally; no third-party font CDN is used.
+
+I do not sell your personal data, rent it, or share it with other parties for marketing purposes.
+
+------------------------------------------------------------
+
+YOUR RIGHTS
+You have rights over your data
+
+At any time, you have the right to:
+
+- Access your personal data and review it.
+- Rectify and correct any inaccurate information.
+- Request deletion of your account — as explained in the next section.
+- Object to the processing of your data or request its restriction.
+- Request data portability or a copy of your data.
+- Withdraw your consent at any time, without affecting the lawfulness of prior processing.
+- Lodge a complaint with the competent data protection authority in your country.
+
+To exercise any of these rights, contact me via the email below — I usually reply within one business day, and replies may take up to 48 hours during busy periods.
+
+------------------------------------------------------------
+
+ACCOUNT DELETION — 14-DAY GRACE PERIOD
+A clear and safe process
+
+You can request account deletion at any time through your account dashboard or by contacting me directly.
+
+01. Submit Request
+From your dashboard or via email
+
+02. 14-Day Grace Period
+Cancel anytime by logging in
+
+03. Permanent Deletion
+Data erased and licenses deactivated
+
+- Grace period: when you submit a deletion request, you get 14 days before final execution. You can cancel the request at any moment by logging into your account.
+- After the grace period: your personal data is erased and active licenses are terminated, while invoice records are retained as explained below.
+- I only retain invoice and financial transaction records for accounting and legal purposes. These records may include your name and email as required by law, and are not used for any other purpose.
+
+------------------------------------------------------------
+
+COOKIES
+Only to keep the site working
+
+The website uses essential cookies only to keep it working (login, shopping cart, language preference). There are no marketing tracking cookies and no sharing with advertisers.
+
+You can disable cookies from your browser settings, but some website functions may be affected.
+
+------------------------------------------------------------
+
+EXTERNAL PAYMENT GATEWAYS
+Secure processing outside my servers
+
+Payments are processed through trusted, encrypted payment gateways. I do not see or store your card number — I only receive the transaction result (success/failure) and the invoice ID.
+
+- The payment gateway is compliant with the PCI DSS standard, and data is processed over an encrypted connection.
+- Please review the privacy policy of the payment gateway you choose when completing your purchase.
+
+------------------------------------------------------------
+
+ADDITIONAL INFORMATION
+Extra transparency
+
+- Data retention: I keep your account data as long as your account is active or as required by law, then delete it or make it non-linkable to you.
+- Children: the service is not directed to anyone under 16, and I do not knowingly collect their data. If I learn that a child under 16 provided data, I will delete it.
+- International transfers: when you use the official website or purchase a Pro license, the hosting provider I use for the official DracoDesk website, payment gateways, and the servers used for the DracoDesk license service may process data outside your country. I choose providers and hosting arrangements that offer appropriate protection.
+- External links: the website may contain links to other sites — I am not responsible for their policies.
+- Legal compliance: I may disclose data only if required by law or to protect my rights.
+
+------------------------------------------------------------
+
+CHANGES TO THIS POLICY
+I will notify you of any update
+
+I may update this privacy policy from time to time to reflect service improvements or legal requirements. I will publish the updated version here with the last updated date at the top, and notify you by email if changes are material.
+
+I recommend reviewing this page regularly to stay informed.
+
+------------------------------------------------------------
+
+HAVE A QUESTION ABOUT YOUR PRIVACY?
+If you have any inquiry about the privacy policy or how your data is handled, I am ready to respond with full transparency.
+
+dracodesk.support@gmail.com
+Or through the contact page.

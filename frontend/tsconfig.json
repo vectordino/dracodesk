@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "Bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "allowImportingTsExtensions": true,
+    "strict": true
+  },
+  "include": ["src", "../includes/notifications/templates/**/*.tsx", "../includes/notifications/timeline/**/*.tsx"],
+  "exclude": ["src/customer/Dashboard_old.tsx", "src/customer/dashboard.ts"],
+  "references": [{ "path": "./tsconfig.node.json" }]
+}

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Vellum — Ledger preview</title>
+<link rel="stylesheet" href="./index.css?v=2" />
+</head>
+<body>
+<div class="dd-lm-root">
+
+  <!-- SIDE RAIL / INDEX -->
+  <aside class="dd-lm-side" aria-label="Account navigation">
+    <a class="dd-lm-brand" href="#account">
+      <span class="dd-lm-brand-name">Aurora Store</span>
+      <span class="dd-lm-brand-bar" aria-hidden="true"></span>
+    </a>
+    <nav class="dd-lm-side-nav" aria-label="Sections">
+      <span class="dd-lm-rail-label dd-lm-kicker">Index</span>
+      <ul role="list">
+        <li><button class="dd-lm-idbtn dd-lm-idbtn--on"><span class="dd-lm-idbtn-num">01</span><span class="dd-lm-idbtn-label">Orders</span><span class="dd-lm-idbtn-dot" aria-hidden="true" style="visibility:visible"></span></button></li>
+        <li><button class="dd-lm-idbtn"><span class="dd-lm-idbtn-num">02</span><span class="dd-lm-idbtn-label">Saved</span><span class="dd-lm-idbtn-dot" aria-hidden="true" style="visibility:hidden"></span></button></li>
+        <li><button class="dd-lm-idbtn"><span class="dd-lm-idbtn-num">03</span><span class="dd-lm-idbtn-label">Rewards</span><span class="dd-lm-idbtn-dot" aria-hidden="true" style="visibility:hidden"></span></button></li>
+        <li><button class="dd-lm-idbtn"><span class="dd-lm-idbtn-num">04</span><span class="dd-lm-idbtn-label">Coupons</span><span class="dd-lm-idbtn-dot" aria-hidden="true" style="visibility:hidden"></span></button></li>
+        <li><button class="dd-lm-idbtn"><span class="dd-lm-idbtn-num">05</span><span class="dd-lm-idbtn-label">Support</span><span class="dd-lm-idbtn-dot" aria-hidden="true" style="visibility:hidden"></span></button></li>
+        <li><button class="dd-lm-idbtn"><span class="dd-lm-idbtn-num">06</span><span class="dd-lm-idbtn-label">Profile</span><span class="dd-lm-idbtn-dot" aria-hidden="true" style="visibility:hidden"></span></button></li>
+      </ul>
+    </nav>
+    <div class="dd-lm-side-foot">
+      <button class="dd-lm-side-user">
+        <span class="dd-lm-idtag" aria-hidden="true">YS</span>
+        <span class="dd-lm-side-user-body"><strong>Yousef Said</strong><span>yousef@example.com</span></span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- TOPBAR -->
+  <header class="dd-lm-topbar">
+    <nav class="dd-lm-crumbs"><span>Account</span><span>/</span><strong>Orders</strong></nav>
+    <p class="dd-lm-topbar-hello">Welcome back, <strong>Yousef</strong>.</p>
+  </header>
+
+  <!-- MOBILE STRIP (hidden on desktop) -->
+  <nav class="dd-lm-strip" aria-label="Sections">
+    <button class="dd-lm-strip-item dd-lm-strip-item--on"><span class="dd-lm-strip-num">01</span>Orders</button>
+    <button class="dd-lm-strip-item"><span class="dd-lm-strip-num">02</span>Saved</button>
+    <button class="dd-lm-strip-item"><span class="dd-lm-strip-num">03</span>Rewards</button>
+    <button class="dd-lm-strip-item"><span class="dd-lm-strip-num">04</span>Coupons</button>
+    <button class="dd-lm-strip-item"><span class="dd-lm-strip-num">05</span>Support</button>
+    <button class="dd-lm-strip-item"><span class="dd-lm-strip-num">06</span>Profile</button>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="dd-lm-main">
+    <section class="dd-lm-pane dd-lm-warp" aria-labelledby="orders-title">
+      <header class="dd-lm-pane-head">
+        <div>
+          <span class="dd-lm-kicker">Account · Orders</span>
+          <h2 id="orders-title" class="dd-lm-h1" style="margin-top:6px">Your orders</h2>
+          <p class="dd-lm-sub" style="margin-top:4px">Select an order on the left. Full details unfold on the right.</p>
+        </div>
+        <div class="dd-lm-filters">
+          <button class="dd-lm-filter dd-lm-filter--on">All</button>
+          <button class="dd-lm-filter">Completed</button>
+          <button class="dd-lm-filter">Cancelled</button>
+        </div>
+      </header>
+
+      <div class="dd-lm-split">
+        <!-- ledger -->
+        <div class="dd-lm-ledger">
+          <div class="dd-lm-ledger-head">
+            <span class="dd-lm-kicker">N° / Date</span>
+            <span class="dd-lm-kicker">Status / Total</span>
+          </div>
+          <div class="dd-lm-ledger-scroll">
+            <button class="dd-lm-ledrow dd-lm-ledrow--on">
+              <span style="display:flex;flex-direction:column;gap:3px;min-width:0">
+                <span class="dd-lm-ledrow-num">ORDER-2841</span>
+                <span class="dd-lm-ledrow-date">May 12, 2026 · 3 items</span>
+              </span>
+              <span class="dd-lm-ledrow-side">
+                <span class="dd-lm-ledrow-total">JD 89.00</span>
+                <span style="display:inline-flex;align-items:center;gap:6px"><span class="dd-lm-dot dd-lm-dot--moving"></span><span class="dd-lm-mono" style="color:var(--lm-ink-2)">Shipped</span></span>
+              </span>
+            </button>
+            <button class="dd-lm-ledrow">
+              <span style="display:flex;flex-direction:column;gap:3px;min-width:0">
+                <span class="dd-lm-ledrow-num">ORDER-2802</span>
+                <span class="dd-lm-ledrow-date">Apr 30, 2026 · 1 item</span>
+              </span>
+              <span class="dd-lm-ledrow-side">
+                <span class="dd-lm-ledrow-total">JD 32.50</span>
+                <span style="display:inline-flex;align-items:center;gap:6px"><span class="dd-lm-dot dd-lm-dot--done"></span><span class="dd-lm-mono" style="color:var(--lm-ink-2)">Delivered</span></span>
+              </span>
+            </button>
+            <button class="dd-lm-ledrow">
+              <span style="display:flex;flex-direction:column;gap:3px;min-width:0">
+                <span class="dd-lm-ledrow-num">ORDER-2751</span>
+                <span class="dd-lm-ledrow-date">Apr 02, 2026 · 2 items</span>
+              </span>
+              <span class="dd-lm-ledrow-side">
+                <span class="dd-lm-ledrow-total">JD 51.00</span>
+                <span style="display:inline-flex;align-items:center;gap:6px"><span class="dd-lm-dot dd-lm-dot--bad"></span><span class="dd-lm-mono" style="color:var(--lm-ink-2)">Cancelled</span></span>
+              </span>
+            </button>
+            <button class="dd-lm-ledrow">
+              <span style="display:flex;flex-direction:column;gap:3px;min-width:0">
+                <span class="dd-lm-ledrow-num">ORDER-2619</span>
+                <span class="dd-lm-ledrow-date">Mar 14, 2026 · 4 items</span>
+              </span>
+              <span class="dd-lm-ledrow-side">
+                <span class="dd-lm-ledrow-total">JD 120.75</span>
+                <span style="display:inline-flex;align-items:center;gap:6px"><span class="dd-lm-dot dd-lm-dot--done"></span><span class="dd-lm-mono" style="color:var(--lm-ink-2)">Delivered</span></span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- sheet -->
+        <article class="dd-lm-sheet" aria-label="Order details">
+          <div class="dd-lm-sheet-inner">
+            <header class="dd-lm-sheet-top">
+              <div>
+                <span class="dd-lm-kicker">Order reference</span>
+                <div class="dd-lm-sheet-num">ORDER-2841</div>
+                <div class="dd-lm-sheet-date">May 12, 2026</div>
+              </div>
+              <span class="dd-lm-stamp dd-lm-stamp--moving">Shipped</span>
+            </header>
+
+            <ol class="dd-lm-steps">
+              <li class="dd-lm-step dd-lm-step--done"><span class="dd-lm-step-dot">1</span><span class="dd-lm-step-label">Pending</span></li>
+              <li class="dd-lm-step dd-lm-step--done"><span class="dd-lm-step-dot">2</span><span class="dd-lm-step-label">Processing</span></li>
+              <li class="dd-lm-step dd-lm-step--done dd-lm-step--current" style="background:var(--lm-tint)"><span class="dd-lm-step-dot" style="background:var(--lm-accent);border-color:var(--lm-accent);color:#fff">3</span><span class="dd-lm-step-label" style="color:var(--lm-accent)">Shipped</span></li>
+              <li class="dd-lm-step"><span class="dd-lm-step-dot">4</span><span class="dd-lm-step-label">Out for delivery</span></li>
+              <li class="dd-lm-step"><span class="dd-lm-step-dot">5</span><span class="dd-lm-step-label">Delivered</span></li>
+            </ol>
+
+            <section class="dd-lm-skutable">
+              <div class="dd-lm-skutable-cap">
+                <span class="dd-lm-kicker">Products</span><span class="dd-lm-count">3</span>
+              </div>
+              <table>
+                <thead><tr><th>Item</th><th>Qty</th><th>Amount</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="dd-lm-sku-item"><span class="dd-lm-sku-thumb"></span><span class="dd-lm-sku-name">Leather portfolio — tan</span></span></td><td class="dd-lm-sku-qty">× 1</td><td class="dd-lm-sku-amount">JD 49.00</td></tr>
+                  <tr><td><span class="dd-lm-sku-item"><span class="dd-lm-sku-thumb"></span><span class="dd-lm-sku-name">Fountain pen, medium nib</span></span></td><td class="dd-lm-sku-qty">× 2</td><td class="dd-lm-sku-amount">JD 40.00</td></tr>
+                </tbody>
+              </table>
+            </section>
+
+            <section class="dd-lm-totals">
+              <div class="dd-lm-totals-row"><span>Items</span><span class="dd-lm-leader-dot"></span><strong>JD 89.00</strong></div>
+              <div class="dd-lm-totals-row dd-lm-totals-row--credit"><span>Discount</span><span class="dd-lm-leader-dot"></span><strong>− JD 5.00</strong></div>
+              <div class="dd-lm-totals-row"><span>Shipping</span><span class="dd-lm-leader-dot"></span><strong>JD 5.00</strong></div>
+              <div class="dd-lm-totals-row dd-lm-totals-row--final"><span>Total</span><span class="dd-lm-leader-dot"></span><strong>JD 89.00</strong></div>
+            </section>
+
+            <section class="dd-lm-factsheet">
+              <span class="dd-lm-kicker" style="margin-bottom:2px">Shipping to</span>
+              <div class="dd-lm-factsheet-row"><span class="dd-lm-factsheet-label">Name</span><span class="dd-lm-factsheet-value"><strong>Yousef Said</strong></span></div>
+              <div class="dd-lm-factsheet-row"><span class="dd-lm-factsheet-label">Address</span><span class="dd-lm-factsheet-value">14 Rainbow St, Apt 3</span></div>
+              <div class="dd-lm-factsheet-row"><span class="dd-lm-factsheet-label">City</span><span class="dd-lm-factsheet-value">Amman · 11841</span></div>
+            </section>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- DEMO MODAL (closed by default) -->
+<div class="dd-lm-scrim" id="demoScrim" style="display:none">
+  <div class="dd-lm-modal dd-lm-modal--sm" role="dialog" aria-modal="true" aria-label="Demo">
+    <span class="dd-lm-modal-rule dd-lm-modal-rule--accent" aria-hidden="true"></span>
+    <header class="dd-lm-modal-head">
+      <div>
+        <span class="dd-lm-kicker">Security</span>
+        <h2 class="dd-lm-modal-title">Change your password</h2>
+      </div>
+      <button type="button" class="dd-lm-ibtn" onclick="toggleModal()">✕</button>
+    </header>
+    <div class="dd-lm-modal-body">
+      <div class="dd-lm-field">
+        <label class="dd-lm-label">Current password</label>
+        <input class="dd-lm-input" type="password" placeholder="••••••••" />
+      </div>
+      <div class="dd-lm-field">
+        <label class="dd-lm-label">New password</label>
+        <input class="dd-lm-input" type="password" placeholder="••••••••" />
+      </div>
+      <div class="dd-lm-modal-actions">
+        <button class="dd-lm-btn dd-lm-btn--ghost">Cancel</button>
+        <button class="dd-lm-btn dd-lm-btn--accent">Update password</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button class="dd-lm-btn dd-lm-btn--sm" style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:99" onclick="toggleModal()">Demo: open modal animation</button>
+
+<script>
+function toggleModal(){ const s=document.getElementById('demoScrim'); s.style.display = getComputedStyle(s).display==='none' ? 'flex' : 'none';
+ if(getComputedStyle(s).display!=='none'){ const m=s.querySelector('.dd-lm-modal'); m.style.animation='none'; void m.offsetWidth; m.style.animation=''; } }
+</script>
+</body>
+</html>

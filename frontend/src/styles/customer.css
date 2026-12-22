@@ -1,0 +1,949 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.dd-dashboard-mode { }
+#dracodesk-customer-app.dd-dashboard-mode {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  max-width: none !important;
+  z-index: 99999 !important;
+  background: transparent !important;
+  display: block !important;
+}
+
+/* Slim, light scrollbars inside the customer portal. */
+#dracodesk-customer-app .dd-overflow-y-auto {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, .32) transparent;
+}
+
+#dracodesk-customer-app .dd-overflow-y-auto::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+#dracodesk-customer-app .dd-overflow-y-auto::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#dracodesk-customer-app .dd-overflow-y-auto::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, .28);
+  border-radius: 999px;
+}
+
+#dracodesk-customer-app .dd-overflow-y-auto::-webkit-scrollbar-thumb:hover,
+#dracodesk-customer-app .dd-overflow-y-auto:hover::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, .48);
+}
+#dracodesk-customer-app.dd-dashboard-mode > * {
+  height: 100% !important;
+}
+
+#dracodesk-customer-app .dd-dashboard-loader {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(248, 250, 252, 0.65);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  z-index: 100000;
+  animation: clDashFadeIn 160ms ease-out;
+}
+
+#dracodesk-customer-app .dd-dashboard-loader-card {
+  width: min(520px, calc(100vw - 2.5rem));
+  padding: 2rem;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 18px 60px rgba(15, 23, 42, 0.12);
+}
+
+#dracodesk-customer-app .dd-dots-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+}
+
+#dracodesk-customer-app .dd-dot {
+  height: 20px;
+  width: 20px;
+  margin-right: 10px;
+  border-radius: 10px;
+  background-color: #b3d4fc;
+  animation: clDashPulse 1.5s infinite ease-in-out;
+}
+
+#dracodesk-customer-app .dd-dot:last-child {
+  margin-right: 0;
+}
+
+#dracodesk-customer-app .dd-dot:nth-child(1) {
+  animation-delay: -0.3s;
+}
+
+#dracodesk-customer-app .dd-dot:nth-child(2) {
+  animation-delay: -0.1s;
+}
+
+#dracodesk-customer-app .dd-dot:nth-child(3) {
+  animation-delay: 0.1s;
+}
+
+#dracodesk-customer-app .dd-dashboard-loader-label {
+  margin-top: 1rem;
+  text-align: center;
+  font-weight: 800;
+  color: #334155;
+}
+
+/* Enforce dashboard tab button visuals against theme overrides (both templates) */
+#dracodesk-customer-app .dd-dashboard-tab-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: none;
+  text-decoration: none;
+  box-shadow: none;
+  -webkit-box-shadow: none;
+  filter: none;
+}
+
+#dracodesk-customer-app .dd-dashboard-tab-btn:focus,
+#dracodesk-customer-app .dd-dashboard-tab-btn:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  -webkit-box-shadow: none !important;
+  filter: none !important;
+}
+
+ #dracodesk-customer-app .dd-crystal-btn-reset {
+   -webkit-appearance: none !important;
+   appearance: none !important;
+   background-image: none !important;
+   text-decoration: none !important;
+   -webkit-tap-highlight-color: transparent !important;
+   outline: none !important;
+   box-shadow: none !important;
+   -webkit-box-shadow: none !important;
+   filter: none !important;
+ }
+
+ #dracodesk-customer-app .dd-crystal-btn-reset:focus,
+ #dracodesk-customer-app .dd-crystal-btn-reset:focus-visible {
+   outline: none !important;
+   box-shadow: none !important;
+   -webkit-box-shadow: none !important;
+   filter: none !important;
+ }
+
+ #dracodesk-customer-app .dd-crystal-btn-reset:active {
+   outline: none !important;
+   box-shadow: none !important;
+   -webkit-box-shadow: none !important;
+   filter: none !important;
+ }
+
+ #dracodesk-customer-app .dd-crystal-btn-reset::-moz-focus-inner {
+   border: 0 !important;
+ }
+
+ #dracodesk-customer-app .dd-crystal-btn-reset svg {
+   display: block !important;
+   color: inherit !important;
+   stroke: currentColor !important;
+ }
+
+ #dracodesk-customer-app .dd-crystal-modal-close {
+   background-color: #f1f5f9 !important;
+   color: #334155 !important;
+   border: 0 !important;
+ }
+
+ #dracodesk-customer-app .dd-crystal-modal-close:hover {
+   background-color: #e2e8f0 !important;
+   color: #0f172a !important;
+}
+
+/* Azure Flow scoped protection against WordPress theme wrappers/background bleed */
+#dracodesk-customer-app .dd-azure-flow-root,
+#dracodesk-customer-app .dd-azure-flow-root :where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root {
+  position: relative;
+  z-index: 0;
+  background: #f8fafc !important;
+  background-image: none !important;
+  color: #0f172a !important;
+  isolation: isolate;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root::before,
+#dracodesk-customer-app .dd-azure-flow-root::after,
+#dracodesk-customer-app .dd-azure-flow-shell::before,
+#dracodesk-customer-app .dd-azure-flow-shell::after,
+#dracodesk-customer-app .dd-azure-flow-content::before,
+#dracodesk-customer-app .dd-azure-flow-content::after,
+#dracodesk-customer-app .dd-azure-flow-tab-stage::before,
+#dracodesk-customer-app .dd-azure-flow-tab-stage::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  background-image: none !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-mobile-bar,
+#dracodesk-customer-app .dd-azure-flow-sidebar,
+#dracodesk-customer-app .dd-azure-flow-main,
+#dracodesk-customer-app .dd-azure-flow-content,
+#dracodesk-customer-app .dd-azure-flow-tab-stage {
+  position: relative;
+  z-index: 1;
+  background-image: none !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-mobile-bar,
+#dracodesk-customer-app .dd-azure-flow-sidebar {
+  background: #ffffff !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-main,
+#dracodesk-customer-app .dd-azure-flow-root {
+  background-color: #f8fafc !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-content {
+  padding: 1px 0;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root :where(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root :where(img, svg, video, canvas) {
+  max-width: 100%;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root :where(a) {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 solid transparent !important;
+  text-decoration: none !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+  -webkit-box-shadow: none !important;
+  filter: none !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button::before,
+#dracodesk-customer-app .dd-azure-flow-root button::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  background-image: none !important;
+  border: 0 !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root .dd-azure-flow-modal button {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 solid transparent !important;
+  text-decoration: none !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+  -webkit-box-shadow: none !important;
+  filter: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root .dd-azure-flow-modal button::before,
+#dracodesk-customer-app .dd-azure-flow-root .dd-azure-flow-modal button::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  background-image: none !important;
+  border: 0 !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root .dd-azure-flow-modal button svg {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  color: inherit !important;
+  stroke: currentColor !important;
+  fill: none !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-bg-white"] {
+  background-color: #ffffff !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-bg-gray-50"] {
+  background-color: #f9fafb !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-bg-gray-100"] {
+  background-color: #f3f4f6 !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-bg-blue-50"] {
+  background-color: #eff6ff !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-bg-blue-100"] {
+  background-color: #dbeafe !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-bg-blue-600"] {
+  background-color: #2563eb !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-bg-blue-700"] {
+  background-color: #1d4ed8 !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-bg-red-50"] {
+  background-color: #fef2f2 !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-bg-red-600"] {
+  background-color: #dc2626 !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-bg-red-700"] {
+  background-color: #b91c1c !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-bg-slate-50"] {
+  background-color: #f8fafc !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-bg-slate-100"] {
+  background-color: #f1f5f9 !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-bg-slate-200"] {
+  background-color: #e2e8f0 !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-border"] {
+  border-width: 1px !important;
+  border-style: solid !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-border-gray-100"] {
+  border-color: #f3f4f6 !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-border-gray-200"] {
+  border-color: #e5e7eb !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-border-blue-100"] {
+  border-color: #dbeafe !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-border-red-200"] {
+  border-color: #fecaca !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-border-slate-100"] {
+  border-color: #f1f5f9 !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-border-slate-200"] {
+  border-color: #e2e8f0 !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-text-white"] {
+  color: #ffffff !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-text-gray-400"] {
+  color: #9ca3af !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-text-gray-500"] {
+  color: #6b7280 !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-text-gray-600"] {
+  color: #4b5563 !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-text-gray-700"] {
+  color: #374151 !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-text-blue-600"] {
+  color: #2563eb !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-text-blue-800"] {
+  color: #1e40af !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-text-red-500"] {
+  color: #ef4444 !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-text-slate-500"] {
+  color: #64748b !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-text-slate-700"] {
+  color: #334155 !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-shadow-lg"][class*="dd-shadow-blue-200"] {
+  box-shadow: 0 10px 25px -5px rgba(191, 219, 254, 0.9) !important;
+  -webkit-box-shadow: 0 10px 25px -5px rgba(191, 219, 254, 0.9) !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-root button[class*="dd-shadow-lg"][class*="dd-shadow-red-200"] {
+  box-shadow: 0 10px 25px -5px rgba(254, 202, 202, 0.9) !important;
+  -webkit-box-shadow: 0 10px 25px -5px rgba(254, 202, 202, 0.9) !important;
+}
+
+#dracodesk-customer-app .dd-azure-flow-modal {
+  background-image: none !important;
+}
+
+@keyframes clDashPulse {
+  0% {
+    transform: scale(0.8);
+    background-color: #b3d4fc;
+    box-shadow: 0 0 0 0 rgba(178, 212, 252, 0.7);
+  }
+
+  50% {
+    transform: scale(1.2);
+    background-color: #6793fb;
+    box-shadow: 0 0 0 10px rgba(178, 212, 252, 0);
+  }
+
+  100% {
+    transform: scale(0.8);
+    background-color: #b3d4fc;
+    box-shadow: 0 0 0 0 rgba(178, 212, 252, 0.7);
+  }
+}
+
+@keyframes clDashFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Comprehensive button reset for customer dashboard - prevent blue outlines/shadows */
+#dracodesk-customer-app button {
+  outline: none !important;
+  /* إزالة الحدود السوداء الافتراضية: Tailwind يضبط border-width لكن border-color يبقى currentColor (أسود)
+     عند غياب لون صريح. نضبطها transparent كافتراض آمن دون لمس background-color أو border-radius أو الظلال التصميمية
+     (الخلفيات يجب أن تأتي من كلاسات Tailwind مثل dd-bg-slate-900 بدون تدخل من هنا). */
+  border-color: transparent;
+}
+
+#dracodesk-customer-app button:focus,
+#dracodesk-customer-app button:focus-visible,
+#dracodesk-customer-app button:active {
+  outline: none !important;
+  border-color: transparent !important;
+}
+
+#dracodesk-customer-app button::-moz-focus-inner {
+  border: 0 !important;
+  padding: 0 !important;
+}
+
+/* CRITICAL: Prevent WordPress theme from wrapping buttons with programmatic colors */
+#dracodesk-customer-app button {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  text-decoration: none !important;
+  text-shadow: none !important;
+  border-style: solid !important;
+  background-clip: padding-box !important;
+}
+
+/* Reset all potential theme button wrappers and overlays */
+#dracodesk-customer-app button::before,
+#dracodesk-customer-app button::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  border: none !important;
+}
+
+/* Block theme color/background interference - preserve Tailwind utility classes */
+#dracodesk-customer-app button:not(.dd-tab-btn)[class*="dd-bg-slate-50"] {
+  background-color: #f8fafc !important;
+  background-image: none !important;
+}
+
+#dracodesk-customer-app button:not(.dd-tab-btn)[class*="dd-bg-slate-100"] {
+  background-color: #f1f5f9 !important;
+  background-image: none !important;
+}
+
+#dracodesk-customer-app button[class*="dd-bg-slate-900"] {
+  background-color: #0f172a !important;
+  background-image: none !important;
+}
+
+/* Tab button hover backgrounds (inactive tab gets gray only on hover).
+   These must win over the .dd-tab-btn transparent default below, so they
+   use !important and higher specificity (class + attribute = 1,2,1 vs 1,1,0). */
+#dracodesk-customer-app .dd-tab-btn:hover[class*="dd-bg-slate-50"] {
+  background-color: #f8fafc !important;
+  background-image: none !important;
+}
+
+#dracodesk-customer-app .dd-tab-btn:hover[class*="dd-bg-slate-100"] {
+  background-color: #f1f5f9 !important;
+  background-image: none !important;
+}
+
+#dracodesk-customer-app button[class*="dd-bg-gray-50"] {
+  background-color: #f9fafb !important;
+  background-image: none !important;
+}
+
+#dracodesk-customer-app button[class*="dd-bg-gray-100"] {
+  background-color: #f3f4f6 !important;
+  background-image: none !important;
+}
+
+#dracodesk-customer-app button[class*="dd-bg-indigo-50"] {
+  background-color: #eef2ff !important;
+  background-image: none !important;
+}
+
+#dracodesk-customer-app button[class*="dd-bg-indigo-600"] {
+  background-color: #4f46e5 !important;
+  background-image: none !important;
+}
+
+#dracodesk-customer-app button[class*="dd-bg-indigo-700"] {
+  background-color: #4338ca !important;
+  background-image: none !important;
+}
+
+#dracodesk-customer-app button[class*="dd-bg-rose-50"] {
+  background-color: #fff1f2 !important;
+  background-image: none !important;
+}
+
+#dracodesk-customer-app button[class*="dd-bg-white"] {
+  background-color: #ffffff !important;
+  background-image: none !important;
+}
+
+#dracodesk-customer-app button[class*="dd-bg-transparent"] {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* Tab buttons: neutralize theme gray (#f0f0f0) default background.
+   - Inactive + not hovered: transparent (rule below with !important).
+   - Active tab: keeps its dd-bg-* color via the !important rules above
+     (dd-bg-slate-900 / dd-bg-indigo-50), which have higher specificity
+     (ID + attribute = 1,1,1) vs this .dd-tab-btn rule (1,1,0).
+   - Hovered inactive tab: hover:dd-bg-slate-* !important rules above
+     apply (specificity 1,1,1) and win over this (1,1,0). */
+#dracodesk-customer-app .dd-tab-btn {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+#dracodesk-customer-app button[class*="dd-bg-amber-50"] {
+  background-color: #fffbeb !important;
+  background-image: none !important;
+}
+
+/* Preserve gradient backgrounds from theme interference */
+#dracodesk-customer-app button[class*="dd-bg-gradient-to-r"] {
+  background-image: linear-gradient(to right, var(--tw-gradient-stops)) !important;
+}
+
+#dracodesk-customer-app button[class*="dd-bg-gradient-to-br"] {
+  background-image: linear-gradient(to bottom right, var(--tw-gradient-stops)) !important;
+}
+
+/* Fix Eye icon buttons in password fields - prevent theme color wrapping */
+#dracodesk-customer-app .dd-absolute.dd-right-3 button,
+#dracodesk-customer-app button.dd-absolute.dd-right-3 {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+#dracodesk-customer-app .dd-absolute.dd-right-3 button svg,
+#dracodesk-customer-app button.dd-absolute.dd-right-3 svg {
+  color: #9ca3af !important;
+  stroke: #9ca3af !important;
+  fill: none !important;
+}
+
+/* Force text colors to match Tailwind classes */
+#dracodesk-customer-app button[class*="dd-text-gray-400"] {
+  color: #9ca3af !important;
+}
+
+#dracodesk-customer-app button[class*="dd-text-gray-500"] {
+  color: #6b7280 !important;
+}
+
+#dracodesk-customer-app button[class*="dd-text-gray-600"] {
+  color: #4b5563 !important;
+}
+
+#dracodesk-customer-app button[class*="dd-text-gray-700"] {
+  color: #374151 !important;
+}
+
+#dracodesk-customer-app button[class*="dd-text-indigo-600"] {
+  color: #4f46e5 !important;
+}
+
+#dracodesk-customer-app button[class*="dd-text-indigo-700"] {
+  color: #4338ca !important;
+}
+
+#dracodesk-customer-app button[class*="dd-text-rose-700"] {
+  color: #be123c !important;
+}
+
+#dracodesk-customer-app button[class*="dd-text-amber-500"] {
+  color: #f59e0b !important;
+}
+
+#dracodesk-customer-app button[class*="dd-text-white"] {
+  color: #ffffff !important;
+}
+
+#dracodesk-customer-app button[class*="dd-text-white"] span {
+  color: #ffffff !important;
+}
+
+/* Remove any theme-added borders that conflict with Tailwind */
+#dracodesk-customer-app button[class*="dd-border-transparent"] {
+  border-color: transparent !important;
+}
+
+#dracodesk-customer-app button[class*="dd-border-gray-100"] {
+  border-color: #f3f4f6 !important;
+}
+
+#dracodesk-customer-app button[class*="dd-border-gray-200"] {
+  border-color: #e5e7eb !important;
+}
+
+#dracodesk-customer-app button[class*="dd-border-rose-200"] {
+  border-color: #fecdd3 !important;
+}
+
+#dracodesk-customer-app button[class*="dd-border-indigo-100"] {
+  border-color: #e0e7ff !important;
+}
+
+.dd-auth * { -webkit-tap-highlight-color: transparent; }
+.dd-auth :focus { outline: none !important; box-shadow: none !important; }
+.dd-auth :focus-visible { outline: none !important; box-shadow: none !important; }
+.dd-auth .dd-password-toggle {
+  background: transparent !important;
+  border: 0 !important;
+  color: #4f46e5 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.dd-auth .dd-password-toggle:hover {
+  color: #4338ca !important;
+}
+.dd-auth .dd-password-toggle svg {
+  display: block !important;
+  width: 20px !important;
+  height: 20px !important;
+  color: currentColor !important;
+  stroke: currentColor !important;
+  fill: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  flex-shrink: 0 !important;
+}
+
+#dracodesk-customer-app .dd-auth input,
+#dracodesk-customer-app .dd-auth textarea {
+  padding-right: 3.5rem !important;
+  padding-left: 3.5rem !important;
+  text-align: right !important;
+}
+
+#dracodesk-customer-app .dd-auth .dd-auth-biometric input,
+#dracodesk-customer-app .dd-auth .dd-auth-biometric textarea {
+  padding-right: 0.75rem !important;
+  padding-left: 0.75rem !important;
+}
+#dracodesk-customer-app .dd-auth button:focus,
+#dracodesk-customer-app .dd-auth a:focus,
+#dracodesk-customer-app .dd-auth input:focus,
+#dracodesk-customer-app .dd-auth textarea:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+#dracodesk-customer-app .dd-auth button:focus-visible,
+#dracodesk-customer-app .dd-auth a:focus-visible,
+#dracodesk-customer-app .dd-auth input:focus-visible,
+#dracodesk-customer-app .dd-auth textarea:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+/* fix stray character */
+/* Stronger selectors for tabs and footer link */
+#dracodesk-customer-app .dd-auth .dd-tabs button:focus,
+#dracodesk-customer-app .dd-auth .dd-tabs button:focus-visible,
+#dracodesk-customer-app .dd-auth .dd-alt-link:focus,
+#dracodesk-customer-app .dd-auth .dd-alt-link:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  -webkit-box-shadow: none !important;
+  border-color: transparent !important;
+}
+
+#dracodesk-customer-app .dd-auth .dd-tabs button::-moz-focus-inner {
+  border: 0 !important;
+}
+
+/* Enforce tab visuals against theme overrides */
+#dracodesk-customer-app .dd-auth .dd-tabs button {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  -webkit-box-shadow: none !important;
+  -webkit-appearance: none;
+  appearance: none;
+}
+#dracodesk-customer-app .dd-auth .dd-tabs button.dd-bg-white {
+  background-color: #ffffff !important;
+}
+#dracodesk-customer-app .dd-auth .dd-tabs button:focus,
+#dracodesk-customer-app .dd-auth .dd-tabs button:focus-visible {
+  background-color: transparent !important;
+}
+#dracodesk-customer-app .dd-auth .dd-tabs button.dd-bg-white:focus,
+#dracodesk-customer-app .dd-auth .dd-tabs button.dd-bg-white:focus-visible {
+  background-color: #ffffff !important;
+}
+
+/* Footer link visuals (no theme button styles) */
+#dracodesk-customer-app .dd-auth .dd-alt-link {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  -webkit-box-shadow: none !important;
+  color: #4338ca !important; /* indigo-700 */
+}
+#dracodesk-customer-app .dd-auth .dd-alt-link:hover {
+  text-decoration: underline !important;
+}
+
+/* ===========================
+   DracoDesk Auth Scoped Reset
+   Scope: .dd-auth
+   =========================== */
+
+.dd-auth,
+.dd-auth :where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+
+.dd-auth {
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  font-family: inherit;
+}
+
+.dd-auth :where(img, svg, video, canvas) {
+  max-width: 100%;
+  height: auto;
+}
+
+.dd-auth :where(a) {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+.dd-auth :where(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.dd-auth :where(button, input, select, textarea):focus,
+.dd-auth :where(button, input, select, textarea):focus-visible {
+  outline: none;
+}
+
+.dd-auth :where(textarea) {
+  resize: vertical;
+}
+
+.dd-auth :where(button, [role="button"]) {
+  cursor: pointer;
+}
+
+.dd-auth :where(button:disabled, input:disabled, select:disabled, textarea:disabled) {
+  cursor: not-allowed;
+}
+
+.dd-auth :where(.g-recaptcha, .grecaptcha-badge, iframe) {
+  -webkit-appearance: auto;
+  appearance: auto;
+}
+
+/* Custom focus ring for selected auth controls (prevents white browser outline) */
+#dracodesk-customer-app .dd-auth .dd-auth-focus-ring:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+#dracodesk-customer-app .dd-auth .dd-auth-focus-ring:focus-visible {
+  outline: none !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.35) !important;
+  -webkit-box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.35) !important;
+  border-radius: 10px !important;
+}
+
+#dracodesk-customer-app .dd-auth .dd-auth-biometric input,
+#dracodesk-customer-app .dd-auth .dd-auth-biometric textarea,
+#dracodesk-customer-app .dd-auth .dd-auth-biometric select {
+  color: #f1f5f9 !important;
+  caret-color: #f1f5f9 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+#dracodesk-customer-app .dd-auth .dd-auth-biometric input::placeholder,
+#dracodesk-customer-app .dd-auth .dd-auth-biometric textarea::placeholder {
+  color: rgba(148, 163, 184, 0.8) !important;
+}
+
+#dracodesk-customer-app .dd-auth .dd-auth-biometric input:-webkit-autofill,
+#dracodesk-customer-app .dd-auth .dd-auth-biometric input:-webkit-autofill:hover,
+#dracodesk-customer-app .dd-auth .dd-auth-biometric input:-webkit-autofill:focus,
+#dracodesk-customer-app .dd-auth .dd-auth-biometric textarea:-webkit-autofill,
+#dracodesk-customer-app .dd-auth .dd-auth-biometric textarea:-webkit-autofill:hover,
+#dracodesk-customer-app .dd-auth .dd-auth-biometric textarea:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f1f5f9 !important;
+  box-shadow: 0 0 0px 1000px #0b1121 inset !important;
+  -webkit-box-shadow: 0 0 0px 1000px #0b1121 inset !important;
+}
+
+#dracodesk-customer-app .dd-auth .dd-auth-biometric button::-moz-focus-inner {
+  border: 0 !important;
+  padding: 0 !important;
+}
+
+#dracodesk-customer-app .dd-auth .dd-auth-biometric .dd-auth-focus-ring,
+#dracodesk-customer-app .dd-auth .dd-auth-biometric .dd-auth-scan-btn {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-box-shadow: none !important;
+}
+
+#dracodesk-customer-app .dd-auth .dd-auth-biometric .dd-auth-scan-btn:focus-visible {
+  outline: none !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.35) !important;
+  -webkit-box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.35) !important;
+  border-radius: 14px !important;
+}
+
+#dracodesk-customer-app .dd-auth .dd-auth-biometric .dd-auth-focus-ring {
+  color: rgba(148, 163, 184, 0.95) !important;
+}
+
+#dracodesk-customer-app .dd-auth .dd-auth-biometric .dd-auth-focus-ring:hover {
+  color: #f8fafc !important;
+}
+
+#dracodesk-customer-app .dd-auth .dd-auth-biometric .dd-auth-focus-ring svg {
+  color: inherit !important;
+  stroke: currentColor !important;
+}
+
+/* Phone Suggestion Modal — rendered via Portal in document.body, outside template CSS scope */
+.dd-phone-modal button {
+  cursor: pointer !important;
+}
+
+.dd-phone-modal input {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+}
+
+@media (max-width: 640px) {
+  .dd-phone-modal {
+    padding: 8px !important;
+  }
+}
+
+/* Global SVG icon visibility fix */
+#dracodesk-customer-app button svg {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: inherit !important;
+  stroke: currentColor !important;
+  fill: none !important;
+}
+
+/* Country flags are illustrations, not stroke icons. The rule above forced
+   `fill:none` on every button svg; flag SVGs that omit fill on a black band
+   (Egypt, Germany, ...) then lost that band and showed the white background
+   path underneath. Restore the SVG's inherited fill and remove the inherited
+   icon stroke. Explicit path fills keep their own colours. */
+#dracodesk-customer-app button svg.dd-country-flag {
+  stroke: none !important;
+  fill: #000 !important;
+}

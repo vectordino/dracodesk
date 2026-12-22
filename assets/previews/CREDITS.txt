@@ -1,0 +1,23 @@
+DracoDesk demo preview images
+=============================
+
+The bundled demo product photos are used only as placeholder preview content in
+the template editor, the dashboard preview, and the optional auth templates.
+Store owners replace them with their own images.
+
+Source: Unsplash (https://unsplash.com), used under the Unsplash License
+(https://unsplash.com/license). Attribution is not required by the license, but
+the original photo IDs are listed here for traceability.
+
+  dashboard-headphones.webp      photo-1505740420928-5e560c06d30e
+  dashboard-watch.webp           photo-1523275335684-37898b6baf30
+  dashboard-perfume.webp         photo-1541643600914-78b084683601
+  dashboard-bag.webp             photo-1548036328-c9fa89d128fa
+  dashboard-camera.webp          photo-1526170375885-4d8ecf77b99f
+  dashboard-smartwatch.webp      photo-1546868871-7041f2a55e12
+  dashboard-sneakers.webp        photo-1542291026-7eec264c27ff
+  mercato-bag.webp               photo-1553062407-98eeb64c6a62
+  mercato-sunglasses.webp        photo-1547949003-9792a18a2601
+  prism-sunglasses.webp          photo-1572635196237-14b3f281503f
+  productflow-sneaker-1.webp     photo-1606107557195-0e29a4b5b4aa
+  productflow-sneaker-2.webp     photo-1608231387042-66d1773070a5
