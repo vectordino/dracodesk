@@ -61,7 +61,7 @@ function dracodesk_smtp_get_settings_payload(){
 function dracodesk_register_admin_smtp_settings_rest(){
   register_rest_route('dracodesk/v1','/admin/smtp/settings',array(
     'methods'=>'GET',
-    'permission_callback'=>function(){ return dracodesk_has_permission('settings.edit_smtp'); },
+    'permission_callback'=>'dracodesk_rest_admin_permission',
     'callback'=>function(WP_REST_Request $req){
       return new WP_REST_Response(array('success'=>true,'data'=>dracodesk_smtp_get_settings_payload()),200);
     }
@@ -69,7 +69,7 @@ function dracodesk_register_admin_smtp_settings_rest(){
 
   register_rest_route('dracodesk/v1','/admin/smtp/settings',array(
     'methods'=>'POST',
-    'permission_callback'=>function(){ return dracodesk_has_permission('settings.edit_smtp'); },
+    'permission_callback'=>'dracodesk_rest_admin_permission',
     'callback'=>function(WP_REST_Request $req){
       if (function_exists('dracodesk_rest_check_nonce')){ if (!dracodesk_rest_check_nonce()){ return new WP_REST_Response(array('success'=>false,'error'=>'invalid_nonce'),403); } }
       $body = $req->get_json_params();
@@ -210,7 +210,7 @@ function dracodesk_register_admin_smtp_settings_rest(){
 
   register_rest_route('dracodesk/v1','/admin/smtp/encryption-status',array(
     'methods'=>'POST',
-    'permission_callback'=>function(){ return dracodesk_has_permission('settings.edit_smtp'); },
+    'permission_callback'=>'dracodesk_rest_admin_permission',
     'callback'=>function(WP_REST_Request $req){
       if (function_exists('dracodesk_rest_check_nonce')){ if (!dracodesk_rest_check_nonce()){ return new WP_REST_Response(array('success'=>false,'error'=>'invalid_nonce'),403); } }
       $has = function_exists('dracodesk_wp_config_has_enc_key') ? (dracodesk_wp_config_has_enc_key() ? 1 : 0) : 0;
@@ -224,7 +224,7 @@ function dracodesk_register_admin_smtp_settings_rest(){
 
   register_rest_route('dracodesk/v1','/admin/smtp/test',array(
     'methods'=>'POST',
-    'permission_callback'=>function(){ return dracodesk_has_permission('settings.edit_smtp'); },
+    'permission_callback'=>'dracodesk_rest_admin_permission',
     'callback'=>function(WP_REST_Request $req){
       if (function_exists('dracodesk_rest_check_nonce')){ if (!dracodesk_rest_check_nonce()){ return new WP_REST_Response(array('success'=>false,'error'=>'invalid_nonce'),403); } }
 
@@ -308,7 +308,7 @@ function dracodesk_register_admin_smtp_settings_rest(){
 
   register_rest_route('dracodesk/v1','/admin/smtp/clear-last-error',array(
     'methods'=>'POST',
-    'permission_callback'=>function(){ return dracodesk_has_permission('settings.edit_smtp'); },
+    'permission_callback'=>'dracodesk_rest_admin_permission',
     'callback'=>function(WP_REST_Request $req){
       if (function_exists('dracodesk_rest_check_nonce')){ if (!dracodesk_rest_check_nonce()){ return new WP_REST_Response(array('success'=>false,'error'=>'invalid_nonce'),403); } }
       if (function_exists('dracodesk_smtp_clear_last_error')){

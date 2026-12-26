@@ -7,8 +7,8 @@ import type { ComponentType } from 'react';
 import type { DashboardTabId } from '../../lib/utils';
 import OrdersTab from './tabs/OrdersTab';
 import FavoritesTab from './tabs/FavoritesTab';
-import RewardsTab from './tabs/RewardsTab';
 import CouponsTab from './tabs/CouponsTab';
+import { useRegisteredCustomerTab } from '../../customerTabRegistry';
 // q10-9/د: تبويبة شات الافتراضي تعيش في المدفوعة (`customer-chat/main` يعرّضها
 // على الناقل) — حُذف استيرادها الثابت. TicketsTab يبقى (مجاني).
 import TicketsTab from './tabs/TicketsTab';
@@ -73,6 +73,15 @@ function InjectedChatTab({ token, base }: { token: string; base: string }) {
   return <ChatUnavailable />;
 }
 
+// تبويبة المكافآت مدفوعة: المجاني يحتفظ بالفتحة فقط، وPro يسجّل مكوّنها
+// عبر سجل تبويبات لوحة العميل (customerTabRegistry). النوع ثابت في مستوى
+// الملف حتى لا يُفكَّك التبويب أثناء الرسم.
+function RewardsTabSlot({ token, base }: { token: string; base: string }) {
+  const RewardsTab = useRegisteredCustomerTab('rewards', 'default');
+  if (!RewardsTab) return null;
+  return <RewardsTab token={token} base={base} />;
+}
+
 function getTabComponent(tabId: DashboardTabId, supportMode: string): TabComponent {
   if (tabId === 'messages') {
     if (supportMode === 'tickets') {
@@ -84,7 +93,7 @@ function getTabComponent(tabId: DashboardTabId, supportMode: string): TabCompone
   switch (tabId) {
     case 'orders': return OrdersTab;
     case 'favorites': return FavoritesTab;
-    case 'rewards': return RewardsTab;
+    case 'rewards': return RewardsTabSlot;
     case 'coupons': return CouponsTab;
     default: return OrdersTab;
   }

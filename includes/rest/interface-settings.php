@@ -32,65 +32,14 @@ function dracodesk_interface_settings_admin_payload($st){
   return $st;
 }
 
-/**
- * Interface-settings payload keys that belong to authentication/security.
- *
- * `settings.edit_interface` controls presentation (templates, dashboard tabs,
- * localization, favorites, support). Changing signup identity fields, password
- * policy, reCAPTCHA, or staff-system activation requires `settings.edit_auth`.
- *
- * @return string[]
- */
-function dracodesk_interface_auth_field_keys(){
-  return array(
-    'name_field_enabled', 'name_field_mode',
-    'phone_country_mode', 'phone_enabled_countries', 'phone_none_target_country',
-    'phone_none_target_dial', 'phone_no_country_min_length', 'phone_no_country_max_length',
-    'phone_custom_min_length', 'phone_custom_max_length', 'phone_custom_allowed_prefixes',
-    'password_policy', 'password_custom_min_length', 'password_require_numbers',
-    'password_require_letters', 'password_require_symbols', 'password_require_mixed_case',
-    'recaptcha_status', 'recaptcha_type',
-    'recaptcha_v2_site_key', 'recaptcha_v2_secret_key', 'recaptcha_v2_secret_clear',
-    'recaptcha_v3_site_key', 'recaptcha_v3_secret_key', 'recaptcha_v3_secret_clear',
-    'recaptcha_v3_score_threshold', 'recaptcha_show_on',
-    'enable_staff_system',
-  );
-}
-
-/**
- * Remove authentication/security fields from an interface-settings write when
- * the caller lacks `settings.edit_auth`.
- *
- * The screen often submits the whole settings object, including unchanged
- * security fields. Stripping those keys keeps presentation saves working while
- * making it impossible for an interface-only role to weaken login protections.
- *
- * @param array $body   Submitted JSON body.
- * @param bool  $can_auth Whether the current user may edit authentication settings.
- * @return array
- */
-function dracodesk_interface_filter_auth_payload($body, $can_auth){
-  if (!is_array($body) || $can_auth){
-    return is_array($body) ? $body : array();
-  }
-  foreach (dracodesk_interface_auth_field_keys() as $key){
-    unset($body[$key]);
-  }
-  return $body;
-}
-
 function dracodesk_register_interface_settings_rest(){
-  // Button live previews: permission-gated only. No module gate here — when
-  // the add-on is absent the catalog holds just the free skins (default,
-  // liquid_fill, particle_pop) and unknown ids normalize to default, so no
-  // paid skin can ever leak through these endpoints.
-  $favorites_templates_perm = function(){
-    return dracodesk_has_permission('settings.edit_interface');
-  };
-
+  // Button live previews: admin-only. No module gate here — when the add-on is
+  // absent the catalog holds just the free skins (default, liquid_fill,
+  // particle_pop) and unknown ids normalize to default, so no paid skin can
+  // ever leak through these endpoints.
   register_rest_route('dracodesk/v1','/admin/interface/settings',array(
     'methods'=>'GET',
-    'permission_callback'=>function(){ return dracodesk_has_permission('settings.edit_interface'); },
+    'permission_callback'=>'dracodesk_rest_admin_permission',
     'callback'=>function(WP_REST_Request $req){
       $st = function_exists('dracodesk_interface_get_settings') ? dracodesk_interface_get_settings() : array();
       $st = dracodesk_interface_settings_admin_payload($st);
@@ -100,12 +49,11 @@ function dracodesk_register_interface_settings_rest(){
 
   register_rest_route('dracodesk/v1','/admin/interface/settings',array(
     'methods'=>'POST',
-    'permission_callback'=>function(){ return dracodesk_has_permission('settings.edit_interface'); },
+    'permission_callback'=>'dracodesk_rest_admin_permission',
     'callback'=>function(WP_REST_Request $req){
       if (function_exists('dracodesk_rest_check_nonce')){ if (!dracodesk_rest_check_nonce()){ return new WP_REST_Response(array('success'=>false,'error'=>'invalid_nonce'),403); } }
       $body = $req->get_json_params();
-      $body = dracodesk_interface_filter_auth_payload(is_array($body) ? $body : array(), dracodesk_has_permission('settings.edit_auth'));
-      $next = function_exists('dracodesk_interface_update_settings') ? dracodesk_interface_update_settings($body) : array();
+      $next = function_exists('dracodesk_interface_update_settings') ? dracodesk_interface_update_settings(is_array($body) ? $body : array()) : array();
       $next = dracodesk_interface_settings_admin_payload($next);
       return new WP_REST_Response(array('success'=>true,'data'=>$next),200);
     }
@@ -113,7 +61,7 @@ function dracodesk_register_interface_settings_rest(){
 
   register_rest_route('dracodesk/v1','/admin/interface/favorites-button-previews',array(
     'methods'=>'GET',
-    'permission_callback'=> $favorites_templates_perm,
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=>function(WP_REST_Request $req){
       if (function_exists('dracodesk_rest_check_nonce')){
         if (!dracodesk_rest_check_nonce()){
@@ -141,7 +89,7 @@ function dracodesk_register_interface_settings_rest(){
 
   register_rest_route('dracodesk/v1','/admin/interface/favorites-button-preview',array(
     'methods'=>'GET',
-    'permission_callback'=> $favorites_templates_perm,
+    'permission_callback'=>'dracodesk_rest_admin_permission',
     'callback'=>function(WP_REST_Request $req){
       if (function_exists('dracodesk_rest_check_nonce')){
         if (!dracodesk_rest_check_nonce()){

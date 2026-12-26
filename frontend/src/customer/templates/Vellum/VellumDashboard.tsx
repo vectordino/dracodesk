@@ -3,8 +3,8 @@ import vellumCss from './index.css?inline';
 import ShellNav from './ShellNav';
 import OrdersTab from './OrdersTab';
 import FavoritesTab from './FavoritesTab';
-import RewardsTab from './RewardsTab';
 import CouponsTab from './CouponsTab';
+import { useRegisteredCustomerTab } from '../../customerTabRegistry';
 import LiveChatTab from './LiveChatTab';
 import SupportTicketsTab from './SupportTicketsTab';
 import ProfileTab, { ProfileModals } from './ProfileTab';
@@ -17,6 +17,16 @@ import type { TabId } from './types';
 
 /** ترتيب ثابت لتبويبات Vellum لحساب التبويب الفعّال الأول عند الحاجة. */
 const TAB_ORDER: TabId[] = ['orders', 'favorites', 'rewards', 'coupons', 'support', 'profile'];
+
+/**
+ * تبويبة المكافآت مدفوعة: Pro يسجّل مكوّنها لهذا القالب عبر سجل تبويبات
+ * لوحة العميل (customerTabRegistry)؛ المجاني لا يحتوي واجهة ولاء.
+ */
+function RewardsTabSlot({ token, base }: { token: string; base: string }) {
+  const RewardsTab = useRegisteredCustomerTab('rewards', 'vellum');
+  if (!RewardsTab) return null;
+  return <RewardsTab token={token} base={base} />;
+}
 
 interface Props {
   token: string;
@@ -136,7 +146,7 @@ export default function VellumDashboard({ token }: Props) {
       <main className="dd-lm-main" aria-live="polite">
         {activeResolved === 'orders' && <OrdersTab token={token} base={base} />}
         {activeResolved === 'favorites' && <FavoritesTab token={token} base={base} />}
-        {activeResolved === 'rewards' && <RewardsTab token={token} base={base} />}
+        {activeResolved === 'rewards' && <RewardsTabSlot token={token} base={base} />}
         {activeResolved === 'coupons' && <CouponsTab token={token} base={base} />}
         {activeResolved === 'support' && supportMode === 'live_chat' && <LiveChatTab token={token} base={base} />}
         {activeResolved === 'support' && supportMode === 'tickets' && <SupportTicketsTab token={token} base={base} />}

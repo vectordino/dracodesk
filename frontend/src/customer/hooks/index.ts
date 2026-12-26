@@ -10,7 +10,6 @@ export { useProfile, type ProfileHookResult, type ProfileData, type AddressForm 
 export { useOrders, type OrdersHookResult } from './useOrders'
 export { useMessages, type MessagesHookResult, type MessageAttachment } from './useMessages'
 export { useCoupons, type CouponsHookResult } from './useCoupons'
-export { useLoyalty, type LoyaltyHookResult } from './useLoyalty'
 export { useFavorites, type FavoritesHookResult } from './useFavorites'
 export {
   useTickets,

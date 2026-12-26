@@ -470,36 +470,9 @@ function dracodesk_register_customer_tickets_rest(){
 add_action('rest_api_init','dracodesk_register_customer_tickets_rest');
 
 
-// ─── Helper: check if current user is WP admin ───
-function dracodesk_ticket_is_admin(){
-  $uid = get_current_user_id();
-  return is_super_admin($uid) || current_user_can('manage_options');
-}
-
-/**
- * Whether the current staff user may view, reply to, change status of, or
- * delete a ticket. Administrators may manage every ticket; staff may only
- * handle unassigned tickets or tickets assigned to themselves.
- *
- * @param array $ticket Ticket row containing assigned_to.
- * @return bool
- */
-function dracodesk_ticket_current_user_can_access($ticket){
-  if (dracodesk_ticket_is_admin()){
-    return true;
-  }
-  $assigned_to = is_array($ticket) && isset($ticket['assigned_to']) ? (int) $ticket['assigned_to'] : 0;
-  return $assigned_to === 0 || $assigned_to === get_current_user_id();
-}
 
 // ─── Helper: format ticket row for API response ───
 function dracodesk_ticket_format_row($t){
-  $assigned_name = '';
-  $assigned_to = isset($t['assigned_to']) ? (int)$t['assigned_to'] : 0;
-  if ($assigned_to > 0){
-    $u = get_user_by('id', $assigned_to);
-    if ($u) $assigned_name = $u->display_name ?: $u->user_login;
-  }
   return array(
     'id' => (int)$t['id'],
     'customer_id' => (int)$t['customer_id'],
@@ -508,12 +481,6 @@ function dracodesk_ticket_format_row($t){
     'title' => (string)$t['title'],
     'category' => (string)$t['category'],
     'status' => (string)$t['status'],
-    'assigned_to' => $assigned_to,
-    'assigned_name' => $assigned_name,
-    'returned_by' => isset($t['returned_by']) ? (int)$t['returned_by'] : 0,
-    'returned_by_name' => (string)($t['returned_by_name'] ?? ''),
-    'returned_reason' => (string)($t['returned_reason'] ?? ''),
-    'returned_at' => !empty($t['returned_at']) ? dracodesk_api_datetime_iso($t['returned_at'], 'local') : null,
     'created_at' => dracodesk_api_datetime_iso($t['created_at'], 'local'),
     'updated_at' => dracodesk_api_datetime_iso($t['updated_at'], 'local'),
     'message_count' => (int)($t['message_count'] ?? 0),
@@ -527,53 +494,23 @@ function dracodesk_ticket_format_row($t){
 
 function dracodesk_register_admin_tickets_rest(){
 
-  // List tickets (admin) — supports assignment filtering
-  // ?scope=unassigned|mine|all (default: unassigned for staff, all for admin)
+  // List tickets (admin)
   register_rest_route('dracodesk/v1','/admin/tickets',array(
     'methods'=>'GET',
-    'permission_callback'=>dracodesk_rest_permission_check('tickets.view'),
+    'permission_callback'=>'dracodesk_rest_admin_permission',
     'callback'=>function(WP_REST_Request $req){
       global $wpdb; $p = dracodesk_table_prefix();
-
-      $is_admin = dracodesk_ticket_is_admin();
-      $current_uid = get_current_user_id();
 
       $status_raw = $req->get_param('status');
       $status = is_string($status_raw) ? sanitize_key($status_raw) : '';
       $category = sanitize_key((string)$req->get_param('category'));
       $search = sanitize_text_field(trim((string)$req->get_param('search')));
-      $scope = sanitize_key((string)$req->get_param('scope'));
       $page = max(1, (int)$req->get_param('page'));
       $per_page = 20;
       $offset = ($page - 1) * $per_page;
 
       $where = "WHERE 1=1";
       $params = array();
-
-      // Scope filtering based on role
-      if ($is_admin){
-        // Admin can see everything; scope filters are optional
-        if ($scope === 'unassigned'){
-          $where .= " AND (t.assigned_to IS NULL OR t.assigned_to = 0)";
-        } elseif ($scope === 'mine'){
-          $where .= " AND t.assigned_to = %d";
-          $params[] = $current_uid;
-        }
-        // scope=all or empty => no assignment filter
-      } else {
-        // Staff member: can only see unassigned or own tickets
-        if ($scope === 'mine'){
-          $where .= " AND t.assigned_to = %d";
-          $params[] = $current_uid;
-        } elseif ($scope === 'all'){
-          // Staff requesting 'all' => show unassigned + own
-          $where .= " AND (t.assigned_to IS NULL OR t.assigned_to = 0 OR t.assigned_to = %d)";
-          $params[] = $current_uid;
-        } else {
-          // Default for staff: unassigned
-          $where .= " AND (t.assigned_to IS NULL OR t.assigned_to = 0)";
-        }
-      }
 
       if ($status && in_array($status, array('open','in_progress','resolved','closed'), true)){
         $where .= " AND t.status = %s";
@@ -632,8 +569,6 @@ function dracodesk_register_admin_tickets_rest(){
         'page'=>$page,
         'per_page'=>$per_page,
         'total_pages'=>(int)ceil($total / $per_page),
-        'is_admin'=>$is_admin,
-        'current_user_id'=>$current_uid,
       ),200);
     }
   ));
@@ -641,7 +576,7 @@ function dracodesk_register_admin_tickets_rest(){
   // Admin unread tickets count (for nav badge)
   register_rest_route('dracodesk/v1','/admin/tickets/unread',array(
     'methods'=>'GET',
-    'permission_callback'=>dracodesk_rest_permission_check('tickets.view'),
+    'permission_callback'=>'dracodesk_rest_admin_permission',
     'callback'=>function(WP_REST_Request $req){
       global $wpdb; $p = dracodesk_table_prefix();
 
@@ -656,11 +591,10 @@ function dracodesk_register_admin_tickets_rest(){
     }
   ));
 
-  // Get single ticket with messages (admin) — also marks as seen
-  // Staff can only view unassigned tickets or tickets assigned to them
+  // Get single ticket with messages (admin)
   register_rest_route('dracodesk/v1','/admin/tickets/(?P<id>\d+)',array(
     'methods'=>'GET',
-    'permission_callback'=>dracodesk_rest_permission_check('tickets.view'),
+    'permission_callback'=>'dracodesk_rest_admin_permission',
     'callback'=>function(WP_REST_Request $req){
       $tid = (int)$req->get_param('id');
       global $wpdb; $p = dracodesk_table_prefix();
@@ -676,11 +610,6 @@ function dracodesk_register_admin_tickets_rest(){
         return new WP_REST_Response(array('success'=>false,'error'=>'not_found'),404);
       }
 
-      // Access control: staff can only see unassigned or own tickets.
-      $assigned_to = (int)($ticket['assigned_to'] ?? 0);
-      if (!dracodesk_ticket_current_user_can_access($ticket)){
-        return new WP_REST_Response(array('success'=>false,'error'=>'access_denied'),403);
-      }
 
       // Mark as seen by admin
       $now = current_time('mysql');
@@ -703,11 +632,6 @@ function dracodesk_register_admin_tickets_rest(){
         );
       }
 
-      $assigned_name = '';
-      if ($assigned_to > 0){
-        $u = get_user_by('id', $assigned_to);
-        if ($u) $assigned_name = $u->display_name ?: $u->user_login;
-      }
 
       return new WP_REST_Response(array('success'=>true,'data'=>array(
         'id' => (int)$ticket['id'],
@@ -717,12 +641,6 @@ function dracodesk_register_admin_tickets_rest(){
         'title' => (string)$ticket['title'],
         'category' => (string)$ticket['category'],
         'status' => (string)$ticket['status'],
-        'assigned_to' => $assigned_to,
-        'assigned_name' => $assigned_name,
-        'returned_by' => isset($ticket['returned_by']) ? (int)$ticket['returned_by'] : 0,
-        'returned_by_name' => (string)($ticket['returned_by_name'] ?? ''),
-        'returned_reason' => (string)($ticket['returned_reason'] ?? ''),
-        'returned_at' => !empty($ticket['returned_at']) ? dracodesk_api_datetime_iso($ticket['returned_at'], 'local') : null,
         'created_at' => dracodesk_api_datetime_iso($ticket['created_at'], 'local'),
         'updated_at' => dracodesk_api_datetime_iso($ticket['updated_at'], 'local'),
         'messages' => $msgs,
@@ -733,18 +651,11 @@ function dracodesk_register_admin_tickets_rest(){
   // Reply to ticket (admin) — supports attachments
   register_rest_route('dracodesk/v1','/admin/tickets/(?P<id>\d+)/reply',array(
     'methods'=>'POST',
-    'permission_callback'=>dracodesk_rest_permission_check('tickets.reply'),
+    'permission_callback'=>'dracodesk_rest_admin_permission',
     'callback'=>function(WP_REST_Request $req){
       if (function_exists('dracodesk_rest_check_nonce')){
         if (!dracodesk_rest_check_nonce()){
           return new WP_REST_Response(array('success'=>false,'error'=>'invalid_nonce'),403);
-        }
-      }
-
-      // Check for active shift (staff only - admin bypass)
-      if (function_exists('dracodesk_staff_has_active_shift')) {
-        if (!dracodesk_staff_has_active_shift()) {
-          return new WP_REST_Response(dracodesk_get_shift_required_error(), 403);
         }
       }
 
@@ -755,10 +666,6 @@ function dracodesk_register_admin_tickets_rest(){
       if (!$ticket){
         return new WP_REST_Response(array('success'=>false,'error'=>'not_found'),404);
       }
-      if (!dracodesk_ticket_current_user_can_access($ticket)){
-        return new WP_REST_Response(array('success'=>false,'error'=>'access_denied'),403);
-      }
-
       $body = dracodesk_ticket_get_json_body($req);
       if (array_key_exists('message', $body) && !is_string($body['message'])){
         return new WP_REST_Response(array('success'=>false,'error'=>'invalid_input'),400);
@@ -806,17 +713,6 @@ function dracodesk_register_admin_tickets_rest(){
       }
       $wpdb->update($p.'tickets', $update_data, array('id'=>$tid), null, array('%d'));
 
-      // Log activity
-      if (function_exists('dracodesk_log_staff_activity')) {
-        dracodesk_log_staff_activity(
-          (int)$user->ID,
-          'ticket_reply',
-          'ticket',
-          $tid,
-          sprintf('Replied to ticket #%d', $tid),
-          array('ticket_id' => $tid, 'message_id' => $msg_id, 'message_length' => mb_strlen($message))
-        );
-      }
 
       return new WP_REST_Response(array('success'=>true,'data'=>array(
         'id' => $msg_id,
@@ -833,15 +729,8 @@ function dracodesk_register_admin_tickets_rest(){
   // Upload images for ticket (admin)
   register_rest_route('dracodesk/v1','/admin/tickets/upload',array(
     'methods'=>'POST',
-    'permission_callback'=>dracodesk_rest_permission_check('tickets.reply'),
+    'permission_callback'=>'dracodesk_rest_admin_permission',
     'callback'=>function(WP_REST_Request $req){
-      // Check for active shift (staff only - admin bypass)
-      if (function_exists('dracodesk_staff_has_active_shift')) {
-        if (!dracodesk_staff_has_active_shift()) {
-          return new WP_REST_Response(dracodesk_get_shift_required_error(), 403);
-        }
-      }
-
       $files = $req->get_file_params();
       $items = isset($files['images']) ? $files['images'] : array();
       if (empty($items) || empty($items['name'])){ return new WP_REST_Response(array('success'=>false,'error'=>'no_files'),400); }
@@ -894,18 +783,11 @@ function dracodesk_register_admin_tickets_rest(){
   // Update ticket status (admin)
   register_rest_route('dracodesk/v1','/admin/tickets/(?P<id>\d+)/status',array(
     'methods'=>'POST',
-    'permission_callback'=>dracodesk_rest_permission_check('tickets.update_status'),
+    'permission_callback'=>'dracodesk_rest_admin_permission',
     'callback'=>function(WP_REST_Request $req){
       if (function_exists('dracodesk_rest_check_nonce')){
         if (!dracodesk_rest_check_nonce()){
           return new WP_REST_Response(array('success'=>false,'error'=>'invalid_nonce'),403);
-        }
-      }
-
-      // Check for active shift (staff only - admin bypass)
-      if (function_exists('dracodesk_staff_has_active_shift')) {
-        if (!dracodesk_staff_has_active_shift()) {
-          return new WP_REST_Response(dracodesk_get_shift_required_error(), 403);
         }
       }
 
@@ -916,10 +798,6 @@ function dracodesk_register_admin_tickets_rest(){
       if (!$ticket){
         return new WP_REST_Response(array('success'=>false,'error'=>'not_found'),404);
       }
-      if (!dracodesk_ticket_current_user_can_access($ticket)){
-        return new WP_REST_Response(array('success'=>false,'error'=>'access_denied'),403);
-      }
-
       $body = dracodesk_ticket_get_json_body($req);
       $new_status = isset($body['status']) ? sanitize_key((string)$body['status']) : '';
       if (!in_array($new_status, array('open','in_progress','resolved','closed'), true)){
@@ -928,28 +806,6 @@ function dracodesk_register_admin_tickets_rest(){
 
       $now = current_time('mysql');
       $wpdb->update($p.'tickets', array('status'=>$new_status,'updated_at'=>$now), array('id'=>$tid), array('%s','%s'), array('%d'));
-
-      // Log activity for resolved or closed tickets
-      $current_uid = get_current_user_id();
-      if ($new_status === 'resolved' && function_exists('dracodesk_log_staff_activity')) {
-        dracodesk_log_staff_activity(
-          $current_uid,
-          'ticket_resolved',
-          'ticket',
-          $tid,
-          sprintf('Ticket #%d marked as resolved', $tid),
-          array('ticket_id' => $tid, 'previous_status' => $ticket['status'], 'new_status' => $new_status)
-        );
-      } elseif ($new_status === 'closed' && function_exists('dracodesk_log_staff_activity')) {
-        dracodesk_log_staff_activity(
-          $current_uid,
-          'ticket_closed',
-          'ticket',
-          $tid,
-          sprintf('Ticket #%d closed', $tid),
-          array('ticket_id' => $tid, 'previous_status' => $ticket['status'], 'new_status' => $new_status)
-        );
-      }
 
       return new WP_REST_Response(array('success'=>true,'data'=>array(
         'id' => $tid,
@@ -962,7 +818,7 @@ function dracodesk_register_admin_tickets_rest(){
   // Delete ticket (admin)
   register_rest_route('dracodesk/v1','/admin/tickets/(?P<id>\d+)',array(
     'methods'=>'DELETE',
-    'permission_callback'=>dracodesk_rest_permission_check('tickets.delete'),
+    'permission_callback'=>'dracodesk_rest_admin_permission',
     'callback'=>function(WP_REST_Request $req){
       if (function_exists('dracodesk_rest_check_nonce')){
         if (!dracodesk_rest_check_nonce()){
@@ -973,14 +829,10 @@ function dracodesk_register_admin_tickets_rest(){
       $tid = (int)$req->get_param('id');
       global $wpdb; $p = dracodesk_table_prefix();
 
-      $ticket = $wpdb->get_row($wpdb->prepare("SELECT id, assigned_to FROM %i WHERE id = %d LIMIT 1", $p . 'tickets', $tid), ARRAY_A);
+      $ticket = $wpdb->get_row($wpdb->prepare("SELECT id FROM %i WHERE id = %d LIMIT 1", $p . 'tickets', $tid), ARRAY_A);
       if (!$ticket){
         return new WP_REST_Response(array('success'=>false,'error'=>'not_found'),404);
       }
-      if (!dracodesk_ticket_current_user_can_access($ticket)){
-        return new WP_REST_Response(array('success'=>false,'error'=>'access_denied'),403);
-      }
-
       $wpdb->delete($p.'ticket_messages', array('ticket_id'=>$tid), array('%d'));
       $wpdb->delete($p.'tickets', array('id'=>$tid), array('%d'));
 
@@ -991,7 +843,7 @@ function dracodesk_register_admin_tickets_rest(){
   // Ticket stats (admin)
   register_rest_route('dracodesk/v1','/admin/tickets/stats',array(
     'methods'=>'GET',
-    'permission_callback'=>dracodesk_rest_permission_check('tickets.view'),
+    'permission_callback'=>'dracodesk_rest_admin_permission',
     'callback'=>function(WP_REST_Request $req){
       global $wpdb; $p = dracodesk_table_prefix();
 
@@ -1000,15 +852,12 @@ function dracodesk_register_admin_tickets_rest(){
       $in_progress = (int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE status = 'in_progress'", $p . 'tickets'));
       $resolved = (int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE status = 'resolved'", $p . 'tickets'));
       $closed = (int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE status = 'closed'", $p . 'tickets'));
-      $unassigned = (int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE (assigned_to IS NULL OR assigned_to = 0)", $p . 'tickets'));
-
       return new WP_REST_Response(array('success'=>true,'data'=>array(
         'total' => $total,
         'open' => $open,
         'in_progress' => $in_progress,
         'resolved' => $resolved,
         'closed' => $closed,
-        'unassigned' => $unassigned,
       )),200);
     }
   ));

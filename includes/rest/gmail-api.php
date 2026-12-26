@@ -42,7 +42,7 @@ function dracodesk_gmail_api_register_routes(){
 
   register_rest_route('dracodesk/v1','/admin/gmail/status',array(
     'methods'=>'GET',
-    'permission_callback'=>function(){ return dracodesk_has_permission('settings.edit_smtp'); },
+    'permission_callback'=>'dracodesk_rest_admin_permission',
     'callback'=>function(WP_REST_Request $req){
       return new WP_REST_Response(array('success'=>true,'data'=>dracodesk_gmail_api_payload_fragment()),200);
     }
@@ -50,7 +50,7 @@ function dracodesk_gmail_api_register_routes(){
 
   register_rest_route('dracodesk/v1','/admin/gmail/authorize-url',array(
     'methods'=>'POST',
-    'permission_callback'=>function(){ return dracodesk_has_permission('settings.edit_smtp'); },
+    'permission_callback'=>'dracodesk_rest_admin_permission',
     'callback'=>function(WP_REST_Request $req){
       if (function_exists('dracodesk_rest_check_nonce')){
         if (!dracodesk_rest_check_nonce()){
@@ -75,7 +75,11 @@ function dracodesk_gmail_api_register_routes(){
     }
   ));
 
-  register_rest_route('dracodesk/v1','/admin/gmail/callback',array(
+  // Public OAuth redirect endpoint (Google sends the administrator's browser
+  // here without a REST nonce). It returns no account data: the add-on validates
+  // its own single-use OAuth state and the stored owner's manage_options
+  // capability before it exchanges the code or stores any token.
+  register_rest_route('dracodesk/v1','/gmail/callback',array(
     'methods'=>'GET',
     'permission_callback'=>'__return_true',
     'callback'=>function(WP_REST_Request $req){
@@ -101,7 +105,7 @@ function dracodesk_gmail_api_register_routes(){
 
   register_rest_route('dracodesk/v1','/admin/gmail/disconnect',array(
     'methods'=>'POST',
-    'permission_callback'=>function(){ return dracodesk_has_permission('settings.edit_smtp'); },
+    'permission_callback'=>'dracodesk_rest_admin_permission',
     'callback'=>function(WP_REST_Request $req){
       if (function_exists('dracodesk_rest_check_nonce')){
         if (!dracodesk_rest_check_nonce()){

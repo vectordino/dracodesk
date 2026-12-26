@@ -48,8 +48,6 @@ function buildRestUrl(base: string, route: string): string {
 
 export type ModuleId =
   | 'loyalty'
-  | 'staff_roles'
-  | 'staff_shifts'
   | 'analytics_advanced'
   | 'chat'
   | 'registration_templates_extra'
@@ -70,10 +68,10 @@ export type ModuleId =
 type ModuleFlags = Record<ModuleId, number>
 
 // Keep in exact sync with dracodesk_core_modules_index() in
-// includes/licensing/runtime.php (Phase 13: 18 shipped + 2 staff-beta).
+// includes/licensing/runtime.php (17 shipped paid modules).
 const MODULE_IDS: ModuleId[] = [
   'loyalty',
-  'staff_roles', 'staff_shifts', 'analytics_advanced', 'chat',
+  'analytics_advanced', 'chat',
   'registration_templates_extra', 'dashboard_templates_extra', 'favorites_button_templates',
   'template_editor', 'google_auth', 'phone_auth',
   'advanced_password_policy', 'recaptcha_v3',

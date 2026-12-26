@@ -1,0 +1,996 @@
+# Translation of DracoDesk Pro into Arabic
+# Copyright (C) 2026 DracoDesk Pro
+# This file is distributed under the same license as the DracoDesk Pro package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: DracoDesk Pro 1.0.0\n"
+"Report-Msgid-Bugs-To: https://dracodesk.com/support\n"
+"POT-Creation-Date: 2026-11-23T21:36:08+00:00\n"
+"PO-Revision-Date: 2026-11-23T21:36:08+00:00\n"
+"Last-Translator: DracoDesk Pro\n"
+"Language-Team: Arabic\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+"X-Domain: dracodesk\n"
+
+
+#: includes/rest/customer-coupons.php:154
+msgid "%1$d days and %2$d hours"
+msgstr "%1$d يوم و%2$d ساعة"
+
+#: includes/rest/customer-coupons.php:157
+msgid "%1$d hours and %2$d minutes"
+msgstr "%1$d ساعة و%2$d دقيقة"
+
+#: dracodesk-pro/includes/features/staff-shifts.php:600
+msgid "%d idle shifts were automatically closed"
+msgstr "تم إغلاق %d مناوبة خاملة تلقائياً"
+
+#: includes/rest/customer-coupons.php:160
+msgid "%d minutes"
+msgstr "%d دقيقة"
+
+#: dracodesk-pro/includes/features/staff-roles.php:909
+msgid "%s is required."
+msgstr "%s مطلوب."
+
+#: includes/woocommerce/coupon-categories-filter.php:331
+#: includes/woocommerce/coupon-categories-filter.php:332
+msgid "🎉 You got free shipping!"
+msgstr "🎉 تم الحصول على شحن مجاني!"
+
+#: includes/password-reset/template-registry.php:42
+msgid "A professional business layout with your brand placed on the side."
+msgstr "تصميم احترافي بمظهر شركات مع ظهور علامتك التجارية في الجانب."
+
+#: includes/password-reset/template-registry.php:27
+msgid "A refined luxurious layout with a centered logo and elegant gold accents."
+msgstr "تصميم فاخر وأنيق مع شعار في المنتصف ولمسات ذهبية راقية."
+
+#: includes/password-reset/templates/prestige.php:39
+msgid "A request was made to reset the password for your account. To keep your account secure, use the one-time code below."
+msgstr "تم تقديم طلب لإعادة تعيين كلمة المرور الخاصة بحسابك. للحفاظ على أمان حسابك، استخدم الرمز لمرة واحدة أدناه."
+
+#: includes/account-deletion.php:136
+msgid "Account deletion requested by customer."
+msgstr "طلب العميل حذف حسابه."
+
+#: includes/password-reset/templates/corporate.php:39
+#: includes/password-reset/templates/corporate.php:96
+#: includes/password-reset/templates/signature.php:29
+#: dracodesk-pro/includes/password-reset/templates/aurora.php:43
+#: dracodesk-pro/includes/password-reset/templates/nova.php:33
+#: dracodesk-pro/includes/password-reset/templates/onyx.php:27
+msgid "Account Security"
+msgstr "أمان الحساب"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1072
+msgid "Add Note"
+msgstr "إضافة ملاحظة"
+
+#: includes/favorites/manager.php:345
+#: includes/favorites/manager.php:421
+#: includes/favorites/manager.php:500
+#: includes/favorites/templates/default.php:11
+#: includes/favorites/templates/liquid-fill.php:11
+#: includes/favorites/templates/particle-pop.php:11
+#: dracodesk-pro/includes/favorites/templates/Brutalist Check.php:11
+#: dracodesk-pro/includes/favorites/templates/Flaming Heart.php:11
+#: dracodesk-pro/includes/favorites/templates/Floating Label.php:11
+#: dracodesk-pro/includes/favorites/templates/Glowing Gradient.php:11
+#: dracodesk-pro/includes/favorites/templates/Morph Heart.php:11
+#: dracodesk-pro/includes/favorites/templates/Sky Heart.php:11
+msgid "Add to favorites"
+msgstr "أضف إلى المفضلة"
+
+#: includes/templates/registry.php:223
+msgid "Add-on templates must have js_url or plugin_file defined"
+msgstr "قوالب الإضافة يجب أن تحتوي على js_url أو plugin_file"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1081
+msgid "Adjust Loyalty Points"
+msgstr "تعديل نقاط الولاء"
+
+#: includes/password-reset/templates/corporate.php:106
+#: includes/password-reset/templates/prestige.php:83
+#: includes/password-reset/templates/signature.php:89
+#: dracodesk-pro/includes/password-reset/templates/aurora.php:102
+#: dracodesk-pro/includes/password-reset/templates/boutique.php:89
+#: dracodesk-pro/includes/password-reset/templates/nova.php:97
+#: dracodesk-pro/includes/password-reset/templates/onyx.php:90
+msgid "All rights reserved."
+msgstr "جميع الحقوق محفوظة."
+
+#: dracodesk-pro/includes/features/staff-roles.php:1064
+msgid "Assign Role"
+msgstr "تعيين الدور"
+
+#: dracodesk-pro/includes/features/staff-roles.php:778
+#: dracodesk-pro/includes/features/staff-roles.php:853
+#: dracodesk-pro/includes/features/staff-roles.php:887
+msgid "Assignment not found."
+msgstr "التعيين غير موجود."
+
+#: dracodesk-pro/includes/features/staff-roles.php:901
+msgid "Assignment removed successfully."
+msgstr "تمت إزالة التعيين بنجاح."
+
+#: dracodesk-pro/includes/features/staff-roles.php:880
+msgid "Assignment updated successfully."
+msgstr "تم تحديث التعيين بنجاح."
+
+#: dracodesk-pro/includes/features/staff-roles.php:1017
+msgid "Audit entry not found."
+msgstr "سجل التدقيق غير موجود."
+
+#: includes/templates/auth-preview.php:8
+msgid "Auth Preview"
+msgstr "معاينة تسجيل الدخول"
+
+#: dracodesk-pro/includes/features/staff-shifts.php:111
+msgid "Auto-closed due to 2 hours of inactivity"
+msgstr "أُغلقت تلقائياً بسبب ساعتين من الخمول"
+
+#: includes/woocommerce/integration.php:598
+msgid "Automatically updated to \"Completed\" by DracoDesk when the \"Delivered\" stage was set."
+msgstr "تم التحديث تلقائياً إلى \"مكتمل\" بواسطة DracoDesk عند تعيين مرحلة \"تم التوصيل\"."
+
+#: dracodesk-pro/includes/features/staff-roles.php:1070
+msgid "Ban Customer"
+msgstr "حظر العميل"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1082
+msgid "Ban IP Address"
+msgstr "حظر عنوان IP"
+
+#: includes/templates/registry.php:71
+msgid "Basic Glow Registration"
+msgstr "تسجيل Basic Glow"
+
+#: dracodesk-pro/includes/features/staff-shifts.php:318
+msgid "Break ended"
+msgstr "انتهت الاستراحة"
+
+#: dracodesk-pro/includes/features/staff-shifts.php:275
+msgid "Break started"
+msgstr "بدأت الاستراحة"
+
+#: dracodesk-pro/includes/features/loyalty-sync.php:184
+msgid "Calculated loyalty points for %d customers"
+msgstr "تم احتساب نقاط الولاء لـ %d عميل"
+
+#: includes/woocommerce/integration.php:1393
+msgid "Cancellation reason"
+msgstr "سبب الإلغاء"
+
+#: includes/woocommerce/integration.php:419
+msgid "Cancelled"
+msgstr "تم الإلغاء"
+
+#: dracodesk-pro/includes/features/staff-roles.php:415
+msgid "Cannot delete roles with staff management permission."
+msgstr "لا يمكن حذف أدوار تملك صلاحية إدارة الموظفين."
+
+#: dracodesk-pro/includes/features/staff-roles.php:872
+msgid "Cannot downgrade administrator to a role without staff management permission."
+msgstr "لا يمكن تخفيض المدير إلى دور بدون صلاحية إدارة الموظفين."
+
+#: dracodesk-pro/includes/features/staff-roles.php:895
+msgid "Cannot remove administrators from staff. Remove admin capability first."
+msgstr "لا يمكن إزالة المديرين من الموظفين. أزل صلاحية المدير أولاً."
+
+#: dracodesk-pro/includes/features/staff-roles.php:375
+msgid "Cannot remove staff management permission from a role assigned to administrators."
+msgstr "لا يمكن إزالة صلاحية إدارة الموظفين من دور مُعيّن للمديرين."
+
+#: dracodesk-pro/includes/features/staff-roles.php:1078
+msgid "Change Ticket Status"
+msgstr "تغيير حالة التذكرة"
+
+#: includes/password-reset/template-registry.php:12
+msgid "Clean, balanced and lightweight — a reliable look for every store."
+msgstr "قالب نظيف ومتوازن وخفيف، بمظهر موثوق يناسب أي متجر."
+
+#: includes/templates/registry.php:127
+msgid "Clean, minimal auth card with a blue accent"
+msgstr "بطاقة تسجيل نظيفة وبسيطة بلمسة زرقاء"
+
+#: includes/woocommerce/integration.php:1502
+msgid "DracoDesk Customers"
+msgstr "عملاء DracoDesk"
+
+#: includes/roles/auth.php:62
+#: includes/roles/auth.php:63
+#: includes/roles/wp-capabilities-bridge.php:202
+msgid "DracoDesk Staff"
+msgstr "موظفو DracoDesk"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1077
+msgid "Close Ticket"
+msgstr "إغلاق التذكرة"
+
+#: includes/templates/registry.php:120
+msgid "Cobalt Registration"
+msgstr "تسجيل Cobalt"
+
+#: includes/rest/social-auth.php:400
+msgid "Complete Your Profile"
+msgstr "أكمل ملفك الشخصي"
+
+#: includes/password-reset/templates/signature.php:77
+#: dracodesk-pro/includes/password-reset/templates/aurora.php:90
+#: dracodesk-pro/includes/password-reset/templates/boutique.php:77
+#: dracodesk-pro/includes/password-reset/templates/nova.php:85
+#: dracodesk-pro/includes/password-reset/templates/onyx.php:78
+msgid "Contact us at"
+msgstr "تواصل معنا عبر"
+
+#: includes/templates/registry.php:217
+msgid "Core templates must have js_module defined"
+msgstr "القوالب الأساسية يجب أن تحتوي على js_module"
+
+#: includes/password-reset/template-registry.php:40
+msgid "Corporate"
+msgstr "كوربوريت"
+
+#: includes/woocommerce/product-cost.php:168
+msgid "Cost & profit"
+msgstr "التكلفة والربح"
+
+#: includes/woocommerce/product-cost.php:169
+msgid "Cost & Profit Management"
+msgstr "إدارة التكاليف والأرباح"
+
+#: includes/woocommerce/product-cost.php:186
+msgid "Cost is calculated per unit and its total is subtracted from order revenue when calculating net profit."
+msgstr "تُحسب التكلفة لكل قطعة، ويُطرح إجماليها من إيرادات الطلب عند احتساب صافي الربح."
+
+#: includes/woocommerce/product-cost.php:177
+#: includes/woocommerce/product-cost.php:220
+msgid "Cost price"
+msgstr "سعر التكلفة"
+
+#: includes/woocommerce/product-cost.php:222
+msgid "Cost price for this variation"
+msgstr "سعر تكلفة هذا التباين"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1073
+msgid "Create Coupon"
+msgstr "إنشاء كوبون"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1066
+msgid "Create Role"
+msgstr "إنشاء دور"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1068
+msgid "Create Staff User"
+msgstr "إنشاء مستخدم موظف"
+
+#: includes/password-reset/templates/corporate.php:37
+#: includes/password-reset/templates/corporate.php:94
+msgid "Customer account services"
+msgstr "خدمات حسابات العملاء"
+
+#: includes/woocommerce/integration.php:1376
+msgid "Customer ID: %d"
+msgstr "معرف العميل: %d"
+
+#: includes/templates/dashboard-preview.php:8
+msgid "Dashboard Preview"
+msgstr "معاينة لوحة التحكم"
+
+#: includes/templates/registry.php:136
+msgid "Default Dashboard"
+msgstr "لوحة التحكم الافتراضية"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1075
+msgid "Delete Coupon"
+msgstr "حذف الكوبون"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1067
+msgid "Delete Role"
+msgstr "حذف الدور"
+
+#: includes/woocommerce/integration.php:414
+msgid "Delivered"
+msgstr "تم التوصيل"
+
+#: includes/woocommerce/integration.php:1402
+msgid "Delivered at: %s"
+msgstr "تم التوصيل في: %s"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1074
+msgid "Edit Coupon"
+msgstr "تعديل الكوبون"
+
+#: dracodesk-pro/includes/features/staff-roles.php:932
+msgid "Email already exists."
+msgstr "البريد الإلكتروني موجود بالفعل."
+
+#: includes/woocommerce/product-cost.php:179
+msgid "Enter the product cost price to calculate net profit in statistics."
+msgstr "أدخل سعر تكلفة المنتج لحساب صافي الربح في الإحصائيات."
+
+#: includes/rest/customer-coupons.php:163
+msgid "Expired"
+msgstr "منتهٍ"
+
+#: dracodesk-pro/includes/features/staff-roles.php:842
+msgid "Failed to create assignment."
+msgstr "فشل إنشاء التعيين."
+
+#: dracodesk-pro/includes/features/staff-roles.php:337
+msgid "Failed to create role. Name may already exist."
+msgstr "فشل إنشاء الدور. قد يكون الاسم موجوداً بالفعل."
+
+#: dracodesk-pro/includes/features/staff-roles.php:934
+msgid "Failed to create staff user. Please check the error logs for details."
+msgstr "فشل إنشاء مستخدم الموظف. يرجى مراجعة سجلات الأخطاء."
+
+#: dracodesk-pro/includes/features/staff-roles.php:899
+msgid "Failed to delete assignment."
+msgstr "فشل حذف التعيين."
+
+#: dracodesk-pro/includes/features/staff-roles.php:420
+msgid "Failed to delete role."
+msgstr "فشل حذف الدور."
+
+#: dracodesk-pro/includes/features/staff-roles.php:877
+msgid "Failed to update assignment."
+msgstr "فشل تحديث التعيين."
+
+#: dracodesk-pro/includes/features/staff-roles.php:387
+msgid "Failed to update role. Name may already exist or role is protected."
+msgstr "فشل تحديث الدور. قد يكون الاسم موجوداً أو الدور محمي."
+
+#: includes/password-reset/templates/prestige.php:67
+msgid "For your security, please do not share this code with anyone. Our team will never ask you for it."
+msgstr "لأمانك، يرجى عدم مشاركة هذا الرمز مع أي شخص. فريقنا لن يطلب منك هذا الرمز أبداً."
+
+#: includes/woocommerce/coupon-categories-filter.php:261
+msgid "Free shipping"
+msgstr "شحن مجاني"
+
+#: includes/templates/registry.php:144
+msgid "Full-featured customer dashboard"
+msgstr "لوحة تحكم عميل متكاملة"
+
+#: includes/password-reset/templates/corporate.php:48
+#: includes/password-reset/templates/corporate.php:69
+#: includes/password-reset/templates/prestige.php:37
+#: includes/password-reset/templates/signature.php:37
+#: dracodesk-pro/includes/password-reset/templates/aurora.php:50
+#: dracodesk-pro/includes/password-reset/templates/boutique.php:37
+#: dracodesk-pro/includes/password-reset/templates/nova.php:41
+#: dracodesk-pro/includes/password-reset/templates/onyx.php:34
+msgid "Hello"
+msgstr "مرحباً"
+
+#: includes/security/password-reset.php:417
+msgid "Hello %s,"
+msgstr "مرحباً %s،"
+
+#: includes/security/password-reset.php:417
+msgid "Hello,"
+msgstr "مرحباً،"
+
+#: includes/security/password-reset.php:396
+msgid "If the email address can receive reset codes, a verification code will arrive shortly."
+msgstr "إذا كان البريد الإلكتروني يستطيع استقبال رموز إعادة التعيين، فسيصل رمز التحقق قريباً."
+
+#: includes/password-reset/templates/corporate.php:59
+#: includes/password-reset/templates/corporate.php:80
+msgid "If this request was not made by you, please contact our support team immediately"
+msgstr "إذا لم يكن هذا الطلب منك، يرجى التواصل مع فريق الدعم فوراً"
+
+#: includes/security/password-reset.php:423
+msgid "If you did not request a password reset, you can ignore this email."
+msgstr "إذا لم تطلب إعادة تعيين كلمة المرور، يمكنك تجاهل هذا البريد."
+
+#: includes/password-reset/templates/prestige.php:75
+msgid "If you didn't request this reset, you can safely ignore this email."
+msgstr "إذا لم تكن أنت من طلب إعادة التعيين، يمكنك تجاهل هذا البريد بأمان."
+
+#: includes/password-reset/templates/signature.php:65
+#: dracodesk-pro/includes/password-reset/templates/aurora.php:80
+#: dracodesk-pro/includes/password-reset/templates/boutique.php:67
+#: dracodesk-pro/includes/password-reset/templates/nova.php:73
+#: dracodesk-pro/includes/password-reset/templates/onyx.php:66
+msgid "If you didn't request this, you can safely ignore this email. Your password will not change unless you enter this code."
+msgstr "إذا لم تكن أنت من طلب ذلك، يمكنك تجاهل هذا البريد بأمان. لن تتغير كلمة مرورك ما لم تدخل هذا الرمز."
+
+#: includes/woocommerce/integration.php:910
+msgid "Invalid coupon code"
+msgstr "كود الكوبون غير صحيح"
+
+#: dracodesk-pro/includes/features/loyalty-sync.php:64
+msgid "Loyalty points system is disabled"
+msgstr "نظام نقاط الولاء معطّل"
+
+#: includes/templates/registry.php:97
+msgid "Marketing-focused registration form with slides"
+msgstr "نموذج تسجيل تسويقي مع شرائح"
+
+#: includes/templates/registry.php:112
+msgid "Minimal centered auth form with a slate accent"
+msgstr "نموذج تسجيل بسيط ومتمركز بلمسة رمادية"
+
+#: includes/password-reset/templates/corporate.php:56
+#: includes/password-reset/templates/corporate.php:77
+#: includes/password-reset/templates/prestige.php:59
+#: includes/password-reset/templates/signature.php:55
+#: dracodesk-pro/includes/password-reset/templates/aurora.php:72
+#: dracodesk-pro/includes/password-reset/templates/boutique.php:59
+#: dracodesk-pro/includes/password-reset/templates/nova.php:63
+#: dracodesk-pro/includes/password-reset/templates/onyx.php:56
+msgid "minutes"
+msgstr "دقائق"
+
+#: includes/templates/registry.php:79
+msgid "Modern elevated auth form with optional custom background"
+msgstr "نموذج تسجيل عصري بخلفية مخصصة اختيارية"
+
+#: includes/rest/admin.php:3189
+#: includes/rest/staff-assignments.php:44
+#: includes/rest/staff-assignments.php:132
+#: includes/rest/staff-assignments.php:143
+#: includes/rest/staff-audit.php:16
+#: includes/rest/staff-audit.php:89
+#: includes/rest/staff-audit.php:100
+#: includes/rest/staff-permissions.php:16
+#: includes/rest/staff-permissions.php:111
+#: includes/rest/staff-permissions.php:122
+#: includes/rest/staff-roles.php:16
+#: includes/rest/staff-roles.php:84
+msgid "Module is locked."
+msgstr "الوحدة مقفلة."
+
+#: includes/password-reset/templates/signature.php:75
+#: dracodesk-pro/includes/password-reset/templates/aurora.php:88
+#: dracodesk-pro/includes/password-reset/templates/boutique.php:75
+#: dracodesk-pro/includes/password-reset/templates/nova.php:83
+#: dracodesk-pro/includes/password-reset/templates/onyx.php:76
+msgid "Need help?"
+msgstr "تحتاج مساعدة؟"
+
+#: dracodesk-pro/includes/features/staff-shifts.php:201
+#: dracodesk-pro/includes/features/staff-shifts.php:258
+#: dracodesk-pro/includes/features/staff-shifts.php:292
+msgid "No active shift found"
+msgstr "لا توجد مناوبة نشطة"
+
+#: dracodesk-pro/includes/features/staff-roles.php:383
+msgid "No data provided for update."
+msgstr "لا توجد بيانات للتحديث."
+
+#: includes/woocommerce/integration.php:467
+msgid "Order received"
+msgstr "تم استلام الطلب"
+
+#: includes/woocommerce/integration.php:1369
+msgid "Order Tracking - DracoDesk"
+msgstr "تتبع الطلب - DracoDesk"
+
+#: includes/rest/admin.php:2977
+msgid "Orders table does not exist. Please reactivate the plugin."
+msgstr "جدول الطلبات غير موجود. يرجى إعادة تفعيل الإضافة."
+
+#: includes/woocommerce/integration.php:409
+msgid "Out for delivery"
+msgstr "في الطريق للتوصيل"
+
+#: includes/templates/registry.php:160
+msgid "Paper-ledger light dashboard with flat ink tones and a deep-green accent"
+msgstr "لوحة تحكم فاتحة بأسلوب الدفتر الورقي بدرجات حبر مسطحة ولمسة خضراء داكنة"
+
+#: includes/password-reset/templates/corporate.php:45
+#: includes/password-reset/templates/corporate.php:66
+msgid "Password Reset"
+msgstr "إعادة تعيين كلمة المرور"
+
+#: includes/password-reset/templates/corporate.php:16
+#: includes/password-reset/templates/prestige.php:9
+#: includes/password-reset/templates/signature.php:9
+#: dracodesk-pro/includes/password-reset/templates/aurora.php:9
+#: dracodesk-pro/includes/password-reset/templates/boutique.php:9
+#: dracodesk-pro/includes/password-reset/templates/nova.php:9
+#: dracodesk-pro/includes/password-reset/templates/onyx.php:9
+msgid "Password Reset Code"
+msgstr "رمز إعادة تعيين كلمة المرور"
+
+#: includes/security/password-reset.php:404
+msgid "Password reset code - %s"
+msgstr "رمز إعادة تعيين كلمة المرور - %s"
+
+#: includes/password-reset/templates/prestige.php:28
+msgid "Password Reset Request"
+msgstr "طلب إعادة تعيين كلمة المرور"
+
+#: includes/woocommerce/integration.php:394
+msgid "Pending confirmation"
+msgstr "قيد التأكيد"
+
+#: dracodesk-pro/includes/features/staff-roles.php:435
+msgid "Permission parameter is required."
+msgstr "معامل الصلاحية مطلوب."
+
+#: dracodesk-pro/includes/features/staff-roles.php:328
+msgid "Permissions are required."
+msgstr "الصلاحيات مطلوبة."
+
+#: dracodesk-pro/includes/features/staff-roles.php:443
+msgid "Permissions array is required."
+msgstr "مصفوفة الصلاحيات مطلوبة."
+
+#: includes/favorites/manager.php:348
+#: includes/favorites/manager.php:424
+#: includes/favorites/manager.php:503
+#: includes/favorites/templates/default.php:14
+#: includes/favorites/templates/liquid-fill.php:14
+#: includes/favorites/templates/particle-pop.php:14
+#: dracodesk-pro/includes/favorites/templates/Brutalist Check.php:14
+#: dracodesk-pro/includes/favorites/templates/Flaming Heart.php:14
+#: dracodesk-pro/includes/favorites/templates/Floating Label.php:14
+#: dracodesk-pro/includes/favorites/templates/Glowing Gradient.php:14
+#: dracodesk-pro/includes/favorites/templates/Morph Heart.php:14
+#: dracodesk-pro/includes/favorites/templates/Sky Heart.php:14
+msgid "Please sign in first."
+msgstr "يرجى تسجيل الدخول أولاً."
+
+#: includes/password-reset/template-registry.php:25
+msgid "Prestige"
+msgstr "بريستيج"
+
+#: includes/templates/registry.php:105
+msgid "Prime Gateway Registration"
+msgstr "تسجيل Prime Gateway"
+
+#: includes/woocommerce/integration.php:399
+msgid "Processing"
+msgstr "قيد التجهيز"
+
+#: includes/favorites/manager.php:346
+#: includes/favorites/manager.php:422
+#: includes/favorites/manager.php:501
+#: includes/favorites/templates/default.php:12
+#: includes/favorites/templates/liquid-fill.php:12
+#: includes/favorites/templates/particle-pop.php:12
+#: dracodesk-pro/includes/favorites/templates/Brutalist Check.php:12
+#: dracodesk-pro/includes/favorites/templates/Flaming Heart.php:12
+#: dracodesk-pro/includes/favorites/templates/Floating Label.php:12
+#: dracodesk-pro/includes/favorites/templates/Glowing Gradient.php:12
+#: dracodesk-pro/includes/favorites/templates/Morph Heart.php:12
+#: dracodesk-pro/includes/favorites/templates/Sky Heart.php:12
+msgid "Remove from favorites"
+msgstr "إزالة من المفضلة"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1069
+msgid "Remove Staff"
+msgstr "إزالة الموظف"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1076
+msgid "Reply to Ticket"
+msgstr "الرد على التذكرة"
+
+#: includes/password-reset/templates/signature.php:30
+#: dracodesk-pro/includes/password-reset/templates/aurora.php:33
+#: dracodesk-pro/includes/password-reset/templates/nova.php:34
+#: dracodesk-pro/includes/password-reset/templates/onyx.php:26
+msgid "Reset Your Password"
+msgstr "إعادة تعيين كلمة المرور"
+
+#: dracodesk-pro/includes/features/staff-roles.php:343
+msgid "Role created successfully."
+msgstr "تم إنشاء الدور بنجاح."
+
+#: dracodesk-pro/includes/features/staff-roles.php:425
+msgid "Role deleted successfully."
+msgstr "تم حذف الدور بنجاح."
+
+#: dracodesk-pro/includes/features/staff-roles.php:819
+#: dracodesk-pro/includes/features/staff-roles.php:856
+msgid "Role ID is required."
+msgstr "معرف الدور مطلوب."
+
+#: dracodesk-pro/includes/features/staff-roles.php:325
+msgid "Role name is required."
+msgstr "اسم الدور مطلوب."
+
+#: dracodesk-pro/includes/features/staff-roles.php:317
+#: dracodesk-pro/includes/features/staff-roles.php:352
+#: dracodesk-pro/includes/features/staff-roles.php:406
+#: dracodesk-pro/includes/features/staff-roles.php:831
+#: dracodesk-pro/includes/features/staff-roles.php:861
+#: dracodesk-pro/includes/features/staff-roles.php:921
+msgid "Role not found."
+msgstr "الدور غير موجود."
+
+#: dracodesk-pro/includes/features/staff-roles.php:399
+msgid "Role updated successfully."
+msgstr "تم تحديث الدور بنجاح."
+
+#: dracodesk-pro/includes/password-reset/templates/boutique.php:30
+msgid "Secure Your Account"
+msgstr "تأمين حسابك"
+
+#: includes/password-reset/templates/corporate.php:52
+#: includes/password-reset/templates/corporate.php:73
+#: dracodesk-pro/includes/password-reset/templates/nova.php:52
+msgid "Security Code"
+msgstr "رمز الأمان"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1079
+msgid "Send Message"
+msgstr "إرسال رسالة"
+
+#: dracodesk-pro/includes/features/staff-shifts.php:125
+msgid "Shift automatically closed due to inactivity"
+msgstr "أُغلقت المناوبة تلقائياً بسبب الخمول"
+
+#: dracodesk-pro/includes/features/staff-shifts.php:237
+msgid "Shift ended"
+msgstr "انتهت المناوبة"
+
+#: dracodesk-pro/includes/features/staff-shifts.php:188
+msgid "Shift started"
+msgstr "بدأت المناوبة"
+
+#: includes/woocommerce/integration.php:404
+msgid "Shipped"
+msgstr "تم الشحن"
+
+#: includes/favorites/manager.php:347
+#: includes/favorites/manager.php:423
+#: includes/favorites/manager.php:502
+#: includes/favorites/templates/default.php:13
+#: includes/favorites/templates/liquid-fill.php:13
+#: includes/favorites/templates/particle-pop.php:13
+#: dracodesk-pro/includes/favorites/templates/Brutalist Check.php:13
+#: dracodesk-pro/includes/favorites/templates/Flaming Heart.php:13
+#: dracodesk-pro/includes/favorites/templates/Floating Label.php:13
+#: dracodesk-pro/includes/favorites/templates/Glowing Gradient.php:13
+#: dracodesk-pro/includes/favorites/templates/Morph Heart.php:13
+#: dracodesk-pro/includes/favorites/templates/Sky Heart.php:13
+msgid "Sign in to add favorites"
+msgstr "سجّل الدخول لإضافة المفضلة"
+
+#: includes/password-reset/template-registry.php:10
+msgid "Signature"
+msgstr "التوقيع"
+
+#: includes/woocommerce/coupon-validation.php:61
+msgid "Sorry, the coupon \"%s\" has already been used and cannot be used again. Please remove it from the cart."
+msgstr "عذراً، الكوبون \"%s\" تم استخدامه مسبقاً ولا يمكن استخدامه مرة أخرى. يُرجى إزالته من السلة."
+
+#: includes/woocommerce/coupon-categories-filter.php:157
+#: includes/woocommerce/coupon-validation.php:96
+msgid "Sorry, this coupon \"%1$s\" only applies to specific categories: %2$s"
+msgstr "عذراً، هذا الكوبون \"%1$s\" يعمل فقط على تصنيفات محددة: %2$s"
+
+#: includes/woocommerce/integration.php:936
+#: includes/woocommerce/integration.php:907
+msgid "Sorry, this coupon is not intended for your account."
+msgstr "عذراً، هذا الكوبون غير مخصص لحسابك."
+
+#: dracodesk-pro/includes/features/staff-roles.php:845
+msgid "Staff assigned successfully."
+msgstr "تم تعيين الموظف بنجاح."
+
+#: includes/rest/staff-assignments.php:30
+msgid "Staff system is currently disabled."
+msgstr "نظام الموظفين معطّل حالياً."
+
+#: dracodesk-pro/includes/features/staff-roles.php:939
+msgid "Staff user created successfully."
+msgstr "تم إنشاء مستخدم الموظف بنجاح."
+
+#: includes/woocommerce/integration.php:758
+msgid "Status automatically set to pending by DracoDesk"
+msgstr "تم تعيين الحالة تلقائياً إلى قيد الانتظار بواسطة DracoDesk"
+
+#: includes/woocommerce/integration.php:1230
+msgid "Status automatically updated from %1$s to %2$s"
+msgstr "تم تحديث الحالة تلقائياً من %1$s إلى %2$s"
+
+#: includes/rest/admin.php:3093
+msgid "Synced %1$d orders: %2$d created, %3$d updated, %4$d errors"
+msgstr "تمت مزامنة %1$d طلب: %2$d جديد، %3$d محدّث، %4$d خطأ"
+
+#: includes/rest/admin.php:2853
+msgid "Synced %1$d users: %2$d created, %3$d updated, %4$d errors"
+msgstr "تمت مزامنة %1$d مستخدم: %2$d جديد، %3$d محدّث، %4$d خطأ"
+
+#: includes/rest/admin.php:2942
+msgid "Synced order counts for %d customers"
+msgstr "تمت مزامنة عدد الطلبات لـ %d عميل"
+
+#: includes/rest/admin.php:3179
+msgid "Synced order totals for %d customers"
+msgstr "تمت مزامنة إجمالي الطلبات لـ %d عميل"
+
+#: dracodesk-pro/includes/features/staff-roles.php:410
+msgid "System roles cannot be deleted."
+msgstr "لا يمكن حذف الأدوار النظامية."
+
+#: includes/templates/registry.php:211
+msgid "Template ID already registered: %s"
+msgstr "معرف القالب مسجّل بالفعل: %s"
+
+#: includes/templates/registry.php:205
+msgid "Template ID, name, and type are required"
+msgstr "معرف القالب والاسم والنوع مطلوبة"
+
+#: includes/database/setup-scheduler.php:293
+msgid "The plugin database is being prepared in the background. Some sections may be temporarily unavailable. Setup will complete automatically in a moment."
+msgstr "جارٍ تجهيز قاعدة بيانات الإضافة في الخلفية. قد لا تتوفر بعض الأقسام مؤقتاً. سيكتمل الإعداد تلقائياً خلال لحظات."
+
+#: includes/security/password-reset.php:422
+msgid "This code expires in %d minutes."
+msgstr "ينتهي هذا الرمز خلال %d دقيقة."
+
+#: includes/password-reset/templates/corporate.php:56
+#: includes/password-reset/templates/corporate.php:77
+#: includes/password-reset/templates/prestige.php:59
+#: includes/password-reset/templates/signature.php:55
+#: dracodesk-pro/includes/password-reset/templates/aurora.php:72
+#: dracodesk-pro/includes/password-reset/templates/boutique.php:59
+#: dracodesk-pro/includes/password-reset/templates/nova.php:63
+#: dracodesk-pro/includes/password-reset/templates/onyx.php:56
+msgid "This code is valid for"
+msgstr "هذا الرمز صالح لمدة"
+
+#: includes/woocommerce/coupon-categories-filter.php:165
+#: includes/woocommerce/coupon-validation.php:106
+msgid "This coupon \"%1$s\" cannot be used with products from the category: %2$s"
+msgstr "هذا الكوبون \"%1$s\" لا يمكن استخدامه مع منتجات من تصنيف: %2$s"
+
+#: includes/woocommerce/coupon-categories-filter.php:147
+#: includes/woocommerce/coupon-validation.php:83
+msgid "This coupon \"%s\" is temporarily unavailable. Please contact the store."
+msgstr "هذا الكوبون \"%s\" غير متاح مؤقتاً. يُرجى التواصل مع المتجر."
+
+#: includes/woocommerce/integration.php:911
+msgid "This coupon cannot be used"
+msgstr "لا يمكن استخدام هذا الكوبون"
+
+#: includes/woocommerce/integration.php:939
+#: includes/woocommerce/integration.php:908
+msgid "This coupon has already been used and cannot be used again"
+msgstr "تم استخدام هذا الكوبون مسبقاً ولا يمكن استخدامه مرة أخرى"
+
+#: includes/woocommerce/integration.php:945
+#: includes/woocommerce/integration.php:904
+msgid "This coupon has expired"
+msgstr "هذا الكوبون منتهي الصلاحية"
+
+#: includes/woocommerce/integration.php:909
+msgid "This coupon has reached its maximum usage limit"
+msgstr "تم الوصول إلى الحد الأقصى لاستخدام هذا الكوبون"
+
+#: includes/woocommerce/integration.php:902
+msgid "This coupon is currently unavailable"
+msgstr "هذا الكوبون غير متاح حالياً"
+
+#: includes/woocommerce/integration.php:930
+#: includes/woocommerce/integration.php:905
+msgid "This coupon is exclusive to site members. Please sign in or create an account to use the discount!"
+msgstr "هذا الكوبون حصري لأعضاء الموقع فقط. يرجى تسجيل الدخول أو إنشاء حساب للاستفادة من الخصم!"
+
+#: includes/woocommerce/integration.php:934
+msgid "This coupon is for the account owner only"
+msgstr "هذا الكوبون مخصص لصاحب الحساب فقط"
+
+#: includes/woocommerce/integration.php:903
+msgid "This coupon is not available yet"
+msgstr "هذا الكوبون غير متاح بعد"
+
+#: includes/woocommerce/integration.php:954
+msgid "This coupon only applies to orders of %s or more"
+msgstr "هذا الكوبون لا يسري إلا على طلب بقيمة %s أو أعلى"
+
+#: includes/password-reset/templates/corporate.php:105
+#: includes/password-reset/templates/prestige.php:82
+#: includes/password-reset/templates/signature.php:88
+#: dracodesk-pro/includes/password-reset/templates/aurora.php:101
+#: dracodesk-pro/includes/password-reset/templates/boutique.php:88
+#: dracodesk-pro/includes/password-reset/templates/nova.php:96
+#: dracodesk-pro/includes/password-reset/templates/onyx.php:89
+msgid "This email was sent to"
+msgstr "تم إرسال هذا البريد إلى"
+
+#: includes/password-reset/templates/corporate.php:50
+#: includes/password-reset/templates/corporate.php:71
+msgid "To continue resetting your password, please enter the following security code:"
+msgstr "للمتابعة في إعادة تعيين كلمة مرورك، يرجى إدخال رمز الأمان التالي:"
+
+#: dracodesk-pro/includes/password-reset/templates/boutique.php:39
+msgid "To set a new password, please verify your identity with the code below."
+msgstr "لتعيين كلمة مرور جديدة، يرجى التحقق من هويتك باستخدام الرمز أدناه."
+
+#: includes/woocommerce/integration.php:1382
+msgid "Tracking stage"
+msgstr "مرحلة التتبع"
+
+#: includes/favorites/manager.php:349
+#: includes/favorites/manager.php:425
+#: includes/favorites/manager.php:504
+#: includes/favorites/templates/default.php:15
+#: includes/favorites/templates/liquid-fill.php:15
+#: includes/favorites/templates/particle-pop.php:15
+#: dracodesk-pro/includes/favorites/templates/Brutalist Check.php:15
+#: dracodesk-pro/includes/favorites/templates/Flaming Heart.php:15
+#: dracodesk-pro/includes/favorites/templates/Floating Label.php:15
+#: dracodesk-pro/includes/favorites/templates/Glowing Gradient.php:15
+#: dracodesk-pro/includes/favorites/templates/Morph Heart.php:15
+#: dracodesk-pro/includes/favorites/templates/Sky Heart.php:15
+msgid "Unable to complete the request."
+msgstr "تعذر إكمال الطلب."
+
+#: dracodesk-pro/includes/features/staff-roles.php:1071
+msgid "Unban Customer"
+msgstr "إلغاء حظر العميل"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1083
+msgid "Unban IP Address"
+msgstr "إلغاء حظر عنوان IP"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1080
+msgid "Update Order Status"
+msgstr "تحديث حالة الطلب"
+
+#: includes/rest/social-auth.php:400
+msgid "Update Phone Number"
+msgstr "تحديث رقم الهاتف"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1065
+msgid "Update Role"
+msgstr "تحديث الدور"
+
+#: dracodesk-pro/includes/features/staff-shifts.php:499
+msgid "User ID is required"
+msgstr "معرف المستخدم مطلوب"
+
+#: dracodesk-pro/includes/features/staff-roles.php:834
+msgid "User is already assigned as staff."
+msgstr "المستخدم معيّن كموظف بالفعل."
+
+#: dracodesk-pro/includes/features/staff-roles.php:1028
+msgid "User not found."
+msgstr "المستخدم غير موجود."
+
+#: dracodesk-pro/includes/features/staff-roles.php:929
+msgid "Username already exists."
+msgstr "اسم المستخدم موجود بالفعل."
+
+#: includes/templates/registry.php:152
+msgid "Vellum Dashboard"
+msgstr "لوحة تحكم Vellum"
+
+#: includes/password-reset/templates/corporate.php:46
+#: includes/password-reset/templates/corporate.php:67
+msgid "Verification Code Required"
+msgstr "مطلوب رمز تحقق"
+
+#: includes/password-reset/templates/corporate.php:40
+#: includes/password-reset/templates/corporate.php:97
+msgid "Verified Request"
+msgstr "طلب موثّق"
+
+#: includes/templates/registry.php:90
+msgid "Vitrine Registration"
+msgstr "تسجيل Vitrine"
+
+#: dracodesk-pro/includes/password-reset/templates/nova.php:43
+msgid "We received a request to change your password. Enter the code below to continue."
+msgstr "لقد استلمنا طلباً لتغيير كلمة المرور الخاصة بك. أدخل الرمز أدناه للمتابعة."
+
+#: includes/password-reset/templates/signature.php:39
+#: dracodesk-pro/includes/password-reset/templates/aurora.php:52
+#: dracodesk-pro/includes/password-reset/templates/onyx.php:36
+msgid "We received a request to reset the password for your account. Use the verification code below to complete the reset process."
+msgstr "لقد استلمنا طلباً لإعادة تعيين كلمة المرور الخاصة بحسابك. استخدم رمز التحقق أدناه لإكمال عملية إعادة التعيين."
+
+#: includes/rest/admin.php:2866
+#: includes/rest/admin.php:2955
+#: includes/rest/admin.php:3107
+msgid "WooCommerce is not active"
+msgstr "WooCommerce غير مفعّل"
+
+#: dracodesk-pro/includes/features/staff-roles.php:816
+msgid "WordPress user ID is required."
+msgstr "معرف مستخدم WordPress مطلوب."
+
+#: dracodesk-pro/includes/features/staff-roles.php:827
+msgid "WordPress user not found."
+msgstr "مستخدم WordPress غير موجود."
+
+#: dracodesk-pro/includes/features/staff-shifts.php:173
+msgid "You already have an active shift"
+msgstr "لديك مناوبة نشطة بالفعل"
+
+#: dracodesk-pro/includes/features/staff-shifts.php:262
+msgid "You are already on break"
+msgstr "أنت في استراحة بالفعل"
+
+#: dracodesk-pro/includes/features/staff-shifts.php:296
+msgid "You are not on break"
+msgstr "أنت لست في استراحة"
+
+#: dracodesk-pro/includes/features/staff-shifts.php:411
+msgid "You can only view your own activity logs"
+msgstr "يمكنك عرض سجلات نشاطك فقط"
+
+#: dracodesk-pro/includes/features/staff-roles.php:837
+msgid "You cannot assign yourself."
+msgstr "لا يمكنك تعيين نفسك."
+
+#: dracodesk-pro/includes/features/staff-roles.php:865
+msgid "You cannot modify your own assignment."
+msgstr "لا يمكنك تعديل تعيينك."
+
+#: dracodesk-pro/includes/features/staff-roles.php:891
+msgid "You cannot remove yourself."
+msgstr "لا يمكنك إزالة نفسك."
+
+#: includes/woocommerce/integration.php:906
+msgid "You cannot use this coupon again until your previous order is completed."
+msgstr "لا يمكنك استخدام هذا الكوبون مرة أخرى حتى يتم إتمام طلبك السابق."
+
+#: includes/rest/staff-shifts.php:91
+msgid "You must start your work shift before performing this action. Please start your shift first."
+msgstr "يجب بدء مناوبتك قبل تنفيذ هذا الإجراء. يرجى بدء المناوبة أولاً."
+
+#: includes/password-reset/templates/prestige.php:48
+msgid "Your one-time code"
+msgstr "الرمز الخاص بك لمرة واحدة"
+
+#: includes/security/password-reset.php:420
+msgid "Your password reset code is: %s"
+msgstr "رمز إعادة تعيين كلمة المرور: %s"
+
+#: includes/password-reset/templates/signature.php:46
+#: dracodesk-pro/includes/password-reset/templates/aurora.php:61
+#: dracodesk-pro/includes/password-reset/templates/boutique.php:48
+#: dracodesk-pro/includes/password-reset/templates/onyx.php:45
+msgid "Your verification code"
+msgstr "رمز التحقق الخاص بك"
+
+#: includes/settings/authentication.php:45
+msgid "Sorry, your account has been disabled. Please contact support."
+msgstr "عذرًا، تم تعطيل حسابك. يرجى التواصل مع الدعم."
+
+#: includes/support/support.php:130
+msgid "Your request was sent successfully. It will be reviewed soon."
+msgstr "تم إرسال طلبك بنجاح. سيتم مراجعته قريبًا."
+
+#: includes/support/support.php:132
+msgid "We could not send your request. Please check your details and try again."
+msgstr "تعذر إرسال الطلب. تأكد من البيانات وحاول مرة أخرى."
+
+#: includes/support/support.php:141
+msgid "Name"
+msgstr "الاسم"
+
+#: includes/support/support.php:142
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+#: includes/support/support.php:143
+msgid "Subject"
+msgstr "الموضوع"
+
+#: includes/support/support.php:144
+msgid "Message"
+msgstr "الرسالة"
+
+#: includes/support/support.php:146
+msgid "Send request"
+msgstr "إرسال الطلب"
+
+#: includes/woocommerce/rest-orders.php:1133
+msgid "Customer"
+msgstr "عميل"

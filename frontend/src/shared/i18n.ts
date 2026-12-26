@@ -214,8 +214,8 @@ export function tr(sourceText: string): string {
  *
  * The add-on evaluates before the free app, so it cannot import this module:
  * its `shared/i18n.ts` is a shim that reads `window.DracoDeskPro.i18n.t`.
- * Publishing the bridge here keeps the paid templates, the chat panel and the
- * staff screens on exactly the same dictionary as the free plugin.
+ * Publishing the bridge here keeps the paid templates and the chat panel on
+ * exactly the same dictionary as the free plugin.
  */
 if (typeof window !== 'undefined') {
   const w = window as unknown as { DracoDeskPro?: Record<string, unknown> }

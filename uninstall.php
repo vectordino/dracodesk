@@ -19,8 +19,8 @@
  *   add_filter('dracodesk_uninstall_remove_data', '__return_true');
  *
  * With the flag on, every `{prefix}dracodesk_*` table is dropped, the plugin
- * options/user meta/staff role are deleted, and the scheduled events are
- * cleared. WordPress users and WooCommerce orders are NEVER touched — the
+ * options and user meta are deleted, and the scheduled events are cleared.
+ * WordPress users and WooCommerce orders are NEVER touched — the
  * `dracodesk_customers` / `dracodesk_orders` tables are DracoDesk's own mirror,
  * not the WordPress users or the WooCommerce orders themselves.
  *
@@ -51,7 +51,6 @@ if (!function_exists('dracodesk_uninstall_clear_cron')) {
     $hooks = array(
       'dracodesk_setup_db',                 // background DB setup
       'dracodesk_coupons_daily',            // coupon expiry
-      'dracodesk_shift_auto_close',         // staff shifts
       'dracodesk_link_old_orders_event',    // WooCommerce back-fill
       'dracodesk_process_account_deletions',// scheduled account deletion
       'dracodesk_cleanup_sessions',         // expired customer sessions
@@ -123,8 +122,8 @@ if (!function_exists('dracodesk_uninstall_drop_site_data')) {
       return;
     }
 
-    // 28 tables, matching includes/database/install.php exactly. The list used
-    // to miss {prefix}dracodesk_message_reads, so a hard wipe left it behind.
+    // 23 tables, matching includes/database/install.php (plus message_reads,
+    // which the installer creates separately).
     $tables = array(
       'customers',
       'sessions',
@@ -148,16 +147,17 @@ if (!function_exists('dracodesk_uninstall_drop_site_data')) {
       'template_customizations',
       'tickets',
       'ticket_messages',
-      'staff_roles',
-      'staff_assignments',
-      'staff_audit',
-      'staff_shifts',
-      'staff_activity_logs',
       'orders',
     );
     $prefix = $wpdb->prefix . 'dracodesk_';
     foreach ($tables as $table) {
       $wpdb->query($wpdb->prepare("DROP TABLE IF EXISTS %i", $prefix . $table)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange -- Runs only on plugin deletion; dropping the plugin own tables is the intended cleanup.
+    }
+    // Drop any remaining plugin-prefixed table (for example tables created by
+    // earlier builds that the current installer no longer creates).
+    $leftover_tables = $wpdb->get_col($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($prefix) . '%'));
+    foreach ((array) $leftover_tables as $leftover_table) {
+      $wpdb->query($wpdb->prepare("DROP TABLE IF EXISTS %i", $leftover_table)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange -- Runs only on plugin deletion; the prefix is owned by the plugin.
     }
 
     $options = array(
@@ -180,7 +180,6 @@ if (!function_exists('dracodesk_uninstall_drop_site_data')) {
       'dracodesk_social_auth_settings',
       'dracodesk_google_client_secret',
       'dracodesk_password_reset_template',
-      'dracodesk_staff_role_retired',
       'dracodesk_smtp_password',
       'dracodesk_smtp_mail_service',
       'dracodesk_smtp_mail_engine',
@@ -225,11 +224,6 @@ if (!function_exists('dracodesk_uninstall_drop_site_data')) {
     );
     foreach ($user_meta as $meta_key) {
       delete_metadata('user', 0, $meta_key, '', true);
-    }
-
-    // The staff role is created lazily by the paid staff module.
-    if (function_exists('remove_role')) {
-      remove_role('dracodesk_staff');
     }
   }
 }

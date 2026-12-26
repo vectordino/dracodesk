@@ -419,85 +419,6 @@ function dracodesk_build_all_table_sql(){
     ."  KEY idx_ticket_created (ticket_id, created_at),\n"
     ."  KEY idx_ticket_sender_created (ticket_id, sender_type, created_at)\n"
     .") $charset;";
-  $sql[]="CREATE TABLE {$p}staff_roles (\n"
-    ."  id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,\n"
-    ."  name VARCHAR(100) NOT NULL,\n"
-    ."  description TEXT NULL,\n"
-    ."  permissions LONGTEXT NOT NULL,\n"
-    ."  is_system TINYINT(1) NOT NULL DEFAULT 0,\n"
-    ."  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,\n"
-    ."  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,\n"
-    ."  PRIMARY KEY  (id),\n"
-    ."  UNIQUE KEY uniq_name (name)\n"
-    .") $charset;";
-  $sql[]="CREATE TABLE {$p}staff_assignments (\n"
-    ."  id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,\n"
-    ."  wp_user_id BIGINT(20) UNSIGNED NOT NULL,\n"
-    ."  role_id BIGINT(20) UNSIGNED NOT NULL,\n"
-    ."  created_by BIGINT(20) UNSIGNED NOT NULL,\n"
-    ."  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,\n"
-    ."  PRIMARY KEY  (id),\n"
-    ."  UNIQUE KEY uniq_user (wp_user_id),\n"
-    ."  KEY idx_role (role_id),\n"
-    ."  KEY idx_created_by (created_by)\n"
-    .") $charset;";
-  $sql[]="CREATE TABLE {$p}staff_audit (\n"
-    ."  id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,\n"
-    ."  staff_id BIGINT(20) UNSIGNED NOT NULL,\n"
-    ."  action VARCHAR(50) NOT NULL,\n"
-    ."  target_type VARCHAR(50) NULL,\n"
-    ."  target_id BIGINT(20) UNSIGNED NULL,\n"
-    ."  details LONGTEXT NULL,\n"
-    ."  ip_address VARCHAR(45) NULL,\n"
-    ."  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,\n"
-    ."  PRIMARY KEY  (id),\n"
-    ."  KEY idx_staff (staff_id),\n"
-    ."  KEY idx_action (action),\n"
-    ."  KEY idx_target (target_type, target_id),\n"
-    ."  KEY idx_created_at (created_at)\n"
-    .") $charset;";
-  // Smart Work-Shift System: Shifts table
-  $sql[]="CREATE TABLE {$p}staff_shifts (\n"
-    ."  id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,\n"
-    ."  user_id BIGINT(20) UNSIGNED NOT NULL,\n"
-    ."  started_at DATETIME NOT NULL,\n"
-    ."  ended_at DATETIME NULL,\n"
-    ."  break_started_at DATETIME NULL,\n"
-    ."  break_ended_at DATETIME NULL,\n"
-    ."  total_break_seconds INT UNSIGNED NOT NULL DEFAULT 0,\n"
-    ."  total_work_seconds INT UNSIGNED NOT NULL DEFAULT 0,\n"
-    ."  status VARCHAR(20) NOT NULL DEFAULT 'active',\n"
-    ."  last_activity_at DATETIME NOT NULL,\n"
-    ."  auto_closed TINYINT(1) NOT NULL DEFAULT 0,\n"
-    ."  auto_close_note VARCHAR(255) NULL,\n"
-    ."  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,\n"
-    ."  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,\n"
-    ."  PRIMARY KEY  (id),\n"
-    ."  KEY idx_user_status (user_id, status),\n"
-    ."  KEY idx_user_started (user_id, started_at),\n"
-    ."  KEY idx_status_started (status, started_at),\n"
-    ."  KEY idx_last_activity (last_activity_at)\n"
-    .") $charset;";
-  // Smart Work-Shift System: Activity logs table
-  $sql[]="CREATE TABLE {$p}staff_activity_logs (\n"
-    ."  id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,\n"
-    ."  user_id BIGINT(20) UNSIGNED NOT NULL,\n"
-    ."  shift_id BIGINT(20) UNSIGNED NULL,\n"
-    ."  action_type VARCHAR(50) NOT NULL,\n"
-    ."  entity_type VARCHAR(50) NULL,\n"
-    ."  entity_id BIGINT(20) UNSIGNED NULL,\n"
-    ."  description VARCHAR(255) NULL,\n"
-    ."  metadata LONGTEXT NULL,\n"
-    ."  ip_address VARCHAR(45) NULL,\n"
-    ."  user_agent VARCHAR(255) NULL,\n"
-    ."  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,\n"
-    ."  PRIMARY KEY  (id),\n"
-    ."  KEY idx_user_created (user_id, created_at),\n"
-    ."  KEY idx_shift (shift_id),\n"
-    ."  KEY idx_action_type (action_type),\n"
-    ."  KEY idx_entity (entity_type, entity_id),\n"
-    ."  KEY idx_created_at (created_at)\n"
-    .") $charset;";
   // Orders table for syncing WooCommerce orders
   $sql[]="CREATE TABLE {$p}orders (\n"
     ."  id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,\n"
@@ -524,8 +445,7 @@ function dracodesk_build_all_table_sql(){
     'coupon_customers','coupon_redemptions','loyalty_points','loyalty_transactions',
     'favorites','settings','options','support_logs','banned_customers','banned_ips',
     'license_domains','customer_notes','password_reset_codes','template_customizations',
-    'tickets','ticket_messages','staff_roles','staff_assignments','staff_audit',
-    'staff_shifts','staff_activity_logs','orders',
+    'tickets','ticket_messages','orders',
   );
   return array('sql' => $sql, 'names' => $names);
 }
@@ -533,10 +453,10 @@ function dracodesk_build_all_table_sql(){
 /**
  * Essential tables that must exist immediately after activation to prevent
  * the plugin from crashing on every admin/REST request. These are queried on
- * (nearly) every request: settings/options loading, staff permissions checks,
- * security ban checks and core customer identity.
+ * (nearly) every request: settings/options loading, security ban checks and
+ * core customer identity.
  *
- * Keep this list small (7 tables) so the synchronous activation stays fast.
+ * Keep this list small (5 tables) so the synchronous activation stays fast.
  */
 function dracodesk_essential_table_names(){
   return array(
@@ -544,8 +464,6 @@ function dracodesk_essential_table_names(){
     'settings',
     'options',
     'sessions',
-    'staff_roles',
-    'staff_assignments',
     'banned_ips',
   );
 }
@@ -606,10 +524,6 @@ function dracodesk_install_db_background(){
   dracodesk_add_ticket_seen_columns();
   dracodesk_add_ticket_messages_attachments_column();
   dracodesk_add_banned_customers_type_column();
-  dracodesk_add_ticket_assigned_to_column();
-  dracodesk_add_ticket_return_columns();
-  dracodesk_add_staff_shifts_tables();
-  dracodesk_add_chat_conversation_assignment_columns();
   dracodesk_create_message_reads_table();
   dracodesk_add_google_id_column();
   dracodesk_remove_loyalty_sync_unique_constraint();
@@ -844,17 +758,6 @@ function dracodesk_add_performance_indexes(){
     array($p . 'tickets', 'idx_status_created', 'status, created_at'),
     array($p . 'ticket_messages', 'idx_ticket_sender_created', 'ticket_id, sender_type, created_at'),
   );
-  // tickets.assigned_to is added by its own column migration; index it only
-  // once that column is present.
-  $has_assigned = $wpdb->get_var($wpdb->prepare(
-    "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = %s AND table_name = %s AND column_name = %s",
-    DB_NAME,
-    $p . 'tickets',
-    'assigned_to'
-  ));
-  if ($has_assigned){
-    $definitions[] = array($p . 'tickets', 'idx_assigned', 'assigned_to');
-  }
 
   foreach ($definitions as $definition){
     $table   = $definition[0];
@@ -1214,220 +1117,8 @@ function dracodesk_add_ticket_messages_attachments_column(){
   }
 }
 
-function dracodesk_add_ticket_assigned_to_column(){
-  global $wpdb;
-  $p = dracodesk_table_prefix();
-  $table = $p . 'tickets';
-  $table_exists = $wpdb->get_var($wpdb->prepare(
-    "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = %s AND table_name = %s",
-    DB_NAME, $table
-  ));
-  if (!$table_exists) return;
-  $col = $wpdb->get_var($wpdb->prepare(
-    "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = %s AND table_name = %s AND column_name = %s",
-    DB_NAME, $table, 'assigned_to'
-  ));
-  if (!$col){
-    $wpdb->query($wpdb->prepare("ALTER TABLE %i ADD COLUMN assigned_to BIGINT(20) UNSIGNED NULL DEFAULT NULL AFTER status", $table)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange -- Upgrade-only migration: the column/index existence is checked via information_schema first; dbDelta handles table creation.
-    $wpdb->query($wpdb->prepare("ALTER TABLE %i ADD KEY idx_assigned_to (assigned_to)", $table)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange -- Upgrade-only migration: the column/index existence is checked via information_schema first; dbDelta handles table creation.
-  }
-}
-
-function dracodesk_add_ticket_return_columns(){
-  global $wpdb;
-  $p = dracodesk_table_prefix();
-  $table = $p . 'tickets';
-  $table_exists = $wpdb->get_var($wpdb->prepare(
-    "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = %s AND table_name = %s",
-    DB_NAME, $table
-  ));
-  if (!$table_exists) return;
-  $col = $wpdb->get_var($wpdb->prepare(
-    "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = %s AND table_name = %s AND column_name = %s",
-    DB_NAME, $table, 'returned_by'
-  ));
-  if (!$col){
-    $wpdb->query($wpdb->prepare("ALTER TABLE %i ADD COLUMN returned_by BIGINT(20) UNSIGNED NULL DEFAULT NULL AFTER assigned_to", $table)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange -- Upgrade-only migration: the column/index existence is checked via information_schema first; dbDelta handles table creation.
-    $wpdb->query($wpdb->prepare("ALTER TABLE %i ADD COLUMN returned_by_name VARCHAR(255) NULL DEFAULT NULL AFTER returned_by", $table)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange -- Upgrade-only migration: the column/index existence is checked via information_schema first; dbDelta handles table creation.
-    $wpdb->query($wpdb->prepare("ALTER TABLE %i ADD COLUMN returned_reason TEXT NULL AFTER returned_by_name", $table)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange -- Upgrade-only migration: the column/index existence is checked via information_schema first; dbDelta handles table creation.
-    $wpdb->query($wpdb->prepare("ALTER TABLE %i ADD COLUMN returned_at DATETIME NULL AFTER returned_reason", $table)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange -- Upgrade-only migration: the column/index existence is checked via information_schema first; dbDelta handles table creation.
-  }
-}
-
-function dracodesk_add_staff_shifts_tables(){
-  global $wpdb;
-  $p = dracodesk_table_prefix();
-  $charset=$wpdb->get_charset_collate();
-  require_once ABSPATH.'wp-admin/includes/upgrade.php';
-  
-  // Create staff_shifts table if not exists
-  $table_shifts = $p . 'staff_shifts';
-  $table_exists = $wpdb->get_var($wpdb->prepare(
-    "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = %s AND table_name = %s",
-    DB_NAME, $table_shifts
-  ));
-  if (!$table_exists){
-    $sql="CREATE TABLE {$table_shifts} (
-      id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-      user_id BIGINT(20) UNSIGNED NOT NULL,
-      started_at DATETIME NOT NULL,
-      ended_at DATETIME NULL,
-      break_started_at DATETIME NULL,
-      break_ended_at DATETIME NULL,
-      total_break_seconds INT UNSIGNED NOT NULL DEFAULT 0,
-      total_work_seconds INT UNSIGNED NOT NULL DEFAULT 0,
-      status VARCHAR(20) NOT NULL DEFAULT 'active',
-      last_activity_at DATETIME NOT NULL,
-      auto_closed TINYINT(1) NOT NULL DEFAULT 0,
-      auto_close_note VARCHAR(255) NULL,
-      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-      PRIMARY KEY  (id),
-      KEY idx_user_status (user_id, status),
-      KEY idx_user_started (user_id, started_at),
-      KEY idx_status_started (status, started_at),
-      KEY idx_last_activity (last_activity_at)
-    ) $charset;";
-    dbDelta($sql);
-  }
-  
-  // Create staff_activity_logs table if not exists
-  $table_logs = $p . 'staff_activity_logs';
-  $table_exists = $wpdb->get_var($wpdb->prepare(
-    "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = %s AND table_name = %s",
-    DB_NAME, $table_logs
-  ));
-  if (!$table_exists){
-    $sql="CREATE TABLE {$table_logs} (
-      id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-      user_id BIGINT(20) UNSIGNED NOT NULL,
-      shift_id BIGINT(20) UNSIGNED NULL,
-      action_type VARCHAR(50) NOT NULL,
-      entity_type VARCHAR(50) NULL,
-      entity_id BIGINT(20) UNSIGNED NULL,
-      description VARCHAR(255) NULL,
-      metadata LONGTEXT NULL,
-      ip_address VARCHAR(45) NULL,
-      user_agent VARCHAR(255) NULL,
-      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      PRIMARY KEY  (id),
-      KEY idx_user_created (user_id, created_at),
-      KEY idx_shift (shift_id),
-      KEY idx_action_type (action_type),
-      KEY idx_entity (entity_type, entity_id),
-      KEY idx_created_at (created_at)
-    ) $charset;";
-    dbDelta($sql);
-  }
-}
-
 /**
- * Add chat conversation assignment columns to messages table
- * This tracks which staff member is assigned to each customer's conversation
- */
-function dracodesk_add_chat_conversation_assignment_columns(){
-  global $wpdb;
-  $p = dracodesk_table_prefix();
-  $table = $p . 'messages';
-  
-  // Check if table exists
-  $table_exists = $wpdb->get_var($wpdb->prepare(
-    "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = %s AND table_name = %s",
-    DB_NAME,
-    $table
-  ));
-  
-  if (!$table_exists) return;
-  
-  // Add assigned_to column (staff user ID assigned to this conversation)
-  $col_exists = $wpdb->get_var($wpdb->prepare(
-    "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = %s AND table_name = %s AND column_name = %s",
-    DB_NAME,
-    $table,
-    'assigned_to'
-  ));
-  
-  if (!$col_exists){
-    $wpdb->query($wpdb->prepare("ALTER TABLE %i ADD COLUMN assigned_to BIGINT(20) UNSIGNED NULL DEFAULT NULL AFTER created_at", $table)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange -- Upgrade-only migration: the column/index existence is checked via information_schema first; dbDelta handles table creation.
-  }
-  
-  // Add assigned_at column (when the assignment was made)
-  $col_exists = $wpdb->get_var($wpdb->prepare(
-    "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = %s AND table_name = %s AND column_name = %s",
-    DB_NAME,
-    $table,
-    'assigned_at'
-  ));
-  
-  if (!$col_exists){
-    $wpdb->query($wpdb->prepare("ALTER TABLE %i ADD COLUMN assigned_at DATETIME NULL DEFAULT NULL AFTER assigned_to", $table)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange -- Upgrade-only migration: the column/index existence is checked via information_schema first; dbDelta handles table creation.
-  }
-  
-  // Add conversation_status column: 'new', 'assigned', 'closed'
-  $col_exists = $wpdb->get_var($wpdb->prepare(
-    "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = %s AND table_name = %s AND column_name = %s",
-    DB_NAME,
-    $table,
-    'conversation_status'
-  ));
-  
-  if (!$col_exists){
-    $wpdb->query($wpdb->prepare("ALTER TABLE %i ADD COLUMN conversation_status VARCHAR(16) NOT NULL DEFAULT 'new' AFTER assigned_at", $table)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange -- Upgrade-only migration: the column/index existence is checked via information_schema first; dbDelta handles table creation.
-    $wpdb->query($wpdb->prepare("ALTER TABLE %i ADD KEY idx_conversation_status (conversation_status)", $table)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange -- Upgrade-only migration: the column/index existence is checked via information_schema first; dbDelta handles table creation.
-  }
-  
-  // Add closed_at column (when the conversation was marked as closed)
-  $col_exists = $wpdb->get_var($wpdb->prepare(
-    "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = %s AND table_name = %s AND column_name = %s",
-    DB_NAME,
-    $table,
-    'closed_at'
-  ));
-  
-  if (!$col_exists){
-    $wpdb->query($wpdb->prepare("ALTER TABLE %i ADD COLUMN closed_at DATETIME NULL DEFAULT NULL AFTER conversation_status", $table)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange -- Upgrade-only migration: the column/index existence is checked via information_schema first; dbDelta handles table creation.
-  }
-
-  // Add closed_by column (which WordPress user marked the conversation as solved)
-  $col_exists = $wpdb->get_var($wpdb->prepare(
-    "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = %s AND table_name = %s AND column_name = %s",
-    DB_NAME,
-    $table,
-    'closed_by'
-  ));
-  
-  if (!$col_exists){
-    $wpdb->query($wpdb->prepare("ALTER TABLE %i ADD COLUMN closed_by BIGINT(20) UNSIGNED NULL DEFAULT NULL AFTER closed_at", $table)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange -- Upgrade-only migration: the column/index existence is checked via information_schema first; dbDelta handles table creation.
-  }
-  
-  // Add index for efficient querying by assignment
-  $idx_exists = $wpdb->get_var($wpdb->prepare(
-    "SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = %s AND table_name = %s AND index_name = %s",
-    DB_NAME,
-    $table,
-    'idx_assigned_to'
-  ));
-  
-  if (!$idx_exists){
-    $wpdb->query($wpdb->prepare("ALTER TABLE %i ADD KEY idx_assigned_to (assigned_to)", $table)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange -- Upgrade-only migration: the column/index existence is checked via information_schema first; dbDelta handles table creation.
-  }
-  
-  // Add composite index for querying conversations by customer + status
-  $idx_exists = $wpdb->get_var($wpdb->prepare(
-    "SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = %s AND table_name = %s AND index_name = %s",
-    DB_NAME,
-    $table,
-    'idx_customer_status'
-  ));
-  
-  if (!$idx_exists){
-    $wpdb->query($wpdb->prepare("ALTER TABLE %i ADD KEY idx_customer_status (customer_id, conversation_status)", $table)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange -- Upgrade-only migration: the column/index existence is checked via information_schema first; dbDelta handles table creation.
-  }
-}
-
-/**
- * Create message reads table for unified read status tracking
- * When assigned agent reads messages, they appear read for all managers too
+ * Create message reads table for unified read status tracking.
  */
 function dracodesk_create_message_reads_table(){
   global $wpdb;

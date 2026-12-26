@@ -213,12 +213,6 @@ function dracodesk_customer_ban_request_guard(){
 
   $uid = get_current_user_id();
   if ($uid <= 0) return;
-  // Staff accounts may also have a linked customer row; never log them out.
-  // Role/capability checks are cached with the user object (no extra query).
-  $user = wp_get_current_user();
-  if ($user && (in_array('dracodesk_staff', (array) $user->roles, true) || user_can($user, 'dracodesk_staff'))){
-    return;
-  }
 
   $cid = (int) get_user_meta($uid, 'dracodesk_customer_id', true);
   if ($cid <= 0) return;

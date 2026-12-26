@@ -303,7 +303,6 @@ const SupportSettings: React.FC<SupportSettingsProps> = ({ onToast, onError }) =
     )
   }
 
-  // The paid staff system is not part of the free support settings at all.
   const tabs = (
     [
       { id: 'support' as SupportTab, label: t('admin.support.tab_support_system', 'نظام الدعم'), icon: Headphones, tone: 'mint' as const },

@@ -6,7 +6,7 @@ import {
   AlertTriangle, DollarSign, Calendar, User, MapPin,
   Phone, Mail, Package, ChevronDown, ChevronLeft, ChevronRight,
   TrendingUp, TrendingDown, Award, MessageCircle,
-  Gift, Eye, ShoppingBag, ArrowRight, X, AlertOctagon,
+  Eye, ShoppingBag, ArrowRight, X, AlertOctagon,
   CreditCard, FileText, BarChart3, Receipt, Globe, Hash,
   ArrowUpDown, Check, Activity, RefreshCw, Loader2, Box, Tag,
   Target, Users, Download, FileSpreadsheet, Plus, Zap, Info,
@@ -35,6 +35,7 @@ import { getProUpgradeUrl, ProBadge } from '../../shared/components/LockedField'
 import { ProLockCard } from './ProLockNotice';
 import StockAlertsProCard from './StockAlertsProCard';
 import LockedProCard from './LockedProCard';
+import { AdminTabContainer } from '../../shared/components/AdminTabContainer';
 import { CUSTOM_TRACKING_STAGES_ENABLED } from '../../shared/ordersTracking';
 
 // --- Config Helper ---
@@ -615,14 +616,6 @@ const printOrder = (order: Order) => {
 };
 
 // --- Types based on API Structure ---
-interface NoteItem {
-  id: number;
-  author_id: number;
-  author_name: string;
-  note: string;
-  created_at: string;
-}
-
 interface OrderItem {
   id: number;
   product_id: number;
@@ -840,7 +833,6 @@ export const OrderManagementPage: React.FC<OrdersPageProps> = ({ onOpenCustomerC
   const { data: ifaceSettings } = useInterfaceSettings();
   const analyticsLocked = isLocked('analytics_advanced');
   const exportReportsLocked = isLocked('export_reports');
-  const customerNotesLocked = isLocked('customer_notes');
   const phoneLocked = isLocked('phone_auth');
   const chatEnabled = !isLocked('chat') && ifaceSettings?.support_mode === 'live_chat';
   // The module flag drives the visible lock; the engine handshake only guards the
@@ -923,11 +915,6 @@ export const OrderManagementPage: React.FC<OrdersPageProps> = ({ onOpenCustomerC
   const [customerProfileData, setCustomerProfileData] = useState<any | null>(null);
   const [customerProfileLoading, setCustomerProfileLoading] = useState(false);
   const [customerProfileError, setCustomerProfileError] = useState<string | null>(null);
-  const [cpNotes, setCpNotes] = useState<NoteItem[]>([]);
-  const [cpNotesLoading, setCpNotesLoading] = useState(false);
-  const [cpNewNote, setCpNewNote] = useState('');
-  const [cpAddingNote, setCpAddingNote] = useState(false);
-  const [cpDeletingNoteId, setCpDeletingNoteId] = useState<number | null>(null);
   
   // Scroll shadows state for status dropdown
   const [scrollShadows, setScrollShadows] = useState({ top: false, bottom: false });
@@ -1379,8 +1366,6 @@ export const OrderManagementPage: React.FC<OrdersPageProps> = ({ onOpenCustomerC
     setCustomerProfileData(null);
     setCustomerProfileError(null);
     setCustomerProfileLoading(true);
-    setCpNotes([]);
-    setCpNewNote('');
 
     const cfg = getConfig();
     try {
@@ -1397,74 +1382,12 @@ export const OrderManagementPage: React.FC<OrdersPageProps> = ({ onOpenCustomerC
     } finally {
       setCustomerProfileLoading(false);
     }
-
-    // Fetch notes (same endpoint as Customers.tsx — shared storage)
-    // No request while the feature is locked (ق6-5: no call, no data, no claim).
-    if (customerNotesLocked) { setCpNotes([]); setCpNotesLoading(false); return; }
-    setCpNotesLoading(true);
-    try {
-      const notesUrl = buildRestUrl(cfg.restUrl, `dracodesk/v1/admin/customers/${customerId}/notes`);
-      const notesRes = await adminFetch(notesUrl);
-      const { json: notesJson } = await readResponseBody(notesRes);
-      if (notesJson && notesJson.success && Array.isArray(notesJson.data)) {
-        setCpNotes(notesJson.data as NoteItem[]);
-      }
-    } catch {
-      // notes are non-critical; silently ignore
-    } finally {
-      setCpNotesLoading(false);
-    }
   };
 
   const closeCustomerProfile = () => {
     setCustomerProfileId(null);
     setCustomerProfileData(null);
     setCustomerProfileError(null);
-    setCpNotes([]);
-    setCpNewNote('');
-  };
-
-  const addCustomerNote = async () => {
-    if (!customerProfileId || customerNotesLocked) return;
-    const text = cpNewNote.trim();
-    if (text === '') return;
-    setCpAddingNote(true);
-    const cfg = getConfig();
-    try {
-      const url = buildRestUrl(cfg.restUrl, `dracodesk/v1/admin/customers/${customerProfileId}/notes`);
-      const res = await adminFetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ note: text }),
-      });
-      const { json } = await readResponseBody(res);
-      if (json && json.success && json.data) {
-        setCpNotes((prev) => [json.data as NoteItem, ...prev]);
-        setCpNewNote('');
-      }
-    } catch {
-      // non-critical; keep text so the user can retry
-    } finally {
-      setCpAddingNote(false);
-    }
-  };
-
-  const deleteCustomerNote = async (nid: number) => {
-    if (!customerProfileId || customerNotesLocked) return;
-    setCpDeletingNoteId(nid);
-    const cfg = getConfig();
-    try {
-      const url = buildRestUrl(cfg.restUrl, `dracodesk/v1/admin/customers/${customerProfileId}/notes/${nid}`);
-      const res = await adminFetch(url, { method: 'DELETE' });
-      const { json } = await readResponseBody(res);
-      if (json && json.success) {
-        setCpNotes((prev) => prev.filter((n) => n.id !== nid));
-      }
-    } catch {
-      // non-critical; leave note in place
-    } finally {
-      setCpDeletingNoteId(null);
-    }
   };
 
   const updateOrderStatus = async (orderId: number, newStatus: string) => {
@@ -2052,87 +1975,27 @@ export const OrderManagementPage: React.FC<OrdersPageProps> = ({ onOpenCustomerC
                     <div className="v big">{formatCurrency(d.orders_total, currencySymbol)}</div>
                   </div>
                   {loyaltyVisible && (
-                    <div className="cell">
-                      <div className="k"><Gift size={12} /> {t('admin.loyalty.points')}</div>
-                      <div className="v big">{d.loyalty_balance || 0}</div>
-                    </div>
+                    <AdminTabContainer
+                      tabId="order_customer_loyalty_stat"
+                      fallback={<></>}
+                      renderProps={{ customer: d }}
+                    />
                   )}
                 </div>
 
                 <div style={{ marginTop: 16 }}>
-                  {customerNotesLocked ? (
-                    <LockedProCard
-                      icon={FileText}
-                      art="notes"
-                      title={t('admin.customers.notes_locked_title', 'Customer notes are available in DracoDesk Pro')}
-                      desc={t('admin.customers.notes_locked_desc', 'Keep private notes about each customer, visible only to your team.')}
-                    />
-                  ) : (
-                    <div className="dd-ord-box">
-                      <div className="dd-ord-box-h">
-                        <FileText size={16} /> {t('admin.orders.notes')}
-                        {cpNotes.length > 0 && <span className="cnt">{cpNotes.length}</span>}
-                      </div>
-                      <div className="dd-ord-box-b" style={{ display: 'flex', flexDirection: 'column', gap: 10, maxHeight: '34vh', overflowY: 'auto' }}>
-                        {cpNotesLoading ? (
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                            {[0, 1, 2].map(i => <div key={i} style={{ height: 56, background: '#FFFDF6', borderRadius: 12, border: '1px dashed var(--clr-line)' }}></div>)}
-                          </div>
-                        ) : cpNotes.length === 0 ? (
-                          <div style={{ textAlign: 'center', padding: '20px 0', color: 'var(--clr-muted)' }}>
-                            <div style={{ width: 48, height: 48, borderRadius: '50%', border: '1px dashed var(--clr-edge-soft)', background: 'var(--clr-sand)', display: 'grid', placeItems: 'center', margin: '0 auto 12px', color: 'var(--clr-ink)' }}>
-                              <FileText size={20} />
-                            </div>
-                            <p style={{ fontWeight: 800, fontSize: 13 }}>{t('admin.orders.no_notes_yet')}</p>
-                            <p style={{ fontSize: 12, fontWeight: 700 }}>{t('admin.orders.add_note')}</p>
-                          </div>
-                        ) : (
-                          cpNotes.map((n) => (
-                            <div key={n.id} style={{ position: 'relative', background: '#FFFDF6', border: '1px solid var(--clr-line)', borderRadius: 12, padding: '11px 12px 11px 14px', borderInlineStartWidth: 4, borderInlineStartColor: 'var(--clr-coral)' }}>
-                              <p style={{ fontSize: 12.5, fontWeight: 700, wordBreak: 'break-word', whiteSpace: 'pre-wrap', color: 'var(--clr-ink)' }}>{n.note}</p>
-                              <div className="dd-ord-mono" style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8, fontSize: 10, color: 'var(--clr-muted)' }}>
-                                <User size={9} />
-                                <span>{n.author_name || t('admin.tickets.admin_tag')}</span>
-                                <span>•</span>
-                                <span>{formatDate(n.created_at, uiDateLocale)}</span>
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => deleteCustomerNote(n.id)}
-                                disabled={cpDeletingNoteId === n.id}
-                                title={t('common.remove')}
-                                aria-label={t('common.remove')}
-                                style={{ position: 'absolute', top: 8, insetInlineEnd: 8, width: 24, height: 24, borderRadius: 8, display: 'grid', placeItems: 'center', border: 0, background: 'transparent', color: 'var(--clr-muted)', cursor: 'pointer' }}
-                              >
-                                {cpDeletingNoteId === n.id ? <Loader2 size={12} className="dd-ord-spin" /> : <X size={12} />}
-                              </button>
-                            </div>
-                          ))
-                        )}
-                      </div>
-                      <div style={{ padding: '12px 16px', borderTop: '1.5px dashed var(--clr-line)', background: '#FFFDF6', display: 'flex', alignItems: 'center', gap: 9 }}>
-                        <input
-                          type="text"
-                          value={cpNewNote}
-                          onChange={(e) => setCpNewNote(e.target.value)}
-                          onKeyDown={(e) => { if (e.key === 'Enter' && !cpAddingNote && cpNewNote.trim()) addCustomerNote(); }}
-                          placeholder={t('admin.orders.add_note')}
-                          className="dd-ord-input"
-                          style={{ flex: 1 }}
-                        />
-                        <button
-                          type="button"
-                          className="dd-ord-cmbtn chat dd-border"
-                          onClick={addCustomerNote}
-                          disabled={cpAddingNote || !cpNewNote.trim()}
-                          style={{ opacity: (cpAddingNote || !cpNewNote.trim()) ? .4 : 1, cursor: (cpAddingNote || !cpNewNote.trim()) ? 'not-allowed' : 'pointer' }}
-                        >
-                          {cpAddingNote ? <Loader2 size={12} className="dd-ord-spin" /> : <Plus size={12} />}
-                          {t('common.add')}
-                        </button>
-                      </div>
-                    </div>
-                  )}
+                  <AdminTabContainer
+                    tabId="order_customer_notes"
+                    renderProps={{ customerId: customerProfileId, dateLocale: uiDateLocale }}
+                    fallback={
+                      <LockedProCard
+                        icon={FileText}
+                        art="notes"
+                        title={t('admin.customers.notes_locked_title', 'Customer notes are available in DracoDesk Pro')}
+                        desc={t('admin.customers.notes_locked_desc', 'Keep private notes about each customer, visible only to your team.')}
+                      />
+                    }
+                  />
                 </div>
               </>
             ) : null}

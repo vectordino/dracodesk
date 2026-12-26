@@ -6,7 +6,6 @@ import {
   Inbox, ImagePlus, X
 } from 'lucide-react'
 import { getUiDir, t } from '../../shared/i18n'
-import { usePermissions } from '../hooks/usePermissions'
 import { formatDateTime as formatSiteDateTime, getSiteTimezone, parseApiDate } from '../../shared/datetime'
 
 // ─── Types ───
@@ -23,12 +22,6 @@ type TicketListItem = {
   title: string
   category: TicketCategory
   status: TicketStatus
-  assigned_to: number
-  assigned_name: string
-  returned_by: number
-  returned_by_name: string
-  returned_reason: string
-  returned_at: string
   created_at: string
   updated_at: string
   message_count: number
@@ -55,12 +48,6 @@ type TicketDetail = {
   title: string
   category: TicketCategory
   status: TicketStatus
-  assigned_to: number
-  assigned_name: string
-  returned_by: number
-  returned_by_name: string
-  returned_reason: string
-  returned_at: string
   created_at: string
   updated_at: string
   messages: TicketMessage[]
@@ -193,7 +180,6 @@ const POLL_INTERVAL = 8000
 // ─── Component ───
 
 export default function AdminTickets({ onUnreadChange }: { onUnreadChange?: (n: number) => void }) {
-  const { canTicket } = usePermissions()
   const cfg = getConfig()
   const base = cfg.restUrl
   const uiDir = getUiDir()
@@ -211,14 +197,11 @@ export default function AdminTickets({ onUnreadChange }: { onUnreadChange?: (n: 
   const [searchQuery, setSearchQuery] = useState('')
   const [error, setError] = useState('')
   // Header KPI strip — global per-status counts from /admin/tickets/stats
-  const [ticketStats, setTicketStats] = useState<{ open: number; in_progress: number; resolved: number; closed: number; unassigned: number } | null>(null)
+  const [ticketStats, setTicketStats] = useState<{ open: number; in_progress: number; resolved: number; closed: number } | null>(null)
   const [pendingImages, setPendingImages] = useState<Attachment[]>([])
   const [uploading, setUploading] = useState(false)
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null)
   
-  // The staff system is paid and absent here: the ticket list always shows all
-  // tickets and there are no assignment/shift controls in the free UI.
-  const scope = 'all' as const
 
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const messagesContainerRef = useRef<HTMLDivElement>(null)
@@ -259,7 +242,6 @@ export default function AdminTickets({ onUnreadChange }: { onUnreadChange?: (n: 
           in_progress: j.data.in_progress ?? 0,
           resolved: j.data.resolved ?? 0,
           closed: j.data.closed ?? 0,
-          unassigned: j.data.unassigned ?? 0,
         })
       }
     } catch { /* ignore */ }
@@ -270,7 +252,7 @@ export default function AdminTickets({ onUnreadChange }: { onUnreadChange?: (n: 
     if (!silent) setLoading(true)
     setError('')
     try {
-      const q: Record<string, string | number> = { scope }
+      const q: Record<string, string | number> = {}
       if (statusFilter) q.status = statusFilter
       if (searchQuery.trim()) q.search = searchQuery.trim()
       const url = buildRestUrl(base, 'dracodesk/v1/admin/tickets', q)
@@ -285,8 +267,7 @@ export default function AdminTickets({ onUnreadChange }: { onUnreadChange?: (n: 
             const a = prev[i]
             const b = newData[i]
             if (a.id !== b.id || a.status !== b.status || a.unread_count !== b.unread_count ||
-                a.last_message !== b.last_message || a.assigned_to !== b.assigned_to ||
-                a.updated_at !== b.updated_at || a.returned_by !== b.returned_by) {
+                a.last_message !== b.last_message || a.updated_at !== b.updated_at) {
               return newData
             }
           }
@@ -296,7 +277,7 @@ export default function AdminTickets({ onUnreadChange }: { onUnreadChange?: (n: 
         // endpoint /admin/tickets/unread: محادثات وليس رسائل). يُبلَّغ فقط عندما
         // القائمة شاملة (بلا فلترة/نطاق جزئي) حتى لا يقفز العدّاد ذهاباً وإياباً
         // ضد مصدر العدّاد الشامل في shell — كان هذا سبب الرقم 9→1→9→1 أثناء الاستطلاع.
-        if (!statusFilter && !searchQuery.trim() && scope === 'all') {
+        if (!statusFilter && !searchQuery.trim()) {
           const totalUnread = newData.reduce((s: number, tk: TicketListItem) => s + ((tk.unread_count || 0) > 0 ? 1 : 0), 0)
           onUnreadChange?.(totalUnread)
         }
@@ -308,7 +289,7 @@ export default function AdminTickets({ onUnreadChange }: { onUnreadChange?: (n: 
     } finally {
       if (!silent) setLoading(false)
     }
-  }, [base, statusFilter, searchQuery, scope, onUnreadChange])
+  }, [base, statusFilter, searchQuery, onUnreadChange])
 
   useEffect(() => { fetchTickets() }, [fetchTickets])
 
@@ -737,7 +718,7 @@ export default function AdminTickets({ onUnreadChange }: { onUnreadChange?: (n: 
                   </div>
                   <div className="dd-tix-cact">
                     <StatusBadge status={detail.status} />
-                    {!isTicketClosed && canTicket('update_status') && (
+                    {!isTicketClosed && (
                       <button
                         onClick={() => handleStatusChange('resolved')}
                         className="dd-tix-btn is-mint is-sm dd-border"
@@ -746,7 +727,7 @@ export default function AdminTickets({ onUnreadChange }: { onUnreadChange?: (n: 
                         {t('admin.tickets.resolve', 'Resolve')}
                       </button>
                     )}
-                    {canTicket('delete') && (
+                    {(
                       <button
                         onClick={handleDelete}
                         className="dd-tix-btn is-sm is-danger dd-border"
@@ -811,7 +792,7 @@ export default function AdminTickets({ onUnreadChange }: { onUnreadChange?: (n: 
                     <h4>{t('common.ticket_closed', 'This ticket is closed')}</h4>
                     <p>{t('admin.tickets.closed_desc', 'The issue has been resolved and the ticket is closed.')}</p>
                   </div>
-                ) : canTicket('reply') ? (
+                ) : (
                   <div className="dd-tix-compzone">
                     {/* Pending images preview */}
                     {pendingImages.length > 0 && (
@@ -876,11 +857,6 @@ export default function AdminTickets({ onUnreadChange }: { onUnreadChange?: (n: 
                       </span>
                       <span className="dd-tix-mono">● {t('common.you', 'You')}</span>
                     </div>
-                  </div>
-                ) : (
-                  <div className="dd-tix-claim">
-                    <div className="dd-tix-nbic"><AlertCircle size={22} /></div>
-                    <p>{t('admin.tickets.reply_no_permission', 'You do not have permission to reply to this ticket.')}</p>
                   </div>
                 )}
               </>

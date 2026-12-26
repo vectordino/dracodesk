@@ -2,7 +2,7 @@
 /*
 Plugin Name: DracoDesk
 Description: Customer dashboard and portal for WooCommerce: front-end registration, wishlist, support tickets, coupons, and reports.
-Version: 1.0.3
+Version: 1.0.4
 Author: Vector Dino
 Text Domain: dracodesk
 Domain Path: /languages
@@ -27,8 +27,8 @@ function dracodesk_declare_woocommerce_compatibility(){
 }
 add_action('before_woocommerce_init', 'dracodesk_declare_woocommerce_compatibility');
 
-define('DRACODESK_VERSION','1.0.3');
-define('DRACODESK_DB_VERSION','2026-11-25-1');
+define('DRACODESK_VERSION','1.0.4');
+define('DRACODESK_DB_VERSION','2026-12-25-1');
 define('DRACODESK_PATH',plugin_dir_path(__FILE__));
 define('DRACODESK_URL',plugins_url('/',__FILE__));
 define('DRACODESK_ASSETS',DRACODESK_PATH.'assets/dist/');

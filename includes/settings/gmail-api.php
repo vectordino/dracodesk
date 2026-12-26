@@ -72,7 +72,7 @@ function dracodesk_gmail_api_secret_state(){
 }
 
 function dracodesk_gmail_api_redirect_uri(){
-  return rest_url('dracodesk/v1/admin/gmail/callback');
+  return rest_url('dracodesk/v1/gmail/callback');
 }
 
 /**

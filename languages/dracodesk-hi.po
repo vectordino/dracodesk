@@ -1,0 +1,996 @@
+# Translation of DracoDesk Pro into Hindi
+# Copyright (C) 2026 DracoDesk Pro
+# This file is distributed under the same license as the DracoDesk Pro package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: DracoDesk Pro 1.0.0\n"
+"Report-Msgid-Bugs-To: https://dracodesk.com/support\n"
+"POT-Creation-Date: 2026-11-23T21:36:08+00:00\n"
+"PO-Revision-Date: 2026-11-23T21:36:08+00:00\n"
+"Last-Translator: DracoDesk Pro\n"
+"Language-Team: Hindi\n"
+"Language: hi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: dracodesk\n"
+
+
+#: includes/rest/customer-coupons.php:154
+msgid "%1$d days and %2$d hours"
+msgstr "%1$d दिन और %2$d घंटे"
+
+#: includes/rest/customer-coupons.php:157
+msgid "%1$d hours and %2$d minutes"
+msgstr "%1$d घंटे और %2$d मिनट"
+
+#: dracodesk-pro/includes/features/staff-shifts.php:600
+msgid "%d idle shifts were automatically closed"
+msgstr "%d निष्क्रिय शिफ्टें स्वतः बंद कर दी गईं"
+
+#: includes/rest/customer-coupons.php:160
+msgid "%d minutes"
+msgstr "%d मिनट"
+
+#: dracodesk-pro/includes/features/staff-roles.php:909
+msgid "%s is required."
+msgstr "%s आवश्यक है।"
+
+#: includes/woocommerce/coupon-categories-filter.php:331
+#: includes/woocommerce/coupon-categories-filter.php:332
+msgid "🎉 You got free shipping!"
+msgstr "🎉 आपको मुफ़्त शिपिंग मिली!"
+
+#: includes/password-reset/template-registry.php:42
+msgid "A professional business layout with your brand placed on the side."
+msgstr "आपके ब्रांड को किनारे पर रखने वाला पेशेवर व्यावसायिक लेआउट।"
+
+#: includes/password-reset/template-registry.php:27
+msgid "A refined luxurious layout with a centered logo and elegant gold accents."
+msgstr "केंद्रित लोगो और सुरुचिपूर्ण सुनहरे रंग के साथ एक परिष्कृत शानदार लेआउट।"
+
+#: includes/password-reset/templates/prestige.php:39
+msgid "A request was made to reset the password for your account. To keep your account secure, use the one-time code below."
+msgstr "आपके खाते का पासवर्ड रीसेट करने का अनुरोध किया गया था। अपना खाता सुरक्षित रखने के लिए, नीचे दिए गए एक-बार उपयोग वाले कोड का उपयोग करें।"
+
+#: includes/account-deletion.php:136
+msgid "Account deletion requested by customer."
+msgstr "ग्राहक ने खाता हटाने का अनुरोध किया।"
+
+#: includes/password-reset/templates/corporate.php:39
+#: includes/password-reset/templates/corporate.php:96
+#: includes/password-reset/templates/signature.php:29
+#: dracodesk-pro/includes/password-reset/templates/aurora.php:43
+#: dracodesk-pro/includes/password-reset/templates/nova.php:33
+#: dracodesk-pro/includes/password-reset/templates/onyx.php:27
+msgid "Account Security"
+msgstr "खाता सुरक्षा"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1072
+msgid "Add Note"
+msgstr "नोट जोड़ें"
+
+#: includes/favorites/manager.php:345
+#: includes/favorites/manager.php:421
+#: includes/favorites/manager.php:500
+#: includes/favorites/templates/default.php:11
+#: includes/favorites/templates/liquid-fill.php:11
+#: includes/favorites/templates/particle-pop.php:11
+#: dracodesk-pro/includes/favorites/templates/Brutalist Check.php:11
+#: dracodesk-pro/includes/favorites/templates/Flaming Heart.php:11
+#: dracodesk-pro/includes/favorites/templates/Floating Label.php:11
+#: dracodesk-pro/includes/favorites/templates/Glowing Gradient.php:11
+#: dracodesk-pro/includes/favorites/templates/Morph Heart.php:11
+#: dracodesk-pro/includes/favorites/templates/Sky Heart.php:11
+msgid "Add to favorites"
+msgstr "पसंदीदा में जोड़ें"
+
+#: includes/templates/registry.php:223
+msgid "Add-on templates must have js_url or plugin_file defined"
+msgstr "ऐड-ऑन टेम्पलेट्स में js_url या plugin_file परिभाषित होना चाहिए"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1081
+msgid "Adjust Loyalty Points"
+msgstr "लॉयल्टी पॉइंट्स समायोजित करें"
+
+#: includes/password-reset/templates/corporate.php:106
+#: includes/password-reset/templates/prestige.php:83
+#: includes/password-reset/templates/signature.php:89
+#: dracodesk-pro/includes/password-reset/templates/aurora.php:102
+#: dracodesk-pro/includes/password-reset/templates/boutique.php:89
+#: dracodesk-pro/includes/password-reset/templates/nova.php:97
+#: dracodesk-pro/includes/password-reset/templates/onyx.php:90
+msgid "All rights reserved."
+msgstr "सर्वाधिकार सुरक्षित।"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1064
+msgid "Assign Role"
+msgstr "भूमिका असाइन करें"
+
+#: dracodesk-pro/includes/features/staff-roles.php:778
+#: dracodesk-pro/includes/features/staff-roles.php:853
+#: dracodesk-pro/includes/features/staff-roles.php:887
+msgid "Assignment not found."
+msgstr "असाइनमेंट नहीं मिला।"
+
+#: dracodesk-pro/includes/features/staff-roles.php:901
+msgid "Assignment removed successfully."
+msgstr "असाइनमेंट सफलतापूर्वक हटाया गया।"
+
+#: dracodesk-pro/includes/features/staff-roles.php:880
+msgid "Assignment updated successfully."
+msgstr "असाइनमेंट सफलतापूर्वक अपडेट किया गया।"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1017
+msgid "Audit entry not found."
+msgstr "ऑडिट प्रविष्टि नहीं मिली।"
+
+#: includes/templates/auth-preview.php:8
+msgid "Auth Preview"
+msgstr "प्रमाणीकरण पूर्वावलोकन"
+
+#: dracodesk-pro/includes/features/staff-shifts.php:111
+msgid "Auto-closed due to 2 hours of inactivity"
+msgstr "2 घंटे की निष्क्रियता के कारण स्वतः बंद"
+
+#: includes/woocommerce/integration.php:598
+msgid "Automatically updated to \"Completed\" by DracoDesk when the \"Delivered\" stage was set."
+msgstr "जब \"डिलीवर किया गया\" चरण सेट हुआ तब DracoDesk द्वारा स्वतः \"पूर्ण\" में अपडेट किया गया।"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1070
+msgid "Ban Customer"
+msgstr "ग्राहक को प्रतिबंधित करें"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1082
+msgid "Ban IP Address"
+msgstr "IP पता प्रतिबंधित करें"
+
+#: includes/templates/registry.php:71
+msgid "Basic Glow Registration"
+msgstr "Basic Glow पंजीकरण"
+
+#: dracodesk-pro/includes/features/staff-shifts.php:318
+msgid "Break ended"
+msgstr "ब्रेक समाप्त"
+
+#: dracodesk-pro/includes/features/staff-shifts.php:275
+msgid "Break started"
+msgstr "ब्रेक शुरू"
+
+#: dracodesk-pro/includes/features/loyalty-sync.php:184
+msgid "Calculated loyalty points for %d customers"
+msgstr "%d ग्राहकों के लिए लॉयल्टी पॉइंट्स की गणना की गई"
+
+#: includes/woocommerce/integration.php:1393
+msgid "Cancellation reason"
+msgstr "रद्द करने का कारण"
+
+#: includes/woocommerce/integration.php:419
+msgid "Cancelled"
+msgstr "रद्द किया गया"
+
+#: dracodesk-pro/includes/features/staff-roles.php:415
+msgid "Cannot delete roles with staff management permission."
+msgstr "स्टाफ प्रबंधन अनुमति वाली भूमिकाओं को हटाया नहीं जा सकता।"
+
+#: dracodesk-pro/includes/features/staff-roles.php:872
+msgid "Cannot downgrade administrator to a role without staff management permission."
+msgstr "प्रशासक को स्टाफ प्रबंधन अनुमति के बिना भूमिका में नहीं घटाया जा सकता।"
+
+#: dracodesk-pro/includes/features/staff-roles.php:895
+msgid "Cannot remove administrators from staff. Remove admin capability first."
+msgstr "प्रशासकों को स्टाफ से नहीं हटाया जा सकता। पहले प्रशासक क्षमता हटाएँ।"
+
+#: dracodesk-pro/includes/features/staff-roles.php:375
+msgid "Cannot remove staff management permission from a role assigned to administrators."
+msgstr "प्रशासकों को असाइन की गई भूमिका से स्टाफ प्रबंधन अनुमति नहीं हटाई जा सकती।"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1078
+msgid "Change Ticket Status"
+msgstr "टिकट स्थिति बदलें"
+
+#: includes/password-reset/template-registry.php:12
+msgid "Clean, balanced and lightweight — a reliable look for every store."
+msgstr "साफ़, संतुलित और हल्का — हर स्टोर के लिए भरोसेमंद रूप।"
+
+#: includes/templates/registry.php:127
+msgid "Clean, minimal auth card with a blue accent"
+msgstr "नीले रंग के साथ साफ़, न्यूनतम प्रमाणीकरण कार्ड"
+
+#: includes/woocommerce/integration.php:1502
+msgid "DracoDesk Customers"
+msgstr "DracoDesk ग्राहक"
+
+#: includes/roles/auth.php:62
+#: includes/roles/auth.php:63
+#: includes/roles/wp-capabilities-bridge.php:202
+msgid "DracoDesk Staff"
+msgstr "DracoDesk स्टाफ"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1077
+msgid "Close Ticket"
+msgstr "टिकट बंद करें"
+
+#: includes/templates/registry.php:120
+msgid "Cobalt Registration"
+msgstr "Cobalt पंजीकरण"
+
+#: includes/rest/social-auth.php:400
+msgid "Complete Your Profile"
+msgstr "अपनी प्रोफ़ाइल पूरी करें"
+
+#: includes/password-reset/templates/signature.php:77
+#: dracodesk-pro/includes/password-reset/templates/aurora.php:90
+#: dracodesk-pro/includes/password-reset/templates/boutique.php:77
+#: dracodesk-pro/includes/password-reset/templates/nova.php:85
+#: dracodesk-pro/includes/password-reset/templates/onyx.php:78
+msgid "Contact us at"
+msgstr "हमसे संपर्क करें"
+
+#: includes/templates/registry.php:217
+msgid "Core templates must have js_module defined"
+msgstr "कोर टेम्पलेट्स में js_module परिभाषित होना चाहिए"
+
+#: includes/password-reset/template-registry.php:40
+msgid "Corporate"
+msgstr "कॉर्पोरेट"
+
+#: includes/woocommerce/product-cost.php:168
+msgid "Cost & profit"
+msgstr "लागत और लाभ"
+
+#: includes/woocommerce/product-cost.php:169
+msgid "Cost & Profit Management"
+msgstr "लागत और लाभ प्रबंधन"
+
+#: includes/woocommerce/product-cost.php:186
+msgid "Cost is calculated per unit and its total is subtracted from order revenue when calculating net profit."
+msgstr "लागत प्रति इकाई गणना की जाती है और शुद्ध लाभ की गणना करते समय इसका कुल ऑर्डर राजस्व से घटाया जाता है।"
+
+#: includes/woocommerce/product-cost.php:177
+#: includes/woocommerce/product-cost.php:220
+msgid "Cost price"
+msgstr "लागत मूल्य"
+
+#: includes/woocommerce/product-cost.php:222
+msgid "Cost price for this variation"
+msgstr "इस वेरिएशन का लागत मूल्य"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1073
+msgid "Create Coupon"
+msgstr "कूपन बनाएँ"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1066
+msgid "Create Role"
+msgstr "भूमिका बनाएँ"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1068
+msgid "Create Staff User"
+msgstr "स्टाफ उपयोगकर्ता बनाएँ"
+
+#: includes/password-reset/templates/corporate.php:37
+#: includes/password-reset/templates/corporate.php:94
+msgid "Customer account services"
+msgstr "ग्राहक खाता सेवाएँ"
+
+#: includes/woocommerce/integration.php:1376
+msgid "Customer ID: %d"
+msgstr "ग्राहक ID: %d"
+
+#: includes/templates/dashboard-preview.php:8
+msgid "Dashboard Preview"
+msgstr "डैशबोर्ड पूर्वावलोकन"
+
+#: includes/templates/registry.php:136
+msgid "Default Dashboard"
+msgstr "डिफ़ॉल्ट डैशबोर्ड"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1075
+msgid "Delete Coupon"
+msgstr "कूपन हटाएँ"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1067
+msgid "Delete Role"
+msgstr "भूमिका हटाएँ"
+
+#: includes/woocommerce/integration.php:414
+msgid "Delivered"
+msgstr "डिलीवर किया गया"
+
+#: includes/woocommerce/integration.php:1402
+msgid "Delivered at: %s"
+msgstr "डिलीवर किया गया: %s"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1074
+msgid "Edit Coupon"
+msgstr "कूपन संपादित करें"
+
+#: dracodesk-pro/includes/features/staff-roles.php:932
+msgid "Email already exists."
+msgstr "ईमेल पहले से मौजूद है।"
+
+#: includes/woocommerce/product-cost.php:179
+msgid "Enter the product cost price to calculate net profit in statistics."
+msgstr "आँकड़ों में शुद्ध लाभ की गणना के लिए उत्पाद का लागत मूल्य दर्ज करें।"
+
+#: includes/rest/customer-coupons.php:163
+msgid "Expired"
+msgstr "समाप्त"
+
+#: dracodesk-pro/includes/features/staff-roles.php:842
+msgid "Failed to create assignment."
+msgstr "असाइनमेंट बनाने में विफल।"
+
+#: dracodesk-pro/includes/features/staff-roles.php:337
+msgid "Failed to create role. Name may already exist."
+msgstr "भूमिका बनाने में विफल। नाम पहले से मौजूद हो सकता है।"
+
+#: dracodesk-pro/includes/features/staff-roles.php:934
+msgid "Failed to create staff user. Please check the error logs for details."
+msgstr "स्टाफ उपयोगकर्ता बनाने में विफल। विवरण के लिए त्रुटि लॉग देखें।"
+
+#: dracodesk-pro/includes/features/staff-roles.php:899
+msgid "Failed to delete assignment."
+msgstr "असाइनमेंट हटाने में विफल।"
+
+#: dracodesk-pro/includes/features/staff-roles.php:420
+msgid "Failed to delete role."
+msgstr "भूमिका हटाने में विफल।"
+
+#: dracodesk-pro/includes/features/staff-roles.php:877
+msgid "Failed to update assignment."
+msgstr "असाइनमेंट अपडेट करने में विफल।"
+
+#: dracodesk-pro/includes/features/staff-roles.php:387
+msgid "Failed to update role. Name may already exist or role is protected."
+msgstr "भूमिका अपडेट करने में विफल। नाम पहले से मौजूद हो सकता है या भूमिका सुरक्षित है।"
+
+#: includes/password-reset/templates/prestige.php:67
+msgid "For your security, please do not share this code with anyone. Our team will never ask you for it."
+msgstr "अपनी सुरक्षा के लिए, यह कोड किसी के साथ साझा न करें। हमारी टीम आपसे कभी इसे नहीं माँगेगी।"
+
+#: includes/woocommerce/coupon-categories-filter.php:261
+msgid "Free shipping"
+msgstr "मुफ़्त शिपिंग"
+
+#: includes/templates/registry.php:144
+msgid "Full-featured customer dashboard"
+msgstr "पूर्ण-सुविधा वाला ग्राहक डैशबोर्ड"
+
+#: includes/password-reset/templates/corporate.php:48
+#: includes/password-reset/templates/corporate.php:69
+#: includes/password-reset/templates/prestige.php:37
+#: includes/password-reset/templates/signature.php:37
+#: dracodesk-pro/includes/password-reset/templates/aurora.php:50
+#: dracodesk-pro/includes/password-reset/templates/boutique.php:37
+#: dracodesk-pro/includes/password-reset/templates/nova.php:41
+#: dracodesk-pro/includes/password-reset/templates/onyx.php:34
+msgid "Hello"
+msgstr "नमस्ते"
+
+#: includes/security/password-reset.php:417
+msgid "Hello %s,"
+msgstr "नमस्ते %s,"
+
+#: includes/security/password-reset.php:417
+msgid "Hello,"
+msgstr "नमस्ते,"
+
+#: includes/security/password-reset.php:396
+msgid "If the email address can receive reset codes, a verification code will arrive shortly."
+msgstr "यदि ईमेल पता रीसेट कोड प्राप्त कर सकता है, तो सत्यापन कोड शीघ्र ही आएगा।"
+
+#: includes/password-reset/templates/corporate.php:59
+#: includes/password-reset/templates/corporate.php:80
+msgid "If this request was not made by you, please contact our support team immediately"
+msgstr "यदि यह अनुरोध आपने नहीं किया है, तो कृपया तुरंत हमारी सहायता टीम से संपर्क करें"
+
+#: includes/security/password-reset.php:423
+msgid "If you did not request a password reset, you can ignore this email."
+msgstr "यदि आपने पासवर्ड रीसेट का अनुरोध नहीं किया है, तो आप इस ईमेल को अनदेखा कर सकते हैं।"
+
+#: includes/password-reset/templates/prestige.php:75
+msgid "If you didn't request this reset, you can safely ignore this email."
+msgstr "यदि आपने यह रीसेट नहीं माँगा है, तो आप इस ईमेल को सुरक्षित रूप से अनदेखा कर सकते हैं।"
+
+#: includes/password-reset/templates/signature.php:65
+#: dracodesk-pro/includes/password-reset/templates/aurora.php:80
+#: dracodesk-pro/includes/password-reset/templates/boutique.php:67
+#: dracodesk-pro/includes/password-reset/templates/nova.php:73
+#: dracodesk-pro/includes/password-reset/templates/onyx.php:66
+msgid "If you didn't request this, you can safely ignore this email. Your password will not change unless you enter this code."
+msgstr "यदि आपने यह अनुरोध नहीं किया है, तो आप इस ईमेल को सुरक्षित रूप से अनदेखा कर सकते हैं। जब तक आप यह कोड दर्ज नहीं करते, आपका पासवर्ड नहीं बदलेगा।"
+
+#: includes/woocommerce/integration.php:910
+msgid "Invalid coupon code"
+msgstr "अमान्य कूपन कोड"
+
+#: dracodesk-pro/includes/features/loyalty-sync.php:64
+msgid "Loyalty points system is disabled"
+msgstr "लॉयल्टी पॉइंट्स सिस्टम बंद है"
+
+#: includes/templates/registry.php:97
+msgid "Marketing-focused registration form with slides"
+msgstr "स्लाइड्स के साथ मार्केटिंग-केंद्रित पंजीकरण फ़ॉर्म"
+
+#: includes/templates/registry.php:112
+msgid "Minimal centered auth form with a slate accent"
+msgstr "स्लेट रंग के साथ न्यूनतम केंद्रित प्रमाणीकरण फ़ॉर्म"
+
+#: includes/password-reset/templates/corporate.php:56
+#: includes/password-reset/templates/corporate.php:77
+#: includes/password-reset/templates/prestige.php:59
+#: includes/password-reset/templates/signature.php:55
+#: dracodesk-pro/includes/password-reset/templates/aurora.php:72
+#: dracodesk-pro/includes/password-reset/templates/boutique.php:59
+#: dracodesk-pro/includes/password-reset/templates/nova.php:63
+#: dracodesk-pro/includes/password-reset/templates/onyx.php:56
+msgid "minutes"
+msgstr "मिनट"
+
+#: includes/templates/registry.php:79
+msgid "Modern elevated auth form with optional custom background"
+msgstr "वैकल्पिक कस्टम पृष्ठभूमि के साथ आधुनिक उन्नत प्रमाणीकरण फ़ॉर्म"
+
+#: includes/rest/admin.php:3189
+#: includes/rest/staff-assignments.php:44
+#: includes/rest/staff-assignments.php:132
+#: includes/rest/staff-assignments.php:143
+#: includes/rest/staff-audit.php:16
+#: includes/rest/staff-audit.php:89
+#: includes/rest/staff-audit.php:100
+#: includes/rest/staff-permissions.php:16
+#: includes/rest/staff-permissions.php:111
+#: includes/rest/staff-permissions.php:122
+#: includes/rest/staff-roles.php:16
+#: includes/rest/staff-roles.php:84
+msgid "Module is locked."
+msgstr "मॉड्यूल लॉक है।"
+
+#: includes/password-reset/templates/signature.php:75
+#: dracodesk-pro/includes/password-reset/templates/aurora.php:88
+#: dracodesk-pro/includes/password-reset/templates/boutique.php:75
+#: dracodesk-pro/includes/password-reset/templates/nova.php:83
+#: dracodesk-pro/includes/password-reset/templates/onyx.php:76
+msgid "Need help?"
+msgstr "मदद चाहिए?"
+
+#: dracodesk-pro/includes/features/staff-shifts.php:201
+#: dracodesk-pro/includes/features/staff-shifts.php:258
+#: dracodesk-pro/includes/features/staff-shifts.php:292
+msgid "No active shift found"
+msgstr "कोई सक्रिय शिफ्ट नहीं मिली"
+
+#: dracodesk-pro/includes/features/staff-roles.php:383
+msgid "No data provided for update."
+msgstr "अपडेट के लिए कोई डेटा नहीं दिया गया।"
+
+#: includes/woocommerce/integration.php:467
+msgid "Order received"
+msgstr "ऑर्डर प्राप्त हुआ"
+
+#: includes/woocommerce/integration.php:1369
+msgid "Order Tracking - DracoDesk"
+msgstr "ऑर्डर ट्रैकिंग - DracoDesk"
+
+#: includes/rest/admin.php:2977
+msgid "Orders table does not exist. Please reactivate the plugin."
+msgstr "ऑर्डर तालिका मौजूद नहीं है। कृपया प्लगइन को पुनः सक्रिय करें।"
+
+#: includes/woocommerce/integration.php:409
+msgid "Out for delivery"
+msgstr "डिलीवरी के लिए भेज दिया गया"
+
+#: includes/templates/registry.php:160
+msgid "Paper-ledger light dashboard with flat ink tones and a deep-green accent"
+msgstr "सपाट स्याही रंगों और गहरे हरे रंग के साथ कागज़-लेजर जैसा हल्का डैशबोर्ड"
+
+#: includes/password-reset/templates/corporate.php:45
+#: includes/password-reset/templates/corporate.php:66
+msgid "Password Reset"
+msgstr "पासवर्ड रीसेट करें"
+
+#: includes/password-reset/templates/corporate.php:16
+#: includes/password-reset/templates/prestige.php:9
+#: includes/password-reset/templates/signature.php:9
+#: dracodesk-pro/includes/password-reset/templates/aurora.php:9
+#: dracodesk-pro/includes/password-reset/templates/boutique.php:9
+#: dracodesk-pro/includes/password-reset/templates/nova.php:9
+#: dracodesk-pro/includes/password-reset/templates/onyx.php:9
+msgid "Password Reset Code"
+msgstr "पासवर्ड रीसेट कोड"
+
+#: includes/security/password-reset.php:404
+msgid "Password reset code - %s"
+msgstr "पासवर्ड रीसेट कोड - %s"
+
+#: includes/password-reset/templates/prestige.php:28
+msgid "Password Reset Request"
+msgstr "पासवर्ड रीसेट अनुरोध"
+
+#: includes/woocommerce/integration.php:394
+msgid "Pending confirmation"
+msgstr "पुष्टि लंबित"
+
+#: dracodesk-pro/includes/features/staff-roles.php:435
+msgid "Permission parameter is required."
+msgstr "अनुमति पैरामीटर आवश्यक है।"
+
+#: dracodesk-pro/includes/features/staff-roles.php:328
+msgid "Permissions are required."
+msgstr "अनुमतियाँ आवश्यक हैं।"
+
+#: dracodesk-pro/includes/features/staff-roles.php:443
+msgid "Permissions array is required."
+msgstr "अनुमतियाँ सरणी आवश्यक है।"
+
+#: includes/favorites/manager.php:348
+#: includes/favorites/manager.php:424
+#: includes/favorites/manager.php:503
+#: includes/favorites/templates/default.php:14
+#: includes/favorites/templates/liquid-fill.php:14
+#: includes/favorites/templates/particle-pop.php:14
+#: dracodesk-pro/includes/favorites/templates/Brutalist Check.php:14
+#: dracodesk-pro/includes/favorites/templates/Flaming Heart.php:14
+#: dracodesk-pro/includes/favorites/templates/Floating Label.php:14
+#: dracodesk-pro/includes/favorites/templates/Glowing Gradient.php:14
+#: dracodesk-pro/includes/favorites/templates/Morph Heart.php:14
+#: dracodesk-pro/includes/favorites/templates/Sky Heart.php:14
+msgid "Please sign in first."
+msgstr "कृपया पहले साइन इन करें।"
+
+#: includes/password-reset/template-registry.php:25
+msgid "Prestige"
+msgstr "Prestige"
+
+#: includes/templates/registry.php:105
+msgid "Prime Gateway Registration"
+msgstr "Prime Gateway पंजीकरण"
+
+#: includes/woocommerce/integration.php:399
+msgid "Processing"
+msgstr "प्रसंस्करण हो रहा है"
+
+#: includes/favorites/manager.php:346
+#: includes/favorites/manager.php:422
+#: includes/favorites/manager.php:501
+#: includes/favorites/templates/default.php:12
+#: includes/favorites/templates/liquid-fill.php:12
+#: includes/favorites/templates/particle-pop.php:12
+#: dracodesk-pro/includes/favorites/templates/Brutalist Check.php:12
+#: dracodesk-pro/includes/favorites/templates/Flaming Heart.php:12
+#: dracodesk-pro/includes/favorites/templates/Floating Label.php:12
+#: dracodesk-pro/includes/favorites/templates/Glowing Gradient.php:12
+#: dracodesk-pro/includes/favorites/templates/Morph Heart.php:12
+#: dracodesk-pro/includes/favorites/templates/Sky Heart.php:12
+msgid "Remove from favorites"
+msgstr "पसंदीदा से हटाएँ"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1069
+msgid "Remove Staff"
+msgstr "स्टाफ हटाएँ"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1076
+msgid "Reply to Ticket"
+msgstr "टिकट का उत्तर दें"
+
+#: includes/password-reset/templates/signature.php:30
+#: dracodesk-pro/includes/password-reset/templates/aurora.php:33
+#: dracodesk-pro/includes/password-reset/templates/nova.php:34
+#: dracodesk-pro/includes/password-reset/templates/onyx.php:26
+msgid "Reset Your Password"
+msgstr "अपना पासवर्ड रीसेट करें"
+
+#: dracodesk-pro/includes/features/staff-roles.php:343
+msgid "Role created successfully."
+msgstr "भूमिका सफलतापूर्वक बनाई गई।"
+
+#: dracodesk-pro/includes/features/staff-roles.php:425
+msgid "Role deleted successfully."
+msgstr "भूमिका सफलतापूर्वक हटाई गई।"
+
+#: dracodesk-pro/includes/features/staff-roles.php:819
+#: dracodesk-pro/includes/features/staff-roles.php:856
+msgid "Role ID is required."
+msgstr "भूमिका ID आवश्यक है।"
+
+#: dracodesk-pro/includes/features/staff-roles.php:325
+msgid "Role name is required."
+msgstr "भूमिका का नाम आवश्यक है।"
+
+#: dracodesk-pro/includes/features/staff-roles.php:317
+#: dracodesk-pro/includes/features/staff-roles.php:352
+#: dracodesk-pro/includes/features/staff-roles.php:406
+#: dracodesk-pro/includes/features/staff-roles.php:831
+#: dracodesk-pro/includes/features/staff-roles.php:861
+#: dracodesk-pro/includes/features/staff-roles.php:921
+msgid "Role not found."
+msgstr "भूमिका नहीं मिली।"
+
+#: dracodesk-pro/includes/features/staff-roles.php:399
+msgid "Role updated successfully."
+msgstr "भूमिका सफलतापूर्वक अपडेट की गई।"
+
+#: dracodesk-pro/includes/password-reset/templates/boutique.php:30
+msgid "Secure Your Account"
+msgstr "अपना खाता सुरक्षित करें"
+
+#: includes/password-reset/templates/corporate.php:52
+#: includes/password-reset/templates/corporate.php:73
+#: dracodesk-pro/includes/password-reset/templates/nova.php:52
+msgid "Security Code"
+msgstr "सुरक्षा कोड"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1079
+msgid "Send Message"
+msgstr "संदेश भेजें"
+
+#: dracodesk-pro/includes/features/staff-shifts.php:125
+msgid "Shift automatically closed due to inactivity"
+msgstr "निष्क्रियता के कारण शिफ्ट स्वतः बंद हो गई"
+
+#: dracodesk-pro/includes/features/staff-shifts.php:237
+msgid "Shift ended"
+msgstr "शिफ्ट समाप्त"
+
+#: dracodesk-pro/includes/features/staff-shifts.php:188
+msgid "Shift started"
+msgstr "शिफ्ट शुरू"
+
+#: includes/woocommerce/integration.php:404
+msgid "Shipped"
+msgstr "भेज दिया गया"
+
+#: includes/favorites/manager.php:347
+#: includes/favorites/manager.php:423
+#: includes/favorites/manager.php:502
+#: includes/favorites/templates/default.php:13
+#: includes/favorites/templates/liquid-fill.php:13
+#: includes/favorites/templates/particle-pop.php:13
+#: dracodesk-pro/includes/favorites/templates/Brutalist Check.php:13
+#: dracodesk-pro/includes/favorites/templates/Flaming Heart.php:13
+#: dracodesk-pro/includes/favorites/templates/Floating Label.php:13
+#: dracodesk-pro/includes/favorites/templates/Glowing Gradient.php:13
+#: dracodesk-pro/includes/favorites/templates/Morph Heart.php:13
+#: dracodesk-pro/includes/favorites/templates/Sky Heart.php:13
+msgid "Sign in to add favorites"
+msgstr "पसंदीदा जोड़ने के लिए साइन इन करें"
+
+#: includes/password-reset/template-registry.php:10
+msgid "Signature"
+msgstr "हस्ताक्षर"
+
+#: includes/woocommerce/coupon-validation.php:61
+msgid "Sorry, the coupon \"%s\" has already been used and cannot be used again. Please remove it from the cart."
+msgstr "क्षमा करें, कूपन \"%s\" पहले ही उपयोग किया जा चुका है और दोबारा उपयोग नहीं किया जा सकता। कृपया इसे कार्ट से हटाएँ।"
+
+#: includes/woocommerce/coupon-categories-filter.php:157
+#: includes/woocommerce/coupon-validation.php:96
+msgid "Sorry, this coupon \"%1$s\" only applies to specific categories: %2$s"
+msgstr "क्षमा करें, यह कूपन \"%1$s\" केवल विशिष्ट श्रेणियों पर लागू होता है: %2$s"
+
+#: includes/woocommerce/integration.php:936
+#: includes/woocommerce/integration.php:907
+msgid "Sorry, this coupon is not intended for your account."
+msgstr "क्षमा करें, यह कूपन आपके खाते के लिए नहीं है।"
+
+#: dracodesk-pro/includes/features/staff-roles.php:845
+msgid "Staff assigned successfully."
+msgstr "स्टाफ सफलतापूर्वक असाइन किया गया।"
+
+#: includes/rest/staff-assignments.php:30
+msgid "Staff system is currently disabled."
+msgstr "स्टाफ सिस्टम वर्तमान में बंद है।"
+
+#: dracodesk-pro/includes/features/staff-roles.php:939
+msgid "Staff user created successfully."
+msgstr "स्टाफ उपयोगकर्ता सफलतापूर्वक बनाया गया।"
+
+#: includes/woocommerce/integration.php:758
+msgid "Status automatically set to pending by DracoDesk"
+msgstr "DracoDesk द्वारा स्थिति स्वतः लंबित पर सेट की गई"
+
+#: includes/woocommerce/integration.php:1230
+msgid "Status automatically updated from %1$s to %2$s"
+msgstr "स्थिति स्वतः %1$s से %2$s में अपडेट की गई"
+
+#: includes/rest/admin.php:3093
+msgid "Synced %1$d orders: %2$d created, %3$d updated, %4$d errors"
+msgstr "%1$d ऑर्डर सिंक किए गए: %2$d बनाए गए, %3$d अपडेट किए गए, %4$d त्रुटियाँ"
+
+#: includes/rest/admin.php:2853
+msgid "Synced %1$d users: %2$d created, %3$d updated, %4$d errors"
+msgstr "%1$d उपयोगकर्ता सिंक किए गए: %2$d बनाए गए, %3$d अपडेट किए गए, %4$d त्रुटियाँ"
+
+#: includes/rest/admin.php:2942
+msgid "Synced order counts for %d customers"
+msgstr "%d ग्राहकों के लिए ऑर्डर संख्या सिंक की गई"
+
+#: includes/rest/admin.php:3179
+msgid "Synced order totals for %d customers"
+msgstr "%d ग्राहकों के लिए ऑर्डर कुल सिंक किए गए"
+
+#: dracodesk-pro/includes/features/staff-roles.php:410
+msgid "System roles cannot be deleted."
+msgstr "सिस्टम भूमिकाओं को हटाया नहीं जा सकता।"
+
+#: includes/templates/registry.php:211
+msgid "Template ID already registered: %s"
+msgstr "टेम्पलेट ID पहले से पंजीकृत है: %s"
+
+#: includes/templates/registry.php:205
+msgid "Template ID, name, and type are required"
+msgstr "टेम्पलेट ID, नाम और प्रकार आवश्यक हैं"
+
+#: includes/database/setup-scheduler.php:293
+msgid "The plugin database is being prepared in the background. Some sections may be temporarily unavailable. Setup will complete automatically in a moment."
+msgstr "प्लगइन डेटाबेस पृष्ठभूमि में तैयार किया जा रहा है। कुछ अनुभाग अस्थायी रूप से अनुपलब्ध हो सकते हैं। सेटअप कुछ ही समय में स्वतः पूरा हो जाएगा।"
+
+#: includes/security/password-reset.php:422
+msgid "This code expires in %d minutes."
+msgstr "यह कोड %d मिनट में समाप्त हो जाएगा।"
+
+#: includes/password-reset/templates/corporate.php:56
+#: includes/password-reset/templates/corporate.php:77
+#: includes/password-reset/templates/prestige.php:59
+#: includes/password-reset/templates/signature.php:55
+#: dracodesk-pro/includes/password-reset/templates/aurora.php:72
+#: dracodesk-pro/includes/password-reset/templates/boutique.php:59
+#: dracodesk-pro/includes/password-reset/templates/nova.php:63
+#: dracodesk-pro/includes/password-reset/templates/onyx.php:56
+msgid "This code is valid for"
+msgstr "यह कोड मान्य है"
+
+#: includes/woocommerce/coupon-categories-filter.php:165
+#: includes/woocommerce/coupon-validation.php:106
+msgid "This coupon \"%1$s\" cannot be used with products from the category: %2$s"
+msgstr "यह कूपन \"%1$s\" श्रेणी के उत्पादों के साथ उपयोग नहीं किया जा सकता: %2$s"
+
+#: includes/woocommerce/coupon-categories-filter.php:147
+#: includes/woocommerce/coupon-validation.php:83
+msgid "This coupon \"%s\" is temporarily unavailable. Please contact the store."
+msgstr "यह कूपन \"%s\" अस्थायी रूप से अनुपलब्ध है। कृपया स्टोर से संपर्क करें।"
+
+#: includes/woocommerce/integration.php:911
+msgid "This coupon cannot be used"
+msgstr "यह कूपन उपयोग नहीं किया जा सकता"
+
+#: includes/woocommerce/integration.php:939
+#: includes/woocommerce/integration.php:908
+msgid "This coupon has already been used and cannot be used again"
+msgstr "यह कूपन पहले ही उपयोग किया जा चुका है और दोबारा उपयोग नहीं किया जा सकता"
+
+#: includes/woocommerce/integration.php:945
+#: includes/woocommerce/integration.php:904
+msgid "This coupon has expired"
+msgstr "यह कूपन समाप्त हो चुका है"
+
+#: includes/woocommerce/integration.php:909
+msgid "This coupon has reached its maximum usage limit"
+msgstr "यह कूपन अपनी अधिकतम उपयोग सीमा तक पहुँच गया है"
+
+#: includes/woocommerce/integration.php:902
+msgid "This coupon is currently unavailable"
+msgstr "यह कूपन वर्तमान में अनुपलब्ध है"
+
+#: includes/woocommerce/integration.php:930
+#: includes/woocommerce/integration.php:905
+msgid "This coupon is exclusive to site members. Please sign in or create an account to use the discount!"
+msgstr "यह कूपन केवल साइट सदस्यों के लिए है। छूट का उपयोग करने के लिए कृपया साइन इन करें या खाता बनाएँ!"
+
+#: includes/woocommerce/integration.php:934
+msgid "This coupon is for the account owner only"
+msgstr "यह कूपन केवल खाता स्वामी के लिए है"
+
+#: includes/woocommerce/integration.php:903
+msgid "This coupon is not available yet"
+msgstr "यह कूपन अभी उपलब्ध नहीं है"
+
+#: includes/woocommerce/integration.php:954
+msgid "This coupon only applies to orders of %s or more"
+msgstr "यह कूपन केवल %s या अधिक के ऑर्डर पर लागू होता है"
+
+#: includes/password-reset/templates/corporate.php:105
+#: includes/password-reset/templates/prestige.php:82
+#: includes/password-reset/templates/signature.php:88
+#: dracodesk-pro/includes/password-reset/templates/aurora.php:101
+#: dracodesk-pro/includes/password-reset/templates/boutique.php:88
+#: dracodesk-pro/includes/password-reset/templates/nova.php:96
+#: dracodesk-pro/includes/password-reset/templates/onyx.php:89
+msgid "This email was sent to"
+msgstr "यह ईमेल भेजा गया"
+
+#: includes/password-reset/templates/corporate.php:50
+#: includes/password-reset/templates/corporate.php:71
+msgid "To continue resetting your password, please enter the following security code:"
+msgstr "अपना पासवर्ड रीसेट करना जारी रखने के लिए, कृपया निम्न सुरक्षा कोड दर्ज करें:"
+
+#: dracodesk-pro/includes/password-reset/templates/boutique.php:39
+msgid "To set a new password, please verify your identity with the code below."
+msgstr "नया पासवर्ड सेट करने के लिए, कृपया नीचे दिए गए कोड से अपनी पहचान सत्यापित करें।"
+
+#: includes/woocommerce/integration.php:1382
+msgid "Tracking stage"
+msgstr "ट्रैकिंग चरण"
+
+#: includes/favorites/manager.php:349
+#: includes/favorites/manager.php:425
+#: includes/favorites/manager.php:504
+#: includes/favorites/templates/default.php:15
+#: includes/favorites/templates/liquid-fill.php:15
+#: includes/favorites/templates/particle-pop.php:15
+#: dracodesk-pro/includes/favorites/templates/Brutalist Check.php:15
+#: dracodesk-pro/includes/favorites/templates/Flaming Heart.php:15
+#: dracodesk-pro/includes/favorites/templates/Floating Label.php:15
+#: dracodesk-pro/includes/favorites/templates/Glowing Gradient.php:15
+#: dracodesk-pro/includes/favorites/templates/Morph Heart.php:15
+#: dracodesk-pro/includes/favorites/templates/Sky Heart.php:15
+msgid "Unable to complete the request."
+msgstr "अनुरोध पूरा नहीं किया जा सका।"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1071
+msgid "Unban Customer"
+msgstr "ग्राहक पर प्रतिबंध हटाएँ"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1083
+msgid "Unban IP Address"
+msgstr "IP पता प्रतिबंध हटाएँ"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1080
+msgid "Update Order Status"
+msgstr "ऑर्डर स्थिति अपडेट करें"
+
+#: includes/rest/social-auth.php:400
+msgid "Update Phone Number"
+msgstr "फ़ोन नंबर अपडेट करें"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1065
+msgid "Update Role"
+msgstr "भूमिका अपडेट करें"
+
+#: dracodesk-pro/includes/features/staff-shifts.php:499
+msgid "User ID is required"
+msgstr "उपयोगकर्ता ID आवश्यक है"
+
+#: dracodesk-pro/includes/features/staff-roles.php:834
+msgid "User is already assigned as staff."
+msgstr "उपयोगकर्ता पहले से स्टाफ के रूप में असाइन है।"
+
+#: dracodesk-pro/includes/features/staff-roles.php:1028
+msgid "User not found."
+msgstr "उपयोगकर्ता नहीं मिला।"
+
+#: dracodesk-pro/includes/features/staff-roles.php:929
+msgid "Username already exists."
+msgstr "उपयोगकर्ता नाम पहले से मौजूद है।"
+
+#: includes/templates/registry.php:152
+msgid "Vellum Dashboard"
+msgstr "Vellum डैशबोर्ड"
+
+#: includes/password-reset/templates/corporate.php:46
+#: includes/password-reset/templates/corporate.php:67
+msgid "Verification Code Required"
+msgstr "सत्यापन कोड आवश्यक"
+
+#: includes/password-reset/templates/corporate.php:40
+#: includes/password-reset/templates/corporate.php:97
+msgid "Verified Request"
+msgstr "सत्यापित अनुरोध"
+
+#: includes/templates/registry.php:90
+msgid "Vitrine Registration"
+msgstr "Vitrine पंजीकरण"
+
+#: dracodesk-pro/includes/password-reset/templates/nova.php:43
+msgid "We received a request to change your password. Enter the code below to continue."
+msgstr "हमें आपका पासवर्ड बदलने का अनुरोध मिला है। जारी रखने के लिए नीचे दिया गया कोड दर्ज करें।"
+
+#: includes/password-reset/templates/signature.php:39
+#: dracodesk-pro/includes/password-reset/templates/aurora.php:52
+#: dracodesk-pro/includes/password-reset/templates/onyx.php:36
+msgid "We received a request to reset the password for your account. Use the verification code below to complete the reset process."
+msgstr "हमें आपके खाते का पासवर्ड रीसेट करने का अनुरोध मिला है। प्रक्रिया पूरी करने के लिए नीचे दिए गए सत्यापन कोड का उपयोग करें।"
+
+#: includes/rest/admin.php:2866
+#: includes/rest/admin.php:2955
+#: includes/rest/admin.php:3107
+msgid "WooCommerce is not active"
+msgstr "WooCommerce सक्रिय नहीं है"
+
+#: dracodesk-pro/includes/features/staff-roles.php:816
+msgid "WordPress user ID is required."
+msgstr "WordPress उपयोगकर्ता ID आवश्यक है।"
+
+#: dracodesk-pro/includes/features/staff-roles.php:827
+msgid "WordPress user not found."
+msgstr "WordPress उपयोगकर्ता नहीं मिला।"
+
+#: dracodesk-pro/includes/features/staff-shifts.php:173
+msgid "You already have an active shift"
+msgstr "आपके पास पहले से एक सक्रिय शिफ्ट है"
+
+#: dracodesk-pro/includes/features/staff-shifts.php:262
+msgid "You are already on break"
+msgstr "आप पहले से ब्रेक पर हैं"
+
+#: dracodesk-pro/includes/features/staff-shifts.php:296
+msgid "You are not on break"
+msgstr "आप ब्रेक पर नहीं हैं"
+
+#: dracodesk-pro/includes/features/staff-shifts.php:411
+msgid "You can only view your own activity logs"
+msgstr "आप केवल अपने स्वयं के गतिविधि लॉग देख सकते हैं"
+
+#: dracodesk-pro/includes/features/staff-roles.php:837
+msgid "You cannot assign yourself."
+msgstr "आप स्वयं को असाइन नहीं कर सकते।"
+
+#: dracodesk-pro/includes/features/staff-roles.php:865
+msgid "You cannot modify your own assignment."
+msgstr "आप अपना स्वयं का असाइनमेंट संशोधित नहीं कर सकते।"
+
+#: dracodesk-pro/includes/features/staff-roles.php:891
+msgid "You cannot remove yourself."
+msgstr "आप स्वयं को नहीं हटा सकते।"
+
+#: includes/woocommerce/integration.php:906
+msgid "You cannot use this coupon again until your previous order is completed."
+msgstr "जब तक आपका पिछला ऑर्डर पूरा नहीं हो जाता, आप इस कूपन का दोबारा उपयोग नहीं कर सकते।"
+
+#: includes/rest/staff-shifts.php:91
+msgid "You must start your work shift before performing this action. Please start your shift first."
+msgstr "यह क्रिया करने से पहले आपको अपनी कार्य शिफ्ट शुरू करनी होगी। कृपया पहले अपनी शिफ्ट शुरू करें।"
+
+#: includes/password-reset/templates/prestige.php:48
+msgid "Your one-time code"
+msgstr "आपका एक-बार उपयोग वाला कोड"
+
+#: includes/security/password-reset.php:420
+msgid "Your password reset code is: %s"
+msgstr "आपका पासवर्ड रीसेट कोड है: %s"
+
+#: includes/password-reset/templates/signature.php:46
+#: dracodesk-pro/includes/password-reset/templates/aurora.php:61
+#: dracodesk-pro/includes/password-reset/templates/boutique.php:48
+#: dracodesk-pro/includes/password-reset/templates/onyx.php:45
+msgid "Your verification code"
+msgstr "आपका सत्यापन कोड"
+
+#: includes/settings/authentication.php:45
+msgid "Sorry, your account has been disabled. Please contact support."
+msgstr "माफ़ करें, आपका खाता अक्षम कर दिया गया है। कृपया सहायता से संपर्क करें।"
+
+#: includes/support/support.php:130
+msgid "Your request was sent successfully. It will be reviewed soon."
+msgstr "आपका अनुरोध सफलतापूर्वक भेज दिया गया है। इसकी जल्द समीक्षा की जाएगी।"
+
+#: includes/support/support.php:132
+msgid "We could not send your request. Please check your details and try again."
+msgstr "हम आपका अनुरोध नहीं भेज सके। कृपया अपनी जानकारी जाँचें और फिर से प्रयास करें।"
+
+#: includes/support/support.php:141
+msgid "Name"
+msgstr "नाम"
+
+#: includes/support/support.php:142
+msgid "Email"
+msgstr "ईमेल"
+
+#: includes/support/support.php:143
+msgid "Subject"
+msgstr "विषय"
+
+#: includes/support/support.php:144
+msgid "Message"
+msgstr "संदेश"
+
+#: includes/support/support.php:146
+msgid "Send request"
+msgstr "अनुरोध भेजें"
+
+#: includes/woocommerce/rest-orders.php:1133
+msgid "Customer"
+msgstr "ग्राहक"

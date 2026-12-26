@@ -115,10 +115,6 @@ add_action(DRACODESK_SETUP_HOOK, 'dracodesk_run_background_setup');
 /**
  * الجداول التي يجب توفرها لاعتبار التجهيز مكتملاً.
  *
- * ملاحظة مهمة: لا نُدرج جداول نظام الموظفين هنا (staff_audit/staff_shifts)
- * لأن النظام موقوف حالياً؛ اشتراطها كان يجعل شاشة "جارٍ التجهيز" تبقى للأبد
- * إذا لم يُنشأ أحد جداولها لأي سبب.
- *
  * @return array<int,string>
  */
 function dracodesk_setup_required_tables(){
@@ -437,7 +433,6 @@ function dracodesk_setup_diagnostic(){
     $table_names = array(
         'customers', 'settings', 'options', 'sessions',
         'loyalty_transactions', 'tickets', 'coupons', 'orders',
-        'staff_roles', 'staff_assignments', 'staff_audit', 'staff_shifts', 'staff_activity_logs',
         'messages', 'support_logs',
     );
 
@@ -447,8 +442,6 @@ function dracodesk_setup_diagnostic(){
             ? (bool) dracodesk_table_exists($table)
             : null;
     }
-
-    $flags = function_exists('dracodesk_core_feature_flags') ? dracodesk_core_feature_flags() : array();
 
     return array(
         'generated_at' => current_time('mysql'),
@@ -475,16 +468,6 @@ function dracodesk_setup_diagnostic(){
             'doing_cron' => defined('DOING_CRON') ? (bool) DOING_CRON : false,
         ),
         'tables' => $tables,
-        'staff' => array(
-            'beta_defined' => defined('DRACODESK_STAFF_BETA') ? (bool) DRACODESK_STAFF_BETA : false,
-            'module_active' => function_exists('dracodesk_staff_module_active')
-                ? (bool) dracodesk_staff_module_active()
-                : null,
-            'flags' => array(
-                'staff_roles' => isset($flags['staff_roles']) ? (int) $flags['staff_roles'] : null,
-                'staff_shifts' => isset($flags['staff_shifts']) ? (int) $flags['staff_shifts'] : null,
-            ),
-        ),
         'environment' => array(
             'sodium' => function_exists('sodium_crypto_sign_verify_detached'),
             'openssl' => extension_loaded('openssl'),
@@ -497,9 +480,7 @@ function dracodesk_setup_diagnostic(){
 function dracodesk_register_setup_status_route(){
     register_rest_route('dracodesk/v1', '/setup-status', array(
         'methods' => 'GET',
-        'permission_callback' => function () {
-            return dracodesk_admin_permission_check();
-        },
+        'permission_callback' => 'dracodesk_rest_admin_permission',
         'callback' => function (WP_REST_Request $request) {
             $complete = (get_option('dracodesk_db_setup_complete', 'no') === 'yes');
 

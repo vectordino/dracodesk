@@ -40,17 +40,6 @@ export type Stats = {
   }
 }
 
-export type DailyMetric = {
-  date: string;
-  value: number;
-}
-
-export type LoyaltyMetric = {
-  date: string;
-  given: number;
-  redeemed: number;
-}
-
 export interface StatCardProps {
   title: string;
   value: string | number;

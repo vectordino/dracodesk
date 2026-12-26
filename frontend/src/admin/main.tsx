@@ -22,6 +22,7 @@ import dracodeskLogo from '../assets/dracodesk-logo/dracodesk-logo.webp'
 import { AdminTabContainer } from '../shared/components/AdminTabContainer'
 import { AppErrorBoundary } from '../shared/components/AppErrorBoundary'
 import { useRegisteredAdminTabIcon } from '../shared/tabRegistry'
+import '../shared/statsExportProviders'
 import { SetupPreparingScreen, useSetupStatus } from './components/SetupStatus'
 import { getUiDir, t } from '../shared/i18n'
 

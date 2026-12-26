@@ -8,7 +8,7 @@
  * مهم: لا تحتوي على أي كود تصميم (UI/JSX) ولا على استيرادات React.
  */
 
-import type { Coupon, LoyaltyTxn, LoyaltyCoupon } from '../types'
+import type { Coupon } from '../types'
 import { t, getUiLang, type LangCode } from '../../shared/i18n'
 
 // ─── تنسيق الوقت/التاريخ (من dashboardUtils.ts) ───
@@ -41,12 +41,6 @@ export const fmtOrderDate = (dateStr: string): string => {
   return d.toLocaleDateString(getUiDateLocale(), { year: 'numeric', month: 'short', day: 'numeric' })
 }
 
-/** تنسيق تاريخ عام حسب لغة الواجهة (ar-SA أو en-US). */
-export const fmtLocaleDate = (raw: string, uiLocale: string = 'ar-SA'): string => {
-  const dt = raw ? new Date(String(raw).replace(' ', 'T')) : null
-  return dt && !isNaN(dt.getTime()) ? dt.toLocaleDateString(uiLocale) : raw || ''
-}
-
 /** تنسيق تاريخ ووقت حسب لغة الواجهة. */
 export const fmtLocaleDateTime = (raw: string, uiLocale: string = 'ar-SA'): string => {
   const dt = raw ? new Date(String(raw).replace(' ', 'T')) : null
@@ -60,9 +54,7 @@ export const parseDate = (s: string): Date => {
   return isNaN(d.getTime()) ? new Date(s) : d
 }
 
-// ─── منطق الكوبونات/الولاء (من loyaltyUtils.ts) ───
-
-const LOYALTY_REDEEM_NOTES = new Set(['redeem_loyalty_coupon'])
+// ─── منطق الكوبونات (من loyaltyUtils.ts) ───
 
 /** استخراج الطابع الزمني للكوبون (للترتيب). */
 const getCouponTimestamp = (coupon: Coupon): number => {
@@ -103,70 +95,6 @@ export const getCouponDescription = (coupon: Coupon): string => {
   }
 
   return t('customer.coupons.default_description', 'Discount coupon')
-}
-
-/**
- * يقسم كوبونات الولاء إلى نشطة ومنتهية دون حذف أي منها.
- *
- * لماذا لا نحذف المنتهي: الخادم يرسله عمداً (includes/loyalty/ledger.php
- * list_unused_internal_coupons) لأن لوحات المكافآت تحتاجه للعرض بشارة
- * «Expired»، ولأن فيوزر الدفع (includes/woocommerce/integration.php:269)
- * يرفض الكود المنتهي فعلاً — فإخفاؤه يوعد العميل بكود ثم يرفضه عند الدفع.
- *
- * مصدر الحقيقة هو `can_use` القادم من الخادم لأنه محسوب بنفس تعبير بوابة
- * الدفع بالضبط.when لا يكون الحقل موجوداً (خادم قديم / معاينة) نحسب محلياً
- * بنفس الصيغة حتى لا نُظهر «نشطاً» لكود سيُرفض.
- */
-export const isLoyaltyCouponExpired = (coupon: LoyaltyCoupon, now: number = Date.now()): boolean => {
-  if (typeof coupon.can_use === 'boolean') return !coupon.can_use
-  if (coupon.status === 'expired') return true
-  if (coupon.status === 'active') return false
-
-  const expiresAt = coupon.expires_at
-  if (expiresAt === null || expiresAt === undefined || String(expiresAt).trim() === '') return false
-
-  const expiryTime = new Date(String(expiresAt).replace(' ', 'T')).getTime()
-  // تاريخ غير قابل للتحليل => نعتبره منتهياً، تماماً كما يفعل PHP حيث
-  // `strtotime(...) === false` و`false <= $now` تُقيَّم true.
-  if (Number.isNaN(expiryTime)) return true
-
-  return expiryTime <= now
-}
-
-export const splitLoyaltyCoupons = (
-  coupons: LoyaltyCoupon[],
-  now: number = Date.now(),
-): { activeCoupons: LoyaltyCoupon[]; expiredCoupons: LoyaltyCoupon[] } => {
-  const activeCoupons: LoyaltyCoupon[] = []
-  const expiredCoupons: LoyaltyCoupon[] = []
-
-  for (const coupon of coupons || []) {
-    if (isLoyaltyCouponExpired(coupon, now)) expiredCoupons.push(coupon)
-    else activeCoupons.push(coupon)
-  }
-
-  return { activeCoupons, expiredCoupons }
-}
-
-/** عنوان معاملة الولاء (تحويل/كوبون/ملاحظة أو افتراضي). */
-export const getLoyaltyTransactionTitle = (tx: LoyaltyTxn): string => {
-  const rawNote = String(tx.note || '').trim()
-
-  if (tx.coupon_code) {
-    return `${t('customer.rewards.tx.converted_to_coupon', 'Converted to coupon')}: ${tx.coupon_code}`
-  }
-
-  if (LOYALTY_REDEEM_NOTES.has(rawNote)) {
-    return t('customer.rewards.tx.redeemed_coupon', 'Redeemed points for coupon')
-  }
-
-  if (rawNote !== '') {
-    return rawNote
-  }
-
-  return tx.type === 'earned'
-    ? t('customer.rewards.tx.earned', 'Points earned')
-    : t('admin.dashboard_charts.points_redeemed', 'Points redeemed')
 }
 
 // ─── ثوابت مساعدة ───

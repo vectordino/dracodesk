@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) { exit; }
  * SQL subquery matching customer rows that belong to a privileged WP account.
  *
  * The Customers tab, its count and the overview/trends use this to hide
- * administrator / shop_manager / dracodesk_staff rows. It is a subquery so the
+ * administrator / shop_manager rows. It is a subquery so the
  * caller can wrap it in `NOT EXISTS (...)`; it deliberately contains no `%`
  * placeholders, so it can be embedded in an already prepared query.
  *
@@ -15,7 +15,7 @@ if (!defined('ABSPATH')) { exit; }
  */
 function dracodesk_admin_privileged_customer_exclusion($usermeta, $user_column = 'um.user_id'){
   global $wpdb;
-  $roles = array('administrator','shop_manager','dracodesk_staff');
+  $roles = array('administrator','shop_manager');
   if (function_exists('apply_filters')){
     $roles = (array) apply_filters('dracodesk_privileged_role_names', $roles);
   }
@@ -33,7 +33,7 @@ function dracodesk_admin_privileged_customer_exclusion($usermeta, $user_column =
 }
 
 /**
- * IDs of WP users that must never be listed as customers (admin/shop manager/staff).
+ * IDs of WP users that must never be listed as customers (administrator / shop manager).
  *
  * The Customers list used to resolve this with a correlated NOT EXISTS per row.
  * Roles rarely change and there are only a handful of privileged accounts, so we
@@ -51,7 +51,7 @@ function dracodesk_admin_privileged_user_ids(){
     return $ids;
   }
   global $wpdb;
-  $roles = array('administrator','shop_manager','dracodesk_staff');
+  $roles = array('administrator','shop_manager');
   if (function_exists('apply_filters')){
     $roles = (array) apply_filters('dracodesk_privileged_role_names', $roles);
   }
@@ -129,66 +129,6 @@ if (!function_exists('dracodesk_coupon_create')){
   if (file_exists($dracodesk_coupon_manager_path)){
     require_once $dracodesk_coupon_manager_path;
   }
-}
-
-/**
- * Check if current user can access admin API
- * Allows admins (manage_options) or staff with specific permissions
- */
-function dracodesk_admin_api_permission_check() {
-    // Allow admins
-    if (current_user_can('manage_options')) {
-        return true;
-    }
-
-    // No staff system = no staff access, even for a leftover WP role holder.
-    if (function_exists('dracodesk_staff_module_active') && !dracodesk_staff_module_active()) {
-        return false;
-    }
-    
-    // Check if user is staff
-    $user = wp_get_current_user();
-    if (!$user || !$user->ID) {
-        return false;
-    }
-    
-    // Must have dracodesk_staff role
-    if (!in_array('dracodesk_staff', (array) $user->roles, true)) {
-        return false;
-    }
-    
-    // Staff can access - individual action permissions checked in callbacks if needed
-    return true;
-}
-
-/**
- * Check if staff can perform specific action
- */
-function dracodesk_staff_can($action) {
-    if (current_user_can('manage_options')) {
-        return true;
-    }
-
-    if (function_exists('dracodesk_staff_module_active') && !dracodesk_staff_module_active()) {
-        return false;
-    }
-    
-    $user = wp_get_current_user();
-    if (!$user || !$user->ID) {
-        return false;
-    }
-    
-    if (!in_array('dracodesk_staff', (array) $user->roles, true)) {
-        return false;
-    }
-    
-    // Get staff role and permissions
-    $role = function_exists('dracodesk_get_staff_role') ? dracodesk_get_staff_role($user->ID) : null;
-    if (!$role || empty($role->permissions)) {
-        return false;
-    }
-    
-    return function_exists('dracodesk_can_settings_action') ? dracodesk_can_settings_action($action) : false;
 }
 
 function dracodesk_calc_coupon_stats($period_filter, $from_param = '', $to_param = ''){
@@ -308,7 +248,7 @@ function dracodesk_calc_coupon_stats($period_filter, $from_param = '', $to_param
 function dracodesk_register_admin_overview(){
   register_rest_route('dracodesk/v1','/admin/overview',array(
     'methods'=> 'GET',
-    'permission_callback'=> dracodesk_rest_permission_check('tabs.stats'),
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
       global $wpdb;
       $p=dracodesk_table_prefix();
@@ -367,7 +307,7 @@ add_action('rest_api_init','dracodesk_register_admin_overview');
 function dracodesk_register_admin_stats(){
   register_rest_route('dracodesk/v1','/admin/stats',array(
     'methods'=> 'GET',
-    'permission_callback'=> dracodesk_rest_permission_check('tabs.stats'),
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
       global $wpdb;
       // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; no state is changed.
@@ -411,7 +351,7 @@ add_action('rest_api_init','dracodesk_register_admin_stats');
 function dracodesk_register_admin_customers(){
   register_rest_route('dracodesk/v1','/admin/customers',array(
     'methods'=> 'GET',
-    'permission_callback'=> dracodesk_rest_permission_check('customers.view'),
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
       global $wpdb;
       $p = dracodesk_table_prefix();
@@ -451,7 +391,7 @@ function dracodesk_register_admin_customers(){
       }
       $where = "1=1";
       $args = array();
-      // Hide customers that belong to administrator / shop_manager / staff
+      // Hide customers that belong to administrator / shop_manager
       // accounts. An existing row is kept (so the account can still sign in and
       // its data is not destroyed) but it never appears in this tab.
       //
@@ -841,11 +781,6 @@ function dracodesk_register_admin_customer_details(){
   // Permission callbacks must return only booleans (or WP_Error). Module locks
   // are checked inside each route callback so WordPress never mistakes a
   // WP_REST_Response for a granted permission.
-  $notes_perm = function($perm){
-    return function() use ($perm){
-      return dracodesk_rest_permission_allows($perm);
-    };
-  };
 
   // عقل قرار الإجراء اليدوي انتقل إلى إضافة المدفوعة. المجاني يبقي
   // المسارات والبوابات والصلاحيات وغلاف الجواب، ولم يبقَ له أي وصول إلى جدول الملاحظات
@@ -875,26 +810,16 @@ function dracodesk_register_admin_customer_details(){
     )));
   };
 
-  $ip_ban_perm = function($perm){
-    return function() use ($perm){
-      return dracodesk_rest_permission_allows($perm);
-    };
-  };
 
-  $loyalty_adjust_perm = function($perm){
-    return function() use ($perm){
-      return dracodesk_rest_permission_allows($perm);
-    };
-  };
 
   register_rest_route('dracodesk/v1','/admin/customers/(?P<id>\d+)',array(
     'methods'=> 'GET',
-    'permission_callback'=> dracodesk_rest_permission_check('customers.view'),
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
       global $wpdb;
       $cid = (int) $req->get_param('id');
       $p = dracodesk_table_prefix();
-      // Internal (administrator / shop_manager / staff) customer rows are
+      // Internal (administrator / shop_manager) customer rows are
       // hidden from the Customers tab; a direct detail request must agree.
       $cid_wp_uid = function_exists('dracodesk_customer_get_wp_user_id_by_customer_id')
         ? (int)dracodesk_customer_get_wp_user_id_by_customer_id($cid)
@@ -939,6 +864,7 @@ function dracodesk_register_admin_customer_details(){
       $active_ip_ban = null;
       $active_ip_ban_site_wide = null;
       $active_ip_ban_auth_only = null;
+      $active_ip_bans = array();
       $hard_ip_banned = false;
       if (function_exists('dracodesk_get_ip_ban') && is_array($detected_ips)){
         foreach($detected_ips as $ip2){
@@ -952,6 +878,16 @@ function dracodesk_register_admin_customer_details(){
             $b2_scope = (isset($b2['type']) && (string)$b2['type'] === 'manual') ? 'site_wide' : 'auth_only';
           }
           $b2['scope'] = $b2_scope;
+          // Every active ban found on the customer's IPs (one row per IP), so the
+          // admin can lift each one individually even while the paid creation
+          // module is locked.
+          $active_ip_bans[] = array(
+            'ip' => isset($b2['ip']) && (string)$b2['ip'] !== '' ? (string)$b2['ip'] : (string)$ip2,
+            'type' => isset($b2['type']) ? (string)$b2['type'] : null,
+            'scope' => $b2_scope,
+            'reason' => isset($b2['reason']) ? (string)$b2['reason'] : null,
+            'expires_at' => (isset($b2['expires_at']) && (string)$b2['expires_at'] !== '') ? (function_exists('dracodesk_api_datetime_iso') ? dracodesk_api_datetime_iso($b2['expires_at']) : (string)$b2['expires_at']) : null,
+          );
           if ($b2_scope === 'site_wide'){
             if (!$active_ip_ban_site_wide){
               $active_ip_ban_site_wide = $b2;
@@ -1136,14 +1072,15 @@ function dracodesk_register_admin_customer_details(){
           'scope'=> isset($active_ip_ban['scope']) ? (string)$active_ip_ban['scope'] : ((isset($active_ip_ban['type']) && (string)$active_ip_ban['type'] === 'manual') ? 'site_wide' : 'auth_only'),
           'reason'=> isset($active_ip_ban['reason']) ? (string)$active_ip_ban['reason'] : null,
           'expires_at'=> isset($active_ip_ban['expires_at']) ? (function_exists('dracodesk_api_datetime_iso') ? dracodesk_api_datetime_iso($active_ip_ban['expires_at']) : (string)$active_ip_ban['expires_at']) : null,
-        ) : null
+        ) : null,
+        'active_ip_bans'=> $active_ip_bans,
       )),200);
     }
   ));
 
   register_rest_route('dracodesk/v1','/admin/customers/(?P<id>\d+)/ban',array(
     'methods'=> 'POST',
-    'permission_callback'=> dracodesk_rest_permission_check('customers.ban'),
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req) use ($dispatch){
       global $wpdb;
       $cid = (int) $req->get_param('id');
@@ -1180,7 +1117,7 @@ function dracodesk_register_admin_customer_details(){
 
   register_rest_route('dracodesk/v1','/admin/customers/(?P<id>\d+)/unban',array(
     'methods'=> 'POST',
-    'permission_callback'=> dracodesk_rest_permission_check('customers.unban'),
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
       global $wpdb;
       $cid = (int) $req->get_param('id');
@@ -1196,14 +1133,12 @@ function dracodesk_register_admin_customer_details(){
 
   register_rest_route('dracodesk/v1','/admin/customers/(?P<id>\d+)/ip-ban',array(
     'methods'=> 'POST',
-    'permission_callback'=> $ip_ban_perm('support.ban_ip'),
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req) use ($dispatch){
+      // Creating a manual IP ban is a paid action; the engine itself is free.
       if (!dracodesk_rest_module_allows('manual_ip_ban')){
         return dracodesk_rest_module_locked_response();
       }
-      // قرار الحظر انتقل إلى المدفوعة، فلم يبقَ في هذا المسار إلا أخذ
-      // الطلب. المجاني يبقي المسار وبوابة `manual_ip_ban` (403 `module_locked`)
-      // والمحرّك نفسه — محرّك الحظر ومقيّد المعدّل والقرص كله في المجانية.
       $cid = (int) $req->get_param('id');
       $body = $req->get_json_params();
       if (!is_array($body)) $body = array();
@@ -1222,11 +1157,8 @@ function dracodesk_register_admin_customer_details(){
 
   register_rest_route('dracodesk/v1','/admin/customers/(?P<id>\d+)/ip-unban',array(
     'methods'=> 'POST',
-    'permission_callback'=> $ip_ban_perm('support.unban_ip'),
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
-      if (!dracodesk_rest_module_allows('manual_ip_ban')){
-        return dracodesk_rest_module_locked_response();
-      }
       $cid = (int) $req->get_param('id');
       $body = $req->get_json_params();
       if (!is_array($body)) $body = array();
@@ -1254,7 +1186,7 @@ function dracodesk_register_admin_customer_details(){
 
   register_rest_route('dracodesk/v1','/admin/customers/(?P<id>\d+)/loyalty/adjust',array(
     'methods'=> 'POST',
-    'permission_callback'=> $loyalty_adjust_perm('customers.adjust_loyalty'),
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
       if (!dracodesk_rest_module_allows('loyalty')){
         return dracodesk_rest_module_locked_response();
@@ -1327,7 +1259,7 @@ function dracodesk_register_admin_customer_details(){
 
   register_rest_route('dracodesk/v1','/admin/customers/(?P<id>\d+)/notes',array(
     'methods'=> 'GET',
-    'permission_callback'=> $notes_perm('customers.view'),
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req) use ($notes_dispatch){
       if (!dracodesk_rest_module_allows('customer_notes')){
         return dracodesk_rest_module_locked_response();
@@ -1338,7 +1270,7 @@ function dracodesk_register_admin_customer_details(){
 
   register_rest_route('dracodesk/v1','/admin/customers/(?P<id>\d+)/notes',array(
     'methods'=> 'POST',
-    'permission_callback'=> $notes_perm('customers.add_note'),
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req) use ($notes_dispatch){
       if (!dracodesk_rest_module_allows('customer_notes')){
         return dracodesk_rest_module_locked_response();
@@ -1350,7 +1282,7 @@ function dracodesk_register_admin_customer_details(){
 
   register_rest_route('dracodesk/v1','/admin/customers/(?P<id>\d+)/notes/(?P<nid>\d+)',array(
     'methods'=> 'DELETE',
-    'permission_callback'=> $notes_perm('customers.add_note'),
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req) use ($notes_dispatch){
       if (!dracodesk_rest_module_allows('customer_notes')){
         return dracodesk_rest_module_locked_response();
@@ -1364,7 +1296,7 @@ add_action('rest_api_init','dracodesk_register_admin_customer_details');
 function dracodesk_register_admin_customer_last_order(){
   register_rest_route('dracodesk/v1','/admin/customers/(?P<id>\d+)/last_order',array(
     'methods'=> 'GET',
-    'permission_callback'=> dracodesk_rest_permission_check('customers.view'),
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
       global $wpdb;
       $cid = (int) $req->get_param('id');
@@ -1519,19 +1451,10 @@ function dracodesk_register_admin_customer_last_order(){
 add_action('rest_api_init','dracodesk_register_admin_customer_last_order');
 
 function dracodesk_register_admin_banned_customers(){
-  $banned_tab_context_check = function(){
-      // قائمة المحظورين عرضٌ حرّ — لا بوابة وحدة هنا.
-      // تبقى صلاحية customers.view أدناه، وفكّ الحظر المؤقت حرّ.
-    return true;
-  };
 
   register_rest_route('dracodesk/v1','/admin/customers/banned',array(
     'methods'=> 'GET',
-    'permission_callback'=> function() use ($banned_tab_context_check){
-      $gate = $banned_tab_context_check();
-      if ($gate instanceof WP_REST_Response){ return $gate; }
-      return dracodesk_rest_permission_allows('customers.view');
-    },
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
       global $wpdb;
       $p = dracodesk_table_prefix();
@@ -1685,23 +1608,10 @@ function dracodesk_register_admin_banned_customers(){
 add_action('rest_api_init','dracodesk_register_admin_banned_customers');
 
 function dracodesk_register_admin_support_logs(){
-  $support_logs_context_check = function(){
-      // عرض السجل حرّ (قائمة/عدّاد/تعليم كمقروء) — لا بوابة وحدة هنا.
-    // تبقى صلاحيات support.* أدناه، وحارس الدوام داخل unban-ip (manual_ip_ban للدائم) كما هو.
-    return true;
-  };
-
-  $support_logs_perm = function($perm) use ($support_logs_context_check){
-    return function() use ($support_logs_context_check, $perm){
-      $gate = $support_logs_context_check();
-      if ($gate instanceof WP_REST_Response){ return $gate; }
-      return dracodesk_rest_permission_allows($perm);
-    };
-  };
 
   register_rest_route('dracodesk/v1','/admin/support/logs',array(
     'methods'=> 'GET',
-    'permission_callback'=> $support_logs_perm('support.view_logs'),
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
       global $wpdb;
       $p = dracodesk_table_prefix();
@@ -1834,7 +1744,7 @@ function dracodesk_register_admin_support_logs(){
 
   register_rest_route('dracodesk/v1','/admin/support/logs/(?P<id>\d+)/unban-ip',array(
     'methods'=> 'POST',
-    'permission_callback'=> $support_logs_perm('support.unban_ip'),
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
       global $wpdb;
       $p = dracodesk_table_prefix();
@@ -1847,14 +1757,6 @@ function dracodesk_register_admin_support_logs(){
       if (!function_exists('dracodesk_ip_unban')){
         return new WP_REST_Response(array('success'=>false,'error'=>'ip_ban_not_available'),500);
       }
-      // فكّ الحظر المؤقّت مجاني دائماً (إنقاذ تشغيلي)،
-      // أمّا الحظر الدائم اليدوي فيُقفل بشارة Pro لأنه نظير الحظر الدائم المدفوع.
-      $existing_ban = function_exists('dracodesk_get_ip_ban') ? dracodesk_get_ip_ban($ip) : null;
-      if ($existing_ban && empty($existing_ban['expires_at'])){
-        if (function_exists('dracodesk_core_module_guard') && !dracodesk_core_module_guard('manual_ip_ban')){
-          return new WP_REST_Response(array('success'=>false,'error'=>'module_locked'),403);
-        }
-      }
       dracodesk_ip_unban($ip);
       return new WP_REST_Response(array('success'=>true,'data'=>array('ip'=>$ip)),200);
     }
@@ -1862,7 +1764,7 @@ function dracodesk_register_admin_support_logs(){
 
   register_rest_route('dracodesk/v1','/admin/support/logs/(?P<id>\d+)/unban-account',array(
     'methods'=> 'POST',
-    'permission_callback'=> $support_logs_perm('customers.unban'),
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
       global $wpdb;
       $p = dracodesk_table_prefix();
@@ -1884,7 +1786,7 @@ function dracodesk_register_admin_support_logs(){
   // Lightweight: a single COUNT(*) on an indexed column (idx_is_read).
   register_rest_route('dracodesk/v1','/admin/support/logs/unread-count',array(
     'methods'=> 'GET',
-    'permission_callback'=> $support_logs_perm('support.view_logs'),
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
       global $wpdb;
       $p = dracodesk_table_prefix();
@@ -1906,7 +1808,7 @@ function dracodesk_register_admin_support_logs(){
   // Mark a single support log as read (called when admin opens the detail modal).
   register_rest_route('dracodesk/v1','/admin/support/logs/(?P<id>\d+)/mark-read',array(
     'methods'=> 'POST',
-    'permission_callback'=> $support_logs_perm('support.view_logs'),
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
       global $wpdb;
       $p = dracodesk_table_prefix();
@@ -1954,15 +1856,10 @@ function dracodesk_chat_dispatch($result){
 }
 
 function dracodesk_register_admin_messages(){
-  $chat_perm = function($perm){
-    return function() use ($perm){
-      return dracodesk_rest_permission_allows($perm);
-    };
-  };
 
   register_rest_route('dracodesk/v1','/admin/customers/(?P<id>\d+)/messages',array(
     'methods'=> 'GET',
-    'permission_callback'=> $chat_perm('messages.view'),
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
       if (!dracodesk_rest_module_allows('chat')){
         return dracodesk_rest_module_locked_response();
@@ -1983,7 +1880,7 @@ function dracodesk_register_admin_messages(){
 
   register_rest_route('dracodesk/v1','/admin/customers/(?P<id>\d+)/messages',array(
     'methods'=> 'POST',
-    'permission_callback'=> $chat_perm('messages.send'),
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
       if (!dracodesk_rest_module_allows('chat')){
         return dracodesk_rest_module_locked_response();
@@ -1998,13 +1895,6 @@ function dracodesk_register_admin_messages(){
       $current_user_id = get_current_user_id();
       $is_admin = current_user_can('manage_options');
 
-      // Check for active shift (staff only - admin bypass)
-      if (function_exists('dracodesk_staff_has_active_shift')) {
-        if (!dracodesk_staff_has_active_shift()) {
-          return new WP_REST_Response(array('success'=>false,'error'=>'shift_required','message'=>'يجب تفعيل المناوبة أولاً للتفاعل مع المحادثات'), 403);
-        }
-      }
-
       return dracodesk_chat_dispatch(apply_filters('dracodesk_chat_action', null, 'admin_messages_send', array(
         'customer_id' => $cid, 'body' => $text, 'attachments' => $attachments,
       ), array('user_id' => $current_user_id, 'is_admin' => $is_admin)));
@@ -2013,7 +1903,7 @@ function dracodesk_register_admin_messages(){
 
   register_rest_route('dracodesk/v1','/admin/messages/unread_count',array(
     'methods'=> 'GET',
-    'permission_callback'=> $chat_perm('messages.view'),
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
       if (!dracodesk_rest_module_allows('chat')){
         return dracodesk_rest_module_locked_response();
@@ -2025,7 +1915,7 @@ function dracodesk_register_admin_messages(){
 
   register_rest_route('dracodesk/v1','/admin/messages/mark_seen',array(
     'methods'=> 'POST',
-    'permission_callback'=> $chat_perm('messages.view'),
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
       if (!dracodesk_rest_module_allows('chat')){
         return dracodesk_rest_module_locked_response();
@@ -2037,7 +1927,7 @@ function dracodesk_register_admin_messages(){
 
   register_rest_route('dracodesk/v1','/admin/customers/(?P<id>\d+)/mark_read',array(
     'methods'=> 'POST',
-    'permission_callback'=> $chat_perm('messages.view'),
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
       if (!dracodesk_rest_module_allows('chat')){
         return dracodesk_rest_module_locked_response();
@@ -2063,7 +1953,7 @@ add_action('rest_api_init','dracodesk_register_admin_messages');
 function dracodesk_register_admin_badges(){
   register_rest_route('dracodesk/v1','/admin/badges',array(
     'methods'=> 'GET',
-    'permission_callback'=> 'dracodesk_admin_permission_check',
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
       $counts = array(
         'messages'=> 0,
@@ -2074,7 +1964,7 @@ function dracodesk_register_admin_badges(){
 
       // Live chat counter (paid engine) — only when the module is open.
       if (function_exists('dracodesk_core_module_guard') && dracodesk_core_module_guard('chat')
-        && function_exists('dracodesk_chat_dispatch') && dracodesk_rest_permission_allows('messages.view')){
+        && function_exists('dracodesk_chat_dispatch') && dracodesk_rest_admin_permission()){
         $chat = dracodesk_chat_dispatch(apply_filters('dracodesk_chat_action', null, 'admin_unread_count', array(), array('user_id'=> get_current_user_id())));
         if ($chat instanceof WP_REST_Response){
           $payload = $chat->get_data();
@@ -2085,7 +1975,7 @@ function dracodesk_register_admin_badges(){
       }
 
       // Unread tickets: same expression as /admin/tickets/unread.
-      if (dracodesk_rest_permission_allows('tickets.view')){
+      if (dracodesk_rest_admin_permission()){
         global $wpdb;
         $p = dracodesk_table_prefix();
         $counts['tickets'] = (int) $wpdb->get_var(
@@ -2097,12 +1987,12 @@ function dracodesk_register_admin_badges(){
       }
 
       // New WooCommerce orders.
-      if (dracodesk_rest_permission_allows('orders.view') && function_exists('dracodesk_wc_get_new_orders_count')){
+      if (dracodesk_rest_admin_permission() && function_exists('dracodesk_wc_get_new_orders_count')){
         $counts['orders'] = (int) dracodesk_wc_get_new_orders_count();
       }
 
       // Unread support/complaint logs.
-      if (dracodesk_rest_permission_allows('support.view_logs')){
+      if (dracodesk_rest_admin_permission()){
         global $wpdb;
         $p = dracodesk_table_prefix();
         $table = $p . 'support_logs';
@@ -2132,9 +2022,7 @@ add_action('rest_api_init','dracodesk_register_admin_badges');
 function dracodesk_register_admin_conversations(){
   register_rest_route('dracodesk/v1','/admin/messages/conversations',array(
     'methods'=> 'GET',
-    'permission_callback'=> function(){
-      return dracodesk_rest_permission_allows('messages.view');
-    },
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
       if (!dracodesk_rest_module_allows('chat')){
         return dracodesk_rest_module_locked_response();
@@ -2157,9 +2045,7 @@ add_action('rest_api_init','dracodesk_register_admin_conversations');
 function dracodesk_register_admin_quick_replies(){
   register_rest_route('dracodesk/v1','/admin/quick_replies',array(
     'methods'=> 'GET',
-    'permission_callback'=> function(){
-      return dracodesk_rest_permission_allows('messages.view');
-    },
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
       if (!dracodesk_rest_module_allows('chat')){
         return dracodesk_rest_module_locked_response();
@@ -2171,9 +2057,7 @@ function dracodesk_register_admin_quick_replies(){
 
   register_rest_route('dracodesk/v1','/admin/quick_replies',array(
     'methods'=> 'POST',
-    'permission_callback'=> function(){
-      return dracodesk_rest_permission_allows('messages.send');
-    },
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
       if (!dracodesk_rest_module_allows('chat')){
         return dracodesk_rest_module_locked_response();
@@ -2192,9 +2076,7 @@ add_action('rest_api_init','dracodesk_register_admin_quick_replies');
 function dracodesk_register_admin_upload(){
   register_rest_route('dracodesk/v1','/admin/upload_attachment',array(
     'methods'=> 'POST',
-    'permission_callback'=> function(){
-      return dracodesk_rest_permission_allows('messages.send');
-    },
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
       if (!dracodesk_rest_module_allows('chat')){
         return dracodesk_rest_module_locked_response();
@@ -2251,7 +2133,7 @@ add_action('rest_api_init','dracodesk_register_admin_upload');
 function dracodesk_register_admin_coupons(){
   register_rest_route('dracodesk/v1','/admin/coupons',array(
     'methods'=> 'GET',
-    'permission_callback'=> dracodesk_rest_permission_check('coupons.view'),
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
       global $wpdb;
       $p = dracodesk_table_prefix();
@@ -2342,7 +2224,7 @@ function dracodesk_register_admin_coupons(){
 
   register_rest_route('dracodesk/v1','/admin/coupons',array(
     'methods'=> 'POST',
-    'permission_callback'=> dracodesk_rest_permission_check('coupons.create'),
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
       if (function_exists('dracodesk_rest_check_nonce')){ if (!dracodesk_rest_check_nonce()){ return new WP_REST_Response(array('success'=>false,'error'=>'invalid_nonce'),403); } }
       if (!function_exists('dracodesk_coupon_create')){
@@ -2360,7 +2242,7 @@ function dracodesk_register_admin_coupons(){
 
   register_rest_route('dracodesk/v1','/admin/coupons/(?P<id>\d+)',array(
     'methods'=> 'POST',
-    'permission_callback'=> dracodesk_rest_permission_check('coupons.edit'),
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
       if (function_exists('dracodesk_rest_check_nonce')){ if (!dracodesk_rest_check_nonce()){ return new WP_REST_Response(array('success'=>false,'error'=>'invalid_nonce'),403); } }
       global $wpdb;
@@ -2561,7 +2443,7 @@ function dracodesk_register_admin_coupons(){
 
   register_rest_route('dracodesk/v1','/admin/coupons/(?P<id>\d+)',array(
     'methods'=> 'DELETE',
-    'permission_callback'=> dracodesk_rest_permission_check('coupons.delete'),
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
       if (function_exists('dracodesk_rest_check_nonce')){ if (!dracodesk_rest_check_nonce()){ return new WP_REST_Response(array('success'=>false,'error'=>'invalid_nonce'),403); } }
       global $wpdb;
@@ -2587,7 +2469,7 @@ function dracodesk_register_admin_coupons(){
 
   register_rest_route('dracodesk/v1','/admin/coupons/(?P<id>\d+)/customers',array(
     'methods'=> 'GET',
-    'permission_callback'=> dracodesk_rest_permission_check('coupons.view'),
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
       global $wpdb;
       $p = dracodesk_table_prefix();
@@ -2618,7 +2500,7 @@ function dracodesk_register_admin_coupons(){
 
   register_rest_route('dracodesk/v1','/admin/coupons/(?P<id>\d+)/status',array(
     'methods'=> 'POST',
-    'permission_callback'=> dracodesk_rest_permission_check('coupons.edit'),
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
       if (function_exists('dracodesk_rest_check_nonce')){ if (!dracodesk_rest_check_nonce()){ return new WP_REST_Response(array('success'=>false,'error'=>'invalid_nonce'),403); } }
       global $wpdb;
@@ -2651,7 +2533,7 @@ function dracodesk_register_admin_coupons(){
 
   register_rest_route('dracodesk/v1','/admin/coupons/(?P<id>\d+)/redemptions',array(
     'methods'=> 'GET',
-    'permission_callback'=> dracodesk_rest_permission_check('coupons.view'),
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
       global $wpdb;
       $p = dracodesk_table_prefix();
@@ -2689,107 +2571,6 @@ function dracodesk_register_admin_coupons(){
   ));
 }
 add_action('rest_api_init','dracodesk_register_admin_coupons');
-
-/**
- * Chat conversation assignment endpoints for staff management
- */
-function dracodesk_register_chat_assignment(){
-  // Get conversations with assignment status (enhanced version of /admin/messages/conversations)
-  register_rest_route('dracodesk/v1','/admin/messages/conversations/assigned',array(
-    'methods'=> 'GET',
-    'permission_callback'=> function(){
-      return dracodesk_rest_permission_allows('messages.view');
-    },
-    'callback'=> function(WP_REST_Request $req) {
-      if (!dracodesk_rest_module_allows('chat')){
-        return dracodesk_rest_module_locked_response();
-      }
-      // العقل في المدفوعة (`conv_assigned`).
-      // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; no state is changed.
-      $tab = isset($_GET['tab']) ? sanitize_text_field(wp_unslash($_GET['tab'])) : 'new'; // 'new', 'my', 'all'
-      // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; no state is changed.
-      $q = isset($_GET['q']) ? sanitize_text_field(wp_unslash($_GET['q'])) : '';
-      // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; no state is changed.
-      $page = isset($_GET['page']) ? max(1,(int)$_GET['page']) : 1;
-      // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; no state is changed.
-      $per_page = isset($_GET['per_page']) ? max(1,min(50,(int)$_GET['per_page'])) : 20;
-      $uid = get_current_user_id();
-      return dracodesk_chat_dispatch(apply_filters('dracodesk_chat_action', null, 'conv_assigned', array(
-        'tab' => $tab, 'q' => $q, 'page' => $page, 'per_page' => $per_page,
-      ), array('user_id' => $uid, 'is_admin' => current_user_can('manage_options'))));
-    }
-  ));
-  
-  // Get single conversation details (for updating assignment status in real-time)
-  register_rest_route('dracodesk/v1','/admin/messages/conversations/(?P<customer_id>\d+)',array(
-    'methods'=> 'GET',
-    'permission_callback'=> function(){
-      return dracodesk_rest_permission_allows('messages.view');
-    },
-    'callback'=> function(WP_REST_Request $req) {
-      if (!dracodesk_rest_module_allows('chat')){
-        return dracodesk_rest_module_locked_response();
-      }
-      // العقل في المدفوعة (`conv_get`).
-      $customer_id = (int)$req->get_param('customer_id');
-      return dracodesk_chat_dispatch(apply_filters('dracodesk_chat_action', null, 'conv_get', array('customer_id' => $customer_id), array('user_id' => get_current_user_id())));
-    }
-  ));
-  
-  // Assign conversation to current user
-  register_rest_route('dracodesk/v1','/admin/messages/conversations/(?P<customer_id>\d+)/assign',array(
-    'methods'=> 'POST',
-    'permission_callback'=> function(){
-      return dracodesk_rest_permission_allows('messages.send');
-    },
-    'callback'=> function(WP_REST_Request $req) {
-      if (!dracodesk_rest_module_allows('chat')){
-        return dracodesk_rest_module_locked_response();
-      }
-      // حارسا nonce والمناوبة هنا — والقرار/الكتابة في المدفوعة (`conv_assign`).
-      if (function_exists('dracodesk_rest_check_nonce')){
-        if (!dracodesk_rest_check_nonce()){
-          return new WP_REST_Response(array('success'=>false,'error'=>'invalid_nonce'),403);
-        }
-      }
-
-      // Check for active shift (staff only - admin bypass)
-      if (function_exists('dracodesk_staff_has_active_shift')) {
-        if (!dracodesk_staff_has_active_shift()) {
-          return new WP_REST_Response(dracodesk_get_shift_required_error(), 403);
-        }
-      }
-
-      $customer_id = (int)$req->get_param('customer_id');
-      $uid = get_current_user_id();
-      return dracodesk_chat_dispatch(apply_filters('dracodesk_chat_action', null, 'conv_assign', array('customer_id' => $customer_id), array('user_id' => $uid, 'is_admin' => current_user_can('manage_options'))));
-    }
-  ));
-  
-  // Close/Release conversation (mark as completed)
-  register_rest_route('dracodesk/v1','/admin/messages/conversations/(?P<customer_id>\d+)/close',array(
-    'methods'=> 'POST',
-    'permission_callback'=> function(){
-      return dracodesk_rest_permission_allows('messages.send');
-    },
-    'callback'=> function(WP_REST_Request $req) {
-      if (!dracodesk_rest_module_allows('chat')){
-        return dracodesk_rest_module_locked_response();
-      }
-      // حارس nonce هنا — والقرار/الكتابة في المدفوعة (`conv_close`).
-      if (function_exists('dracodesk_rest_check_nonce')){
-        if (!dracodesk_rest_check_nonce()){
-          return new WP_REST_Response(array('success'=>false,'error'=>'invalid_nonce'),403);
-        }
-      }
-
-      $customer_id = (int)$req->get_param('customer_id');
-      $uid = get_current_user_id();
-      return dracodesk_chat_dispatch(apply_filters('dracodesk_chat_action', null, 'conv_close', array('customer_id' => $customer_id), array('user_id' => $uid, 'is_admin' => current_user_can('manage_options'))));
-    }
-  ));
-}
-add_action('rest_api_init','dracodesk_register_chat_assignment');
 
 /**
  * Data Sync REST API Endpoints
@@ -3424,13 +3205,11 @@ function dracodesk_register_admin_data_sync(){
   // Calculate loyalty points
   register_rest_route('dracodesk/v1','/admin/sync/loyalty_points',array(
     'methods'=> 'POST',
-    'permission_callback'=> function(){
-      if (function_exists('dracodesk_core_module_guard') && !dracodesk_core_module_guard('loyalty')){
-        return new WP_Error('module_locked', __('Module is locked.', 'dracodesk'), array('status' => 403));
-      }
-      return current_user_can('manage_options');
-    },
+    'permission_callback'=> 'dracodesk_rest_admin_permission',
     'callback'=> function(WP_REST_Request $req){
+      if (!dracodesk_rest_module_allows('loyalty')){
+        return dracodesk_rest_module_locked_response();
+      }
       // The reconcile moved to the add-on — includes/features/loyalty-sync.php.
       // The route, its registration and its module_locked gate all stay free; only the
       // decision behind them moved. The long note explaining WHY this step is a reconcile

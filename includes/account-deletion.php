@@ -41,17 +41,16 @@ function dracodesk_request_account_deletion($customer_id, $password){
   $row = $wpdb->get_row($wpdb->prepare("SELECT id,password_hash FROM %i WHERE id=%d LIMIT 1", $p . 'customers', $customer_id), ARRAY_A);
   if (!$row) return array('success'=>false,'error'=>'not_found');
 
-  // A customer row can belong to a WordPress administrator or a staff member
-  // (the dashboard is usable with any WP account). Never let a 14-day cron
-  // delete a privileged WordPress user.
+  // A customer row can belong to a WordPress administrator (the dashboard is
+  // usable with any WP account). Never let a 14-day cron delete a privileged
+  // WordPress user.
   $wp_uid = function_exists('dracodesk_customer_get_wp_user_id_by_customer_id')
     ? (int)dracodesk_customer_get_wp_user_id_by_customer_id($customer_id)
     : (function_exists('dracodesk_find_wp_user_by_customer') ? (int)dracodesk_find_wp_user_by_customer($customer_id) : 0);
   if ($wp_uid > 0){
     $wp_user = get_user_by('id', $wp_uid);
     if ($wp_user){
-      $roles = is_array($wp_user->roles) ? $wp_user->roles : array();
-      if (user_can($wp_uid, 'manage_options') || in_array('dracodesk_staff', $roles, true)){
+      if (user_can($wp_uid, 'manage_options')){
         return array('success'=>false,'error'=>'protected_account');
       }
     }
@@ -298,8 +297,7 @@ function dracodesk_execute_account_deletion($customer_id){
   if ($wp_user_id > 0){
     $wp_user = get_user_by('id', $wp_user_id);
     if ($wp_user){
-      $roles = is_array($wp_user->roles) ? $wp_user->roles : array();
-      if (user_can($wp_user_id, 'manage_options') || in_array('dracodesk_staff', $roles, true)){
+      if (user_can($wp_user_id, 'manage_options')){
         // Defence in depth: a privileged account is never erased by cron.
         $wpdb->update(
           $p.'customers',
@@ -388,16 +386,10 @@ function dracodesk_execute_account_deletion($customer_id){
   }
   $wpdb->delete($p.'orders', array('customer_id'=>$customer_id), array('%d'));
 
-  // 7. Delete staff audit rows targeting this customer (only if the dormant
-  // staff system's table actually exists).
-  if (function_exists('dracodesk_table_exists') && dracodesk_table_exists('staff_audit')){
-    $wpdb->delete($p.'staff_audit', array('target_type'=>'customer','target_id'=>$customer_id), array('%s','%d'));
-  }
-
-  // 8. Delete the customer row itself.
+  // 7. Delete the customer row itself.
   $wpdb->delete($p.'customers', array('id'=>$customer_id), array('%d'));
 
-  // 9. Delete the associated WordPress user + meta (if any).
+  // 8. Delete the associated WordPress user + meta (if any).
   if ($wp_user_id > 0){
     // Consent is evidence, not profile data: wp_delete_user() below erases every
     // user_meta row, so copy the acceptances into the anonymised ledger first —

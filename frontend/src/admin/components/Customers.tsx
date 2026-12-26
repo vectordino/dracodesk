@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { X, User, Users, Info, Mail, Phone, Calendar, ShoppingBag, Activity, Gift, Globe, ShieldBan, MessageCircle, PackageSearch, AlertOctagon, TrendingUp, TrendingDown, Package, Search, Filter, Eye, Unlock, CheckCircle2, Download, FileText, FileSpreadsheet, ChevronDown, RefreshCw, Lock, Clock, ArrowUpDown, List } from 'lucide-react'
+import { X, User, Users, Mail, Phone, Calendar, ShoppingBag, Activity, Globe, ShieldBan, MessageCircle, PackageSearch, AlertOctagon, Package, Search, Filter, Eye, Unlock, CheckCircle2, Download, FileText, FileSpreadsheet, ChevronDown, RefreshCw, Lock, Clock, ArrowUpDown, List } from 'lucide-react'
 import { getUiDir, getUiLang, t } from '../../shared/i18n'
 import { usePermissions } from '../hooks/usePermissions'
 import { useLoyaltyStatus } from '../context/LoyaltyStatusContext'
@@ -12,11 +12,12 @@ import {
   type PrintSection,
 } from '../../shared/exportBridge'
 import { useInterfaceSettings } from '../context/InterfaceSettingsContext'
-import { getProUpgradeUrl, ProBadge, LockedField } from '../../shared/components/LockedField'
+import { getProUpgradeUrl, ProBadge } from '../../shared/components/LockedField'
 import { ProLockCard } from './ProLockNotice'
 import { cacheGet, cacheSet, REST_CACHE_TTL } from '../../shared/restCache'
+import { AdminTabContainer } from '../../shared/components/AdminTabContainer'
+import { useRegisteredAdminTab } from '../../shared/tabRegistry'
 import CustomerOrdersModal from './CustomerOrdersModal'
-import NotesSection from './NotesSection'
 import LockedProCard from './LockedProCard'
 import { formatDate, formatDateTime } from '../../shared/datetime'
 
@@ -64,13 +65,6 @@ type ApiResponse = {
   }
 }
 
-type NoteItem = {
-  id: number
-  author_id: number
-  author_name: string
-  note: string
-  created_at: string
-}
 
 type CustomerPeriod = 'all' | 'today' | 'this_week' | 'this_month' | 'this_year' | 'custom'
 
@@ -169,13 +163,12 @@ function formatCurrencyIntl(amount: number | undefined | null, currencyCode: str
 function noop(){}
 
 const Customers: React.FC<{ onOverviewRefresh?: () => void; onStatsRefresh?: () => void; initialDetailsId?: number | null; onInitialDetailsConsumed?: () => void; onOpenConversation?: (c: { id: number; name: string; email: string | null; phone: string | null }) => void }> = ({ onOverviewRefresh, onStatsRefresh, initialDetailsId, onInitialDetailsConsumed, onOpenConversation }) => {
-  const { canCustomer, canShowBanButton, canShowIpBanButton } = usePermissions()
+  const { canCustomer, canShowBanButton } = usePermissions()
   const { loyaltyEnabled } = useLoyaltyStatus()
   const { isLocked } = useModules()
   const { data: ifaceData } = useInterfaceSettings()
   const isLiveChat = ifaceData?.support_mode === 'live_chat'
   const exportReportsLocked = isLocked('export_reports')
-  const notesLocked = isLocked('customer_notes')
   const phoneLocked = isLocked('phone_auth')
   // The module flag drives the visible lock; the engine handshake only guards the
   // click, so the menu never flashes a Pro badge while the engine is still booting.
@@ -211,10 +204,6 @@ const Customers: React.FC<{ onOverviewRefresh?: () => void; onStatsRefresh?: () 
   const [details, setDetails] = useState<any | null>(null)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
-  const [notes, setNotes] = useState<NoteItem[]>([])
-  const [notesLoading, setNotesLoading] = useState(false)
-  const [loyaltyMsg, setLoyaltyMsg] = useState<string | null>(null)
-  const [loyaltyResetTick, setLoyaltyResetTick] = useState(0)
   const [isDownloadMenuOpen, setIsDownloadMenuOpen] = useState(false)
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false)
@@ -644,7 +633,6 @@ const Customers: React.FC<{ onOverviewRefresh?: () => void; onStatsRefresh?: () 
     setSelectedId(id)
     setDetails(null)
     setMsg(null)
-    setLoyaltyMsg(null)
     const url = buildRestUrl(base, `dracodesk/v1/admin/customers/${id}`)
     setBusy(true)
     fetch(url, { cache: 'no-store', headers: { 'X-WP-Nonce': nonce } })
@@ -659,15 +647,6 @@ const Customers: React.FC<{ onOverviewRefresh?: () => void; onStatsRefresh?: () 
       })
       .catch(() => setMsg(t('admin.customers.network_error')))
       .finally(() => setBusy(false))
-    setNotes([])
-    // No notes request while the feature is locked (ق6-5: no call, no data, no claim).
-    if (notesLocked) { setNotesLoading(false); return }
-    setNotesLoading(true)
-    const notesUrl = buildRestUrl(base, `dracodesk/v1/admin/customers/${id}/notes`)
-    fetch(notesUrl, { headers: { 'X-WP-Nonce': nonce } })
-      .then(r => r.json())
-      .then(j => { if (j && j.success && Array.isArray(j.data)) setNotes(j.data as NoteItem[]); })
-      .finally(() => setNotesLoading(false))
   }
 
   const closeDetails = () => { setSelectedId(null); setDetails(null); setMsg(null); setBusy(false) }
@@ -814,75 +793,17 @@ const Customers: React.FC<{ onOverviewRefresh?: () => void; onStatsRefresh?: () 
     }
   }
 
-  const adjustPoints = async (points: number, note: string, confirmed = false) => {
-    if (!selectedId) return
-    const absPoints = Math.abs(points)
-    // Keep these in sync with dracodesk_loyalty_adjust_limits() on the server.
-    const maxAdjust = 100000
-    const confirmAbove = 1000
-    if (absPoints > maxAdjust){
-      setBusy(false)
-      setLoyaltyMsg(t('admin.customers.points_limit_exceeded', 'The maximum adjustment is {max} points per operation.').replace('{max}', String(maxAdjust)))
-      return
-    }
-    if (!confirmed && absPoints > confirmAbove){
-      const ok = window.confirm(t('admin.customers.points_confirm_large', 'You are about to adjust {points} points. Continue?').replace('{points}', String(points)))
-      if (!ok){ setBusy(false); return }
-      confirmed = true
-    }
-    setBusy(true); setMsg(null)
-    const url = buildRestUrl(base, `dracodesk/v1/admin/customers/${selectedId}/loyalty/adjust`)
-    const res = await fetch(url,{ method:'POST', headers:{ 'Content-Type':'application/json', 'X-WP-Nonce': nonce }, body: JSON.stringify({ points, note, confirm: confirmed }) })
-    const j = await res.json()
-    if (j && j.error === 'confirmation_required' && !confirmed){
-      const ok = window.confirm(t('admin.customers.points_confirm_large', 'You are about to adjust {points} points. Continue?').replace('{points}', String(points)))
-      if (!ok){ setBusy(false); return }
-      return adjustPoints(points, note, true)
-    }
-    if (j && j.success){
-      const newBal = typeof j.balance !== 'undefined' ? (parseInt(String(j.balance)) || 0) : undefined
-      if (typeof newBal !== 'undefined'){
-        setDetails((d:any)=> d ? { ...d, loyalty_balance: newBal } : d)
-        setItems(arr => arr.map(it => it.id===selectedId ? { ...it, loyalty_balance: newBal } : it))
-      }
-      setLoyaltyMsg(points>0 ? t('admin.customers.points_increased_successfully') : t('admin.customers.points_decreased_successfully'))
-      setLoyaltyResetTick(t => t+1)
-      if (onOverviewRefresh) onOverviewRefresh()
-      if (onStatsRefresh) onStatsRefresh()
-      setBusy(false)
-    } else {
-      setBusy(false)
-      if (j && j.error === 'amount_too_large'){
-        setLoyaltyMsg(t('admin.customers.points_limit_exceeded', 'The maximum adjustment is {max} points per operation.').replace('{max}', String((j && j.max) || maxAdjust)))
-      } else if (j && j.error === 'insufficient_balance'){
-        setLoyaltyMsg(t('admin.customers.insufficient_loyalty_balance', 'The customer does not have enough points for this deduction.'))
-      } else {
-        setMsg(t('admin.customers.could_not_adjust_points'))
-      }
-    }
+  // The loyalty adjustment panel lives in the paid add-on (slot
+  // `customer_loyalty_section`). The free modal only keeps this tiny state
+  // sync so the read-only cards update after a successful adjustment.
+  const applyLoyaltyBalance = (customerId: number, newBalance: number) => {
+    if (!customerId) return
+    setDetails((d: any) => (d && Number(d.id) === customerId ? { ...d, loyalty_balance: newBalance } : d))
+    setItems((arr) => arr.map((it) => (it.id === customerId ? { ...it, loyalty_balance: newBalance } : it)))
+    if (onOverviewRefresh) onOverviewRefresh()
+    if (onStatsRefresh) onStatsRefresh()
   }
 
-  const addNote = async (text: string) => {
-    if (!selectedId) return
-    const note = String(text || '').trim()
-    if (note === '') return
-    setBusy(true); setMsg(null)
-    const url = buildRestUrl(base, `dracodesk/v1/admin/customers/${selectedId}/notes`)
-    const res = await fetch(url,{ method:'POST', headers:{ 'Content-Type':'application/json', 'X-WP-Nonce': nonce }, body: JSON.stringify({ note }) })
-    const j = await res.json()
-    if (j && j.success && j.data){ setNotes(n => [j.data as NoteItem, ...n]) } else { setMsg(t('admin.customers.could_not_add_note')) }
-    setBusy(false)
-  }
-
-  const deleteNote = async (nid: number) => {
-    if (!selectedId) return
-    setBusy(true); setMsg(null)
-    const url = buildRestUrl(base, `dracodesk/v1/admin/customers/${selectedId}/notes/${nid}`)
-    const res = await fetch(url,{ method:'DELETE', headers:{ 'X-WP-Nonce': nonce } })
-    const j = await res.json()
-    if (j && j.success){ setNotes(n => n.filter(x => x.id !== nid)) } else { setMsg(t('admin.customers.could_not_delete_note')) }
-    setBusy(false)
-  }
 
   return (
     <div className="dd-cst-root dd-min-h-screen dd-p-6 lg:dd-p-10 dd-pb-24" dir={uiDir}>
@@ -1224,10 +1145,11 @@ const Customers: React.FC<{ onOverviewRefresh?: () => void; onStatsRefresh?: () 
                       <td className="dd-cst-cc">
                         <div className="dd-cst-stats">
                           {loyaltyVisible && (
-                            <>
-                              <div className="dd-cst-stat mint"><span className="dd-cst-sv dd-cst-num"><Gift size={14} />{it.loyalty_balance}</span><span className="dd-cst-sl">{t('admin.customers.loyalty_points')}</span></div>
-                              <span className="dd-cst-statdiv"></span>
-                            </>
+                            <AdminTabContainer
+                              tabId="customer_list_loyalty_stat"
+                              fallback={<></>}
+                              renderProps={{ customer: it }}
+                            />
                           )}
                           <div className="dd-cst-stat honey"><span className="dd-cst-sv dd-cst-num"><Package size={14} />{it.orders_count}</span><span className="dd-cst-sl">{t('common.orders')}</span></div>
                         </div>
@@ -1364,13 +1286,7 @@ const Customers: React.FC<{ onOverviewRefresh?: () => void; onStatsRefresh?: () 
           onUnban={unbanCustomer}
           onIpBan={banCustomerIp}
           onIpUnban={unbanCustomerIp}
-          onAdjustPoints={adjustPoints}
-          notes={notes}
-          notesLoading={notesLoading}
-          onAddNote={addNote}
-          onDeleteNote={deleteNote}
-          loyaltyMsg={loyaltyMsg}
-          loyaltyResetTick={loyaltyResetTick}
+          onLoyaltyBalanceChange={applyLoyaltyBalance}
         />
       )}
 
@@ -1423,127 +1339,29 @@ const Customers: React.FC<{ onOverviewRefresh?: () => void; onStatsRefresh?: () 
 
 export default Customers
 
-const CustomerDetailsModal: React.FC<{ isOpen: boolean; onClose: () => void; details: any; busy: boolean; msg: string | null; onBan: (reason: string, expires_at?: string) => void; onUnban: () => void; onIpBan: (ip?: string, reason?: string, type?: 'manual' | 'auto', scope?: 'auth_only' | 'site_wide', expires_at?: string, permanent?: boolean) => void; onIpUnban: (ip?: string) => void; onAdjustPoints: (points: number, note: string) => void; notes: NoteItem[]; notesLoading: boolean; onAddNote: (text: string) => void; onDeleteNote: (id: number) => void; loyaltyMsg: string | null; loyaltyResetTick: number; }> = ({ isOpen, onClose, details, busy, msg, onBan, onUnban, onIpBan, onIpUnban, onAdjustPoints, notes, notesLoading, onAddNote, onDeleteNote, loyaltyMsg, loyaltyResetTick }) => {
-  const { canCustomer, canSupport, canShowBanButton, canShowIpBanButton } = usePermissions()
+const CustomerDetailsModal: React.FC<{ isOpen: boolean; onClose: () => void; details: any; busy: boolean; msg: string | null; onBan: (reason: string, expires_at?: string) => void; onUnban: () => void; onIpBan: (ip?: string, reason?: string, type?: 'manual' | 'auto', scope?: 'auth_only' | 'site_wide', expires_at?: string, permanent?: boolean) => void; onIpUnban: (ip?: string) => void; onLoyaltyBalanceChange: (customerId: number, newBalance: number) => void; }> = ({ isOpen, onClose, details, busy, msg, onBan, onUnban, onIpBan, onIpUnban, onLoyaltyBalanceChange }) => {
+  const { canCustomer, canSupport } = usePermissions()
   const { loyaltyEnabled } = useLoyaltyStatus()
   const { isLocked } = useModules()
   const { data: modalIfaceData } = useInterfaceSettings()
   const modalIsLiveChat = modalIfaceData?.support_mode === 'live_chat'
-  const loyaltyVisible = loyaltyEnabled !== false
+  const loyaltyPanelRegistered = !!useRegisteredAdminTab('customer_loyalty_section')
   const isArabicUi = getUiLang() === 'ar'
   const uiDir = getUiDir()
   const uiDateLocale = isArabicUi ? 'ar-SA' : 'en-US'
-  const [blockType, setBlockType] = useState<'permanent' | 'temporary' | null>(null)
-  const [loyaltyAction, setLoyaltyAction] = useState<'increase' | 'decrease' | null>(null)
-  const [tempDuration, setTempDuration] = useState<string>('24h')
-  const [customDays, setCustomDays] = useState<number>(0)
   const [reason, setReason] = useState('')
-  const [ipReason, setIpReason] = useState('')
-  const [ipNormalReason, setIpNormalReason] = useState('')
   const [showOrdersModal, setShowOrdersModal] = useState(false)
-  const [ipNormalBlockType, setIpNormalBlockType] = useState<'permanent' | 'temporary'>('temporary')
-  const [ipNormalTempDuration, setIpNormalTempDuration] = useState<string>('24h')
-  const [ipNormalCustomDays, setIpNormalCustomDays] = useState<number>(0)
-  const [ipSiteWideDuration, setIpSiteWideDuration] = useState<string>('24h')
-  const [ipSiteWideCustomDays, setIpSiteWideCustomDays] = useState<number>(0)
-  const [ipSiteWidePermanent, setIpSiteWidePermanent] = useState(false)
-  const [pendingIpBan, setPendingIpBan] = useState<null | { ip: string; reason: string; expires_at?: string; permanent: boolean }>(null)
-  const [ipBanConfirmWord, setIpBanConfirmWord] = useState('')
-  const [selectedIp, setSelectedIp] = useState('')
-  const [pointsNote, setPointsNote] = useState('')
-  const [pointsAmount, setPointsAmount] = useState<number>(0)
-  const [openAcc, setOpenAcc] = useState<'account'|'normal'|'comp'|null>(null)
-  useEffect(() => { if (loyaltyResetTick>0) { setPointsAmount(0); setPointsNote(''); setLoyaltyAction(null) } }, [loyaltyResetTick])
+  const [openAcc, setOpenAcc] = useState<'account' | null>(null)
   useEffect(() => {
-    const regIp = String(details?.registration_ip || '')
-    const ips = Array.isArray(details?.detected_ips) ? details.detected_ips.map((x:any)=> String(x || '')).filter((x:string)=> x !== '') : []
-    if (regIp && !ips.includes(regIp)) ips.unshift(regIp)
-    const preferred = String(details?.ip_ban_site_wide?.ip || details?.ip_ban_auth_only?.ip || details?.ip_ban?.ip || '') || regIp || (ips.length ? ips[0] : '')
-    setSelectedIp(preferred)
-    setIpReason(String(details?.ip_ban_site_wide?.reason || ''))
-    setIpNormalReason(String(details?.ip_ban_auth_only?.reason || ''))
-    // Fresh, safe defaults per customer: a site-wide ban always starts as a
-    // 24-hour temporary one, never permanent, and no confirmation stays open.
-    setBlockType(null)
-    setTempDuration('24h')
-    setCustomDays(0)
     setReason('')
-    setIpNormalBlockType('temporary')
-    setIpNormalTempDuration('24h')
-    setIpNormalCustomDays(0)
-    setIpSiteWidePermanent(false)
-    setIpSiteWideDuration('24h')
-    setIpSiteWideCustomDays(0)
-    setPendingIpBan(null)
-    setIpBanConfirmWord('')
-  }, [details?.id, details?.registration_ip, details?.ip_ban?.ip, details?.ip_ban?.reason, details?.ip_ban_site_wide?.ip, details?.ip_ban_site_wide?.reason, details?.ip_ban_auth_only?.ip, details?.ip_ban_auth_only?.reason, JSON.stringify(details?.detected_ips || [])])
+    setOpenAcc(null)
+  }, [details?.id])
 
   if (!isOpen) return null
 
   const phoneLocked = isLocked('phone_auth')
   const regMethod = String(details?.registration_method || 'email')
   const showPhoneCard = Boolean(details?.phone) || (!phoneLocked && regMethod !== 'email')
-  const notesLocked = isLocked('customer_notes')
-  const tempBanLocked = isLocked('manual_ban_temporary')
-  const ipBanLocked = isLocked('manual_ip_ban')
-
-  // The admin's current IP is localized by dracodesk.php. Both IP-ban cards
-  // are disabled when the selected address is the one the operator is using now:
-  // a site-wide ban would lock them out the moment their session ends.
-  const currentIp = String((window as any)?.DracoDeskPro?.currentIp || '').trim().toLowerCase()
-  const selectedIpKey = String(selectedIp || details?.registration_ip || '').trim().toLowerCase()
-  const isOwnIpSelected = currentIp !== '' && selectedIpKey === currentIp
-
-  const computeExpires = (): string | undefined => {
-    if (blockType !== 'temporary') return undefined
-    if (tempDuration === '24h') return new Date(Date.now() + 24 * 3600 * 1000).toISOString()
-    if (tempDuration === '3d') return new Date(Date.now() + 3 * 24 * 3600 * 1000).toISOString()
-    if (tempDuration === '1w') return new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString()
-    if (tempDuration === '1m') return new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString()
-    if (tempDuration === 'custom' && customDays > 0) return new Date(Date.now() + customDays * 24 * 3600 * 1000).toISOString()
-    return undefined
-  }
-
-  const computeIpNormalExpires = (): string | undefined => {
-    if (ipNormalBlockType !== 'temporary') return undefined
-    if (ipNormalTempDuration === '24h') return new Date(Date.now() + 24 * 3600 * 1000).toISOString()
-    if (ipNormalTempDuration === '3d') return new Date(Date.now() + 3 * 24 * 3600 * 1000).toISOString()
-    if (ipNormalTempDuration === '1w') return new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString()
-    if (ipNormalTempDuration === '1m') return new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString()
-    if (ipNormalTempDuration === 'custom' && ipNormalCustomDays > 0) return new Date(Date.now() + ipNormalCustomDays * 24 * 3600 * 1000).toISOString()
-    return undefined
-  }
-
-  // Site-wide bans default to 24 hours. A permanent one is a separate, explicit
-  // choice that requires typing the word BLOCK in the confirmation window.
-  const computeIpSiteWideExpires = (): string | undefined => {
-    if (ipSiteWidePermanent) return undefined
-    if (ipSiteWideDuration === '48h') return new Date(Date.now() + 48 * 3600 * 1000).toISOString()
-    if (ipSiteWideDuration === '1w') return new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString()
-    if (ipSiteWideDuration === '1m') return new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString()
-    if (ipSiteWideDuration === 'custom' && ipSiteWideCustomDays > 0) return new Date(Date.now() + ipSiteWideCustomDays * 24 * 3600 * 1000).toISOString()
-    return new Date(Date.now() + 24 * 3600 * 1000).toISOString()
-  }
-
-  const requestSiteWideBan = () => {
-    const ip = String(selectedIp || details?.registration_ip || '').trim()
-    if (!ip || isOwnIpSelected) return
-    setPendingIpBan({
-      ip,
-      reason: ipReason,
-      expires_at: computeIpSiteWideExpires(),
-      permanent: ipSiteWidePermanent,
-    })
-    setIpBanConfirmWord('')
-  }
-
-  const confirmSiteWideBan = () => {
-    if (!pendingIpBan) return
-    if (pendingIpBan.permanent && ipBanConfirmWord.trim().toUpperCase() !== 'BLOCK') return
-    onIpBan(pendingIpBan.ip, pendingIpBan.reason, 'manual', 'site_wide', pendingIpBan.expires_at, pendingIpBan.permanent)
-    setPendingIpBan(null)
-    setIpBanConfirmWord('')
-  }
 
   const formatRemaining = (expiresAt?: string | null) => {
     const raw = String(expiresAt || '')
@@ -1562,8 +1380,32 @@ const CustomerDetailsModal: React.FC<{ isOpen: boolean; onClose: () => void; det
     return `${m} ${t('admin.customers.minute')}`
   }
 
-  const confirmBan = () => { onBan(reason, computeExpires()) }
-  const confirmAdjustPoints = () => { const pts = loyaltyAction === 'increase' ? Math.abs(pointsAmount) : -Math.abs(pointsAmount); onAdjustPoints(pts, pointsNote) }
+  // Every active IP ban reported for the customer's IPs. While the paid IP-ban
+  // panel is not injected, the free modal shows these existing bans (and only
+  // their unban buttons) in a compact box above the promo card.
+  const activeIpBans: { ip: string; scope: 'auth_only' | 'site_wide'; type?: string | null; expires_at?: string | null; reason?: string | null }[] = []
+  {
+    const seen = new Set<string>()
+    const pushBan = (b: any, fallbackScope?: 'auth_only' | 'site_wide') => {
+      const ip = String(b?.ip || '').trim()
+      if (!ip) return
+      const rawScope = String(b?.scope || fallbackScope || '').toLowerCase()
+      const scope: 'auth_only' | 'site_wide' = rawScope === 'site_wide' ? 'site_wide' : 'auth_only'
+      const key = scope + '|' + ip
+      if (seen.has(key)) return
+      seen.add(key)
+      activeIpBans.push({ ip, scope, type: b?.type ?? null, expires_at: b?.expires_at ?? null, reason: b?.reason ?? null })
+    }
+    if (Array.isArray(details?.active_ip_bans)) {
+      details.active_ip_bans.forEach((b: any) => pushBan(b))
+    } else {
+      pushBan(details?.ip_ban_auth_only, 'auth_only')
+      pushBan(details?.ip_ban_site_wide, 'site_wide')
+      if (details?.ip_ban) pushBan(details.ip_ban)
+    }
+  }
+
+  const confirmPermanentBan = () => { onBan(reason) }
 
   const accountPill = () => {
     if (isComprehensiveBan(details)) return { cls: 'dd-cst-st-comp', icon: <ShieldBan size={13} /> }
@@ -1572,7 +1414,11 @@ const CustomerDetailsModal: React.FC<{ isOpen: boolean; onClose: () => void; det
     if (String(details?.status || '').toLowerCase() === 'active') return { cls: 'dd-cst-st-active', icon: <CheckCircle2 size={13} /> }
     return { cls: 'dd-cst-st-inactive', icon: <Clock size={13} /> }
   }
-  const loyaltyShown = canCustomer('adjust_loyalty') && loyaltyVisible
+  // Loyalty section: only shown while the loyalty system is actually enabled
+  // (which already requires the Pro loyalty module) and the paid panel is
+  // registered. No promo card: a disabled loyalty system is not advertised
+  // inside the customer profile.
+  const loyaltyShown = canCustomer('adjust_loyalty') && loyaltyEnabled === true && loyaltyPanelRegistered
   const notesNum = loyaltyShown ? '05' : '04'
 
   return (
@@ -1622,7 +1468,7 @@ const CustomerDetailsModal: React.FC<{ isOpen: boolean; onClose: () => void; det
 
           <div className="dd-cst-sec-h mt"><span className="dd-cst-sec-n">03</span><h3>{t('admin.customers.protection_access')}</h3><span className="dd-cst-sec-line"></span></div>
 
-          <div className={`dd-cst-guard-strip${ipBanLocked ? ' is-solo' : ''}`}>
+          <div className="dd-cst-guard-strip">
             <div className="dd-cst-gs">
               <span className="dd-cst-gs-ic" style={{ background: 'var(--clr-berry-soft)' }}><User size={18} style={{ color: 'var(--clr-berry)' }} /></span>
               <div>
@@ -1630,7 +1476,7 @@ const CustomerDetailsModal: React.FC<{ isOpen: boolean; onClose: () => void; det
                 <div className="dd-cst-gs-v"><span className={`dd-cst-st ${accountPill().cls}`}>{accountPill().icon}{displayStatusText(details)}</span></div>
               </div>
             </div>
-            {!ipBanLocked && (
+            {(
               <>
                 <div className="dd-cst-gs">
                   <span className="dd-cst-gs-ic" style={{ background: '#E4EEF0' }}><ShieldBan size={18} style={{ color: 'var(--clr-teal)' }} /></span>
@@ -1674,48 +1520,32 @@ const CustomerDetailsModal: React.FC<{ isOpen: boolean; onClose: () => void; det
                 <div className="dd-cst-acc-body">
                   {!details?.banned && canCustomer('ban') && (
                     <>
-                      <div className="dd-cst-frow mt">
-                        <button onClick={() => setBlockType('permanent')} className={`dd-cst-toggle dd-border ${blockType==='permanent' ? 'on rose' : ''}`}>{t('admin.customers.permanent_ban')}</button>
-                        {!tempBanLocked && (
-                          <button
-                            onClick={() => setBlockType('temporary')}
-                            className={`dd-cst-toggle dd-border ${blockType==='temporary' ? 'on rose' : ''}`}
-                          >
-                            {t('admin.customers.temporary_ban')}
-                          </button>
-                        )}
-                      </div>
-                      {blockType === 'permanent' && (
-                        <>
-                          <div className="dd-cst-notice danger" style={{ marginTop: 12 }}><AlertOctagon size={16} /> {t('admin.customers.customer_will_fully_blocked_signing')}</div>
-                          <label className="dd-cst-field"><span className="dd-cst-lb">{t('admin.customers.ban_reason')}</span>
-                            <textarea rows={2} placeholder={t('admin.customers.please_provide_ban_reason')} value={reason} onChange={e=>setReason(e.target.value)} className="dd-cst-ta" />
-                          </label>
-                          <div className="dd-cst-submitrow"><button onClick={confirmBan} className="dd-cst-btn rose dd-border">{t('admin.customers.confirm_permanent_ban')}</button></div>
-                        </>
-                      )}
-                      {blockType === 'temporary' && (
-                        <>
-                          <label className="dd-cst-field"><span className="dd-cst-lb">{t('admin.customers.ban_duration')}</span>
-                            <select value={tempDuration} onChange={e=>setTempDuration(e.target.value)} className="dd-cst-sel2">
-                              <option value="24h">{t('admin.customers.24_hours')}</option>
-                              <option value="3d">{t('admin.customers.3_days')}</option>
-                              <option value="1w">{t('admin.customers.1_week')}</option>
-                              <option value="1m">{t('admin.customers.1_month')}</option>
-                              <option value="custom">{t('admin.customers.custom_duration')}</option>
-                            </select>
-                          </label>
-                          {tempDuration === 'custom' && (
-                            <label className="dd-cst-field"><span className="dd-cst-lb">{t('admin.customers.set_duration_days')}</span>
-                              <input type="number" placeholder={t('admin.customers.example_45')} value={customDays} onChange={e=>setCustomDays(parseInt(e.target.value)||0)} className="dd-cst-inp" />
-                            </label>
-                          )}
-                          <label className="dd-cst-field"><span className="dd-cst-lb">{t('admin.customers.ban_reason')}</span>
-                            <textarea rows={2} placeholder={t('admin.customers.please_provide_temporary_ban_reason')} value={reason} onChange={e=>setReason(e.target.value)} className="dd-cst-ta" />
-                          </label>
-                          <div className="dd-cst-submitrow"><button onClick={confirmBan} className="dd-cst-btn rose dd-border">{t('admin.customers.apply_temporary_ban')}</button></div>
-                        </>
-                      )}
+                      <div className="dd-cst-notice danger" style={{ marginTop: 12 }}><AlertOctagon size={16} /> {t('admin.customers.customer_will_fully_blocked_signing')}</div>
+                      <label className="dd-cst-field"><span className="dd-cst-lb">{t('admin.customers.ban_reason')}</span>
+                        <textarea rows={2} placeholder={t('admin.customers.please_provide_ban_reason')} value={reason} onChange={e=>setReason(e.target.value)} className="dd-cst-ta" />
+                      </label>
+                      <div className="dd-cst-submitrow"><button type="button" onClick={confirmPermanentBan} disabled={busy} className="dd-cst-btn rose dd-border">{t('admin.customers.confirm_permanent_ban')}</button></div>
+                      <AdminTabContainer
+                        tabId="customer_account_temp_ban"
+                        renderProps={{ customerId: details?.id, busy, onBan }}
+                        fallback={
+                          <div className="dd-cst-tempban-promo">
+                            <span className="dd-cst-tempban-promo-ic"><Clock size={16} /></span>
+                            <div className="dd-cst-tempban-promo-tx">
+                              <b>{t('admin.customers.temporary_ban', 'Temporary ban')} <ProBadge /></b>
+                              <small>{t('admin.customers.temp_ban_locked_desc', 'Suspend a customer account for a set number of days and let it return automatically.')}</small>
+                            </div>
+                            <a
+                              className="dd-cst-tempban-promo-cta"
+                              href={getProUpgradeUrl()}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {t('common.unlock_with_pro', 'Unlock with Pro')}
+                            </a>
+                          </div>
+                        }
+                      />
                     </>
                   )}
                   {details?.banned && canCustomer('unban') && (
@@ -1730,259 +1560,94 @@ const CustomerDetailsModal: React.FC<{ isOpen: boolean; onClose: () => void; det
               </div>
             )}
 
-            {(canSupport('ban_ip') || canSupport('unban_ip')) && ipBanLocked && (
-              <LockedProCard
-                icon={ShieldBan}
-                title={t('admin.customers.ip_bans_locked_title', 'IP bans are available in DracoDesk Pro')}
-                desc={t('admin.customers.ip_bans_locked_desc', 'Block sign-in and sensitive actions, or block full site access from a specific IP.')}
-                points={[
-                  { icon: ShieldBan, text: `${t('admin.customers.normal_ip_ban')} — ${t('admin.customers.blocks_sign_sensitive_actions_without_blocking')}` },
-                  { icon: ShieldBan, text: `${t('admin.customers.comprehensive_ip_ban')} — ${t('admin.customers.blocks_full_site_browsing_ip_returns')}` },
-                ]}
-              />
-            )}
 
-            {!ipBanLocked && (canSupport('ban_ip') || canSupport('unban_ip')) && (
-              <div className={`dd-cst-acc-item ${openAcc==='normal' ? 'open' : ''}`} data-accent="sky">
-                <button className="dd-cst-acc-head dd-border" onClick={() => setOpenAcc(openAcc==='normal' ? null : 'normal')}>
-                  <span className="dd-cst-acc-ic"><ShieldBan size={20} /></span>
-                  <span className="dd-cst-acc-t"><b>{t('admin.customers.normal_ip_ban')}{ipBanLocked && <ProBadge className="dd-cst-acc-pro" />}</b><small>{t('admin.customers.blocks_sign_sensitive_actions_without_blocking')}</small></span>
-                  <span className={`dd-cst-st ${details?.ip_ban_auth_only?.ip ? 'dd-cst-st-ip' : 'dd-cst-st-active'} dd-cst-acc-st`}>
-                    {details?.ip_ban_auth_only?.ip ? (<><ShieldBan size={13} />{t('admin.customers.normal_ip_banned')}</>) : (<><CheckCircle2 size={13} />{t('admin.customers.not_banned')}</>)}
-                  </span>
-                  <ChevronDown size={18} className="dd-cst-acc-caret" />
-                </button>
-                <div className="dd-cst-acc-body">
-                  <LockedField locked={ipBanLocked}>
-                    <div className="dd-cst-notice sky" style={{ marginTop: 12 }}><Info size={16} /> {t('admin.customers.blocks_login_registration_sensitive_actions_ip')}</div>
-                    {isOwnIpSelected && (
-                      <div className="dd-cst-notice danger" style={{ marginTop: 12 }}><AlertOctagon size={16} /> {t('admin.customers.current_ip_address_cannot_banned')}</div>
-                    )}
-                    <label className="dd-cst-field"><span className="dd-cst-lb">{t('admin.customers.ip_address')}</span>
-                      <select value={selectedIp} onChange={(e)=>setSelectedIp(e.target.value)} className="dd-cst-sel2">
-                        {Array.isArray(details?.detected_ips) && details.detected_ips.length > 0 ? (
-                          details.detected_ips.map((ip:string) => (
-                            <option key={ip} value={ip}>{ip}</option>
-                          ))
-                        ) : (
-                          <option value={String(details?.registration_ip || '')}>{String(details?.registration_ip || t('admin.customers.unavailable'))}</option>
-                        )}
-                      </select>
-                    </label>
-                    {canSupport('ban_ip') && (
-                      <>
-                        <div className="dd-cst-frow mt">
-                          <button onClick={() => setIpNormalBlockType('permanent')} className={`dd-cst-toggle dd-border ${ipNormalBlockType==='permanent' ? 'on sky' : ''}`}>{t('admin.customers.permanent')}</button>
-                          <button onClick={() => setIpNormalBlockType('temporary')} className={`dd-cst-toggle dd-border ${ipNormalBlockType==='temporary' ? 'on sky' : ''}`}>{t('admin.customers.temporary')}</button>
+            {(canSupport('ban_ip') || canSupport('unban_ip')) && (
+              <AdminTabContainer
+                tabId="customer_ip_bans"
+                renderProps={{ details, busy, onIpBan, onIpUnban }}
+                fallback={
+                  <>
+                    {activeIpBans.length > 0 && (
+                      <div className="dd-cst-ip-unban">
+                        <div className="dd-cst-ip-unban-head">
+                          <span className="dd-cst-ip-unban-ic"><ShieldBan size={18} /></span>
+                          <div>
+                            <b>{t('admin.customers.active_ip_bans', 'Active IP bans')}</b>
+                            <small>{t('admin.customers.active_ip_bans_desc', 'Lift an existing IP ban here. Creating new IP bans is available in DracoDesk Pro.')}</small>
+                          </div>
                         </div>
-                        {ipNormalBlockType === 'temporary' && (
-                          <label className="dd-cst-field"><span className="dd-cst-lb">{t('admin.customers.ban_duration')}</span>
-                            <select value={ipNormalTempDuration} onChange={e=>setIpNormalTempDuration(e.target.value)} className="dd-cst-sel2">
-                              <option value="24h">{t('admin.customers.24_hours')}</option>
-                              <option value="3d">{t('admin.customers.3_days')}</option>
-                              <option value="1w">{t('admin.customers.1_week')}</option>
-                              <option value="1m">{t('admin.customers.1_month')}</option>
-                              <option value="custom">{t('admin.customers.custom_duration')}</option>
-                            </select>
-                          </label>
-                        )}
-                        {ipNormalBlockType === 'temporary' && ipNormalTempDuration === 'custom' && (
-                          <label className="dd-cst-field"><span className="dd-cst-lb">{t('admin.customers.set_duration_days')}</span>
-                            <input type="number" placeholder={t('admin.customers.example_7')} value={ipNormalCustomDays} onChange={e=>setIpNormalCustomDays(parseInt(e.target.value)||0)} className="dd-cst-inp" />
-                          </label>
-                        )}
-                        <label className="dd-cst-field"><span className="dd-cst-lb">{t('admin.customers.ban_reason')}</span>
-                          <textarea rows={2} value={ipNormalReason} onChange={e=>setIpNormalReason(e.target.value)} placeholder={t('admin.customers.ban_reason')} className="dd-cst-ta" />
-                        </label>
-                      </>
-                    )}
-                    <div className="dd-cst-submitrow">
-                      {canSupport('ban_ip') && (
-                        <button
-                          onClick={() => onIpBan(selectedIp || String(details?.registration_ip || ''), ipNormalReason, 'manual', 'auth_only', computeIpNormalExpires())}
-                          disabled={busy || isOwnIpSelected || !(selectedIp || details?.registration_ip) || (!!details?.ip_ban_auth_only?.ip && selectedIp === details.ip_ban_auth_only.ip)}
-                          className="dd-cst-btn sky dd-border"
-                        >
-                          <ShieldBan size={16} /> {t('admin.customers.normal_ip_ban')}
-                        </button>
-                      )}
-                      {canSupport('unban_ip') && (
-                        <button
-                          onClick={() => onIpUnban(selectedIp || String(details?.ip_ban_auth_only?.ip || ''))}
-                          disabled={busy || !(details?.ip_ban_auth_only?.ip && selectedIp === details.ip_ban_auth_only.ip)}
-                          className="dd-cst-btn ghost dd-border"
-                        >
-                          <Unlock size={16} /> {t('admin.support_logs.unban_ip')}
-                        </button>
-                      )}
-                    </div>
-                    {details?.ip_ban_auth_only?.ip && (
-                      <div className="dd-cst-bsummary">
-                        <div>{t('admin.customers.normal_ip_banned')}: <b>{details.ip_ban_auth_only.ip}</b> — {String(details.ip_ban_auth_only.type || '').toLowerCase() === 'manual' ? t('admin.customers.manual') : t('admin.customers.automatic')}</div>
-                        <div>{t('admin.customers.expires')}: <b>{details.ip_ban_auth_only.expires_at ? formatDateTime(details.ip_ban_auth_only.expires_at, uiDateLocale) : t('admin.customers.permanent')}</b> — {t('admin.customers.remaining')}: {formatRemaining(details.ip_ban_auth_only.expires_at)}</div>
+                        {activeIpBans.map((ban) => (
+                          <div key={ban.scope + '|' + ban.ip} className="dd-cst-ip-unban-row">
+                            <div className="dd-cst-ip-unban-info">
+                              <span className={`dd-cst-st ${ban.scope === 'site_wide' ? 'dd-cst-st-comp' : 'dd-cst-st-ip'}`}>
+                                <ShieldBan size={13} />
+                                {ban.scope === 'site_wide' ? t('admin.customers.comprehensive_ip_banned') : t('admin.customers.normal_ip_banned')}
+                              </span>
+                              <span className="dd-cst-ip-unban-addr" dir="ltr">{ban.ip}</span>
+                              <span className="dd-cst-ip-unban-meta">
+                                {String(ban.type || '').toLowerCase() === 'manual' ? t('admin.customers.manual') : t('admin.customers.automatic')}
+                                {' • '}
+                                {ban.expires_at
+                                  ? `${t('admin.customers.expires')}: ${formatDateTime(ban.expires_at, uiDateLocale)} • ${t('admin.customers.remaining')}: ${formatRemaining(ban.expires_at)}`
+                                  : t('admin.customers.permanent')}
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => onIpUnban(ban.ip)}
+                              disabled={busy}
+                              className="dd-cst-btn ghost dd-border"
+                            >
+                              <Unlock size={16} /> {t('admin.support_logs.unban_ip', 'Unban IP')}
+                            </button>
+                          </div>
+                        ))}
                       </div>
                     )}
-                  </LockedField>
-                </div>
-              </div>
-            )}
-
-            {!ipBanLocked && (canSupport('ban_ip') || canSupport('unban_ip')) && (
-              <div className={`dd-cst-acc-item ${openAcc==='comp' ? 'open' : ''}`} data-accent="coral">
-                <button className="dd-cst-acc-head dd-border" onClick={() => setOpenAcc(openAcc==='comp' ? null : 'comp')}>
-                  <span className="dd-cst-acc-ic"><ShieldBan size={20} /></span>
-                  <span className="dd-cst-acc-t"><b>{t('admin.customers.comprehensive_ip_ban')}{ipBanLocked && <ProBadge className="dd-cst-acc-pro" />}</b><small>{t('admin.customers.blocks_full_site_browsing_ip_returns')}</small></span>
-                  <span className={`dd-cst-st ${isComprehensiveBan(details) ? 'dd-cst-st-comp' : 'dd-cst-st-active'} dd-cst-acc-st`}>
-                    {isComprehensiveBan(details) ? (<><ShieldBan size={13} />{t('admin.customers.comprehensive_ip_banned')}</>) : (<><CheckCircle2 size={13} />{t('admin.customers.not_banned')}</>)}
-                  </span>
-                  <ChevronDown size={18} className="dd-cst-acc-caret" />
-                </button>
-                <div className="dd-cst-acc-body">
-                  <LockedField locked={ipBanLocked}>
-                    <div className="dd-cst-notice honey" style={{ marginTop: 12 }}><AlertOctagon size={16} /> {t('admin.customers.ban_blocks_full_site_browsing_ip')}</div>
-                    {isOwnIpSelected && (
-                      <div className="dd-cst-notice danger" style={{ marginTop: 12 }}><AlertOctagon size={16} /> {t('admin.customers.current_ip_address_cannot_banned')}</div>
-                    )}
-                    <label className="dd-cst-field"><span className="dd-cst-lb">{t('admin.customers.ip_address')}</span>
-                      <select value={selectedIp} onChange={(e)=>setSelectedIp(e.target.value)} className="dd-cst-sel2">
-                        {Array.isArray(details?.detected_ips) && details.detected_ips.length > 0 ? (
-                          details.detected_ips.map((ip:string) => (
-                            <option key={ip} value={ip}>{ip}</option>
-                          ))
-                        ) : (
-                          <option value={String(details?.registration_ip || '')}>{String(details?.registration_ip || t('admin.customers.unavailable'))}</option>
-                        )}
-                      </select>
-                    </label>
-                    <div className="dd-cst-frow mt">
-                      <button
-                        onClick={() => { setIpSiteWidePermanent(false) }}
-                        className={`dd-cst-toggle dd-border ${!ipSiteWidePermanent ? 'on coral' : ''}`}
-                      >
-                        {t('admin.customers.temporary')}
-                      </button>
-                      <button
-                        onClick={() => { setIpSiteWidePermanent(true) }}
-                        className={`dd-cst-toggle dd-border ${ipSiteWidePermanent ? 'on rose' : ''}`}
-                      >
-                        {t('admin.customers.permanent')}
-                      </button>
-                    </div>
-                    {!ipSiteWidePermanent && (
-                      <label className="dd-cst-field"><span className="dd-cst-lb">{t('admin.customers.ban_duration')}</span>
-                        <select value={ipSiteWideDuration} onChange={e=>setIpSiteWideDuration(e.target.value)} className="dd-cst-sel2">
-                          <option value="24h">{t('admin.customers.24_hours')}</option>
-                          <option value="48h">{t('admin.customers.48_hours')}</option>
-                          <option value="1w">{t('admin.customers.1_week')}</option>
-                          <option value="1m">{t('admin.customers.1_month')}</option>
-                          <option value="custom">{t('admin.customers.custom_duration')}</option>
-                        </select>
-                      </label>
-                    )}
-                    {!ipSiteWidePermanent && ipSiteWideDuration === 'custom' && (
-                      <label className="dd-cst-field"><span className="dd-cst-lb">{t('admin.customers.set_duration_days')}</span>
-                        <input type="number" placeholder={t('admin.customers.example_7')} value={ipSiteWideCustomDays} onChange={e=>setIpSiteWideCustomDays(parseInt(e.target.value)||0)} className="dd-cst-inp" />
-                      </label>
-                    )}
-                    {ipSiteWidePermanent && (
-                      <div className="dd-cst-notice danger" style={{ marginTop: 12 }}><AlertOctagon size={16} /> {t('admin.customers.permanent_ban_never_expires_you_will')}</div>
-                    )}
-                    {canSupport('ban_ip') && (
-                      <label className="dd-cst-field"><span className="dd-cst-lb">{t('admin.customers.ip_ban_reason')}</span>
-                        <textarea rows={2} value={ipReason} onChange={e=>setIpReason(e.target.value)} placeholder={t('admin.customers.ban_reason')} className="dd-cst-ta" />
-                      </label>
-                    )}
-                    <div className="dd-cst-submitrow">
-                      {canSupport('ban_ip') && (
-                        <button
-                          onClick={requestSiteWideBan}
-                          disabled={busy || isOwnIpSelected || !(selectedIp || details?.registration_ip) || (!!details?.ip_ban_site_wide?.ip && selectedIp === details.ip_ban_site_wide.ip)}
-                          className="dd-cst-btn coraldeep dd-border"
-                        >
-                          <ShieldBan size={16} /> {t('admin.customers.ban_ip')}
-                        </button>
-                      )}
-                      {canSupport('unban_ip') && (
-                        <button
-                          onClick={() => onIpUnban(selectedIp || String(details?.ip_ban_site_wide?.ip || ''))}
-                          disabled={busy || !(details?.ip_ban_site_wide?.ip && selectedIp === details.ip_ban_site_wide.ip)}
-                          className="dd-cst-btn ghost dd-border"
-                        >
-                          <Unlock size={16} /> {t('admin.support_logs.unban_ip')}
-                        </button>
-                      )}
-                    </div>
-                    {details?.ip_ban_site_wide?.ip && (
-                      <div className="dd-cst-bsummary">
-                        <div>{t('admin.customers.comprehensive_ip_banned')}: <b>{details.ip_ban_site_wide.ip}</b></div>
-                        <div>{t('admin.customers.expires')}: <b>{details.ip_ban_site_wide.expires_at ? formatDateTime(details.ip_ban_site_wide.expires_at, uiDateLocale) : t('admin.customers.permanent')}</b> — {t('admin.customers.remaining')}: {formatRemaining(details.ip_ban_site_wide.expires_at)}</div>
-                      </div>
-                    )}
-                  </LockedField>
-                </div>
-              </div>
+                    <LockedProCard
+                      icon={ShieldBan}
+                      title={t('admin.customers.ip_bans_locked_title', 'IP bans are available in DracoDesk Pro')}
+                      desc={t('admin.customers.ip_bans_locked_desc', 'Block sign-in and sensitive actions, or block full site access from a specific IP.')}
+                      points={[
+                        { icon: ShieldBan, text: `${t('admin.customers.normal_ip_ban')} — ${t('admin.customers.blocks_sign_sensitive_actions_without_blocking')}` },
+                        { icon: ShieldBan, text: `${t('admin.customers.comprehensive_ip_ban')} — ${t('admin.customers.blocks_full_site_browsing_ip_returns')}` },
+                      ]}
+                    />
+                  </>
+                }
+              />
             )}
           </div>
 
           {loyaltyShown && (
             <>
               <div className="dd-cst-sec-h mt"><span className="dd-cst-sec-n">04</span><h3>{t('admin.customers.loyalty_rewards')}</h3><span className="dd-cst-sec-line"></span></div>
-              <div className="dd-cst-acard is-loyal">
-                <div className="dd-cst-acard-h">
-                  <span className="dd-cst-aic"><Gift size={20} /></span>
-                  <div>
-                    <h3>{t('admin.customers.adjust_loyalty_points')}</h3>
-                    <p>{t('admin.customers.increase_deduct_customer_points')}</p>
-                  </div>
-                  <div className="dd-cst-loy-bal">
-                    <span className="dd-cst-loy-bal-l">{t('admin.customers.loyalty_points')}</span>
-                    <span className="dd-cst-loy-bal-v dd-cst-num"><Gift size={16} /> {Number(details?.loyalty_balance || 0)}</span>
-                  </div>
-                </div>
-                <div className="dd-cst-frow" style={{ maxWidth: 320 }}>
-                  <button onClick={() => setLoyaltyAction('increase')} className={`dd-cst-toggle dd-border ${loyaltyAction==='increase' ? 'on mint' : ''}`}><TrendingUp size={16} /> {t('common.increase')}</button>
-                  <button onClick={() => setLoyaltyAction('decrease')} className={`dd-cst-toggle dd-border ${loyaltyAction==='decrease' ? 'on rose' : ''}`}><TrendingDown size={16} /> {t('common.decrease')}</button>
-                </div>
-                {loyaltyAction && (
-                  <>
-                    <div className="dd-cst-loy-fields">
-                      <label className="dd-cst-field"><span className="dd-cst-lb">{loyaltyAction === 'increase' ? t('admin.customers.points_add') : t('admin.customers.points_deduct')}</span>
-                        <input type="number" placeholder="0" value={pointsAmount} onChange={e=>setPointsAmount(parseInt(e.target.value)||0)} className="dd-cst-inp" />
-                      </label>
-                      <label className="dd-cst-field"><span className="dd-cst-lb">{t('admin.customers.reason_note')}</span>
-                        <input type="text" placeholder={t('admin.customers.reason_note')} value={pointsNote} onChange={e=>setPointsNote(e.target.value)} className="dd-cst-inp" />
-                      </label>
-                    </div>
-                    <div className="dd-cst-loy-actions">
-                      <button onClick={confirmAdjustPoints} className={`dd-cst-btn dd-border ${loyaltyAction === 'increase' ? 'mint' : 'rose'}`}>{loyaltyAction === 'increase' ? t('admin.customers.confirm_increase') : t('admin.customers.confirm_deduction')}</button>
-                    </div>
-                  </>
-                )}
-                {loyaltyMsg && (<div className="dd-cst-notice sky" style={{ marginTop: 12 }}><Info size={16} /> {loyaltyMsg}</div>)}
-              </div>
+              <AdminTabContainer
+                tabId="customer_loyalty_section"
+                renderProps={{
+                  customerId: details?.id,
+                  balance: Number(details?.loyalty_balance || 0),
+                  onBalanceChange: (newBalance: number) => onLoyaltyBalanceChange(Number(details?.id || 0), newBalance),
+                }}
+              />
             </>
           )}
 
           {canCustomer('add_note') && (
             <>
               <div className="dd-cst-sec-h mt"><span className="dd-cst-sec-n">{notesNum}</span><h3>{t('admin.customers.admin_notes')}</h3><span className="dd-cst-sec-line"></span></div>
-              {notesLocked ? (
-                <LockedProCard
-                  icon={FileText}
-                  art="notes"
-                  title={t('admin.customers.notes_locked_title', 'Customer notes are available in DracoDesk Pro')}
-                  desc={t('admin.customers.notes_locked_desc', 'Keep private notes about each customer, visible only to your team.')}
-                />
-              ) : (
-                <NotesSection
-                  notes={notes}
-                  notesLoading={notesLoading}
-                  onAddNote={onAddNote}
-                  onDeleteNote={onDeleteNote}
-                  busy={busy}
-                  dateLocale={uiDateLocale}
-                />
-              )}
+              <AdminTabContainer
+                tabId="customer_notes_section"
+                renderProps={{ customerId: details?.id, dateLocale: uiDateLocale }}
+                fallback={
+                  <LockedProCard
+                    icon={FileText}
+                    art="notes"
+                    title={t('admin.customers.notes_locked_title', 'Customer notes are available in DracoDesk Pro')}
+                    desc={t('admin.customers.notes_locked_desc', 'Keep private notes about each customer, visible only to your team.')}
+                  />
+                }
+              />
             </>
           )}
         </div>
@@ -2001,55 +1666,6 @@ const CustomerDetailsModal: React.FC<{ isOpen: boolean; onClose: () => void; det
       onClose={() => setShowOrdersModal(false)}
       customerId={details?.id ?? null}
     />
-    {pendingIpBan && (
-      <div
-        role="dialog"
-        aria-modal="true"
-        style={{ position: 'fixed', inset: 0, zIndex: 100000, background: 'rgba(15,23,42,.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}
-        onClick={() => setPendingIpBan(null)}
-      >
-        <div
-          className="dd-bg-white dd-rounded-2xl dd-shadow-2xl dd-w-full dd-p-6"
-          style={{ direction: uiDir, maxWidth: 460 }}
-          onClick={(e) => e.stopPropagation()}
-        >
-          <div className="dd-flex dd-items-center dd-gap-2 dd-mb-3">
-            <span className="dd-cst-acc-ic" style={{ background: '#FCE6D5' }}><ShieldBan size={20} style={{ color: 'var(--clr-coral-deep)' }} /></span>
-            <h3 className="dd-text-lg dd-font-black dd-text-slate-900">{t('admin.customers.confirm_ip_ban')}</h3>
-          </div>
-          <p className="dd-text-sm dd-text-slate-600 dd-mb-3">
-            {t('admin.customers.ban_blocks_every_visitor_ip_browsing')}
-          </p>
-          <div className="dd-cst-bsummary dd-mb-3">
-            <div>{t('admin.customers.ip_address')}: <b>{pendingIpBan.ip}</b></div>
-            <div>{t('admin.customers.ban_duration')}: <b>{pendingIpBan.permanent ? t('admin.customers.permanent') : formatRemaining(pendingIpBan.expires_at)}</b></div>
-            {pendingIpBan.reason !== '' && <div>{t('admin.customers.ban_reason')}: <b>{pendingIpBan.reason}</b></div>}
-          </div>
-          {pendingIpBan.permanent && (
-            <label className="dd-cst-field">
-              <span className="dd-cst-lb">{t('admin.customers.type_block_confirm')}</span>
-              <input
-                type="text"
-                value={ipBanConfirmWord}
-                onChange={(e)=>setIpBanConfirmWord(e.target.value)}
-                className="dd-cst-inp"
-                autoFocus
-              />
-            </label>
-          )}
-          <div className="dd-cst-submitrow">
-            <button onClick={() => setPendingIpBan(null)} className="dd-cst-btn ghost dd-border">{t('common.cancel')}</button>
-            <button
-              onClick={confirmSiteWideBan}
-              disabled={busy || (pendingIpBan.permanent && ipBanConfirmWord.trim().toUpperCase() !== 'BLOCK')}
-              className="dd-cst-btn coraldeep dd-border"
-            >
-              <ShieldBan size={16} /> {t('admin.customers.confirm_ip_ban')}
-            </button>
-          </div>
-        </div>
-      </div>
-    )}
     </>
   )
 }

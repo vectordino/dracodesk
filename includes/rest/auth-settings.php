@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) { exit; }
 function dracodesk_register_admin_auth_settings_rest(){
   register_rest_route('dracodesk/v1','/admin/auth/settings',array(
     'methods'=>'GET',
-    'permission_callback'=>function(){ return dracodesk_has_permission('settings.edit_auth'); },
+    'permission_callback'=>'dracodesk_rest_admin_permission',
     'callback'=>function(WP_REST_Request $req){
       $st = function_exists('dracodesk_auth_get_settings') ? dracodesk_auth_get_settings() : array();
       return new WP_REST_Response(array('success'=>true,'data'=>$st),200);
@@ -13,7 +13,7 @@ function dracodesk_register_admin_auth_settings_rest(){
 
   register_rest_route('dracodesk/v1','/admin/auth/settings',array(
     'methods'=>'POST',
-    'permission_callback'=>function(){ return dracodesk_has_permission('settings.edit_auth'); },
+    'permission_callback'=>'dracodesk_rest_admin_permission',
     'callback'=>function(WP_REST_Request $req){
       if (function_exists('dracodesk_rest_check_nonce')){ if (!dracodesk_rest_check_nonce()){ return new WP_REST_Response(array('success'=>false,'error'=>'invalid_nonce'),403); } }
       $body = $req->get_json_params();

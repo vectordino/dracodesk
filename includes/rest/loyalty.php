@@ -155,7 +155,7 @@ function dracodesk_register_loyalty_rest(){
 
   register_rest_route('dracodesk/v1','/admin/loyalty/settings',array(
     'methods'=>'GET',
-    'permission_callback'=>function(){ return dracodesk_has_permission('settings.edit_loyalty'); },
+    'permission_callback'=>'dracodesk_rest_admin_permission',
     'callback'=>function(WP_REST_Request $req) use ($loyalty_context_check){
       $gate = $loyalty_context_check();
       if ($gate instanceof WP_REST_Response){ return $gate; }
@@ -166,7 +166,7 @@ function dracodesk_register_loyalty_rest(){
 
   register_rest_route('dracodesk/v1','/admin/loyalty/settings',array(
     'methods'=>'POST',
-    'permission_callback'=>function(){ return dracodesk_has_permission('settings.edit_loyalty'); },
+    'permission_callback'=>'dracodesk_rest_admin_permission',
     'callback'=>function(WP_REST_Request $req) use ($loyalty_context_check){
       $gate = $loyalty_context_check();
       if ($gate instanceof WP_REST_Response){ return $gate; }
@@ -179,10 +179,8 @@ function dracodesk_register_loyalty_rest(){
 
   register_rest_route('dracodesk/v1','/admin/loyalty/customers/(?P<id>\d+)/balance',array(
     'methods'=>'GET',
-    // Same capability as the canonical /admin/customers/{id} reader. Using
-    // settings.manage_staff here let a staff role that can manage staff read
-    // any customer's balance without customers.view_loyalty.
-    'permission_callback'=>function(){ return dracodesk_has_permission('customers.view_loyalty'); },
+    // Same capability as the canonical /admin/customers/{id} reader: admin only.
+    'permission_callback'=>'dracodesk_rest_admin_permission',
     'callback'=>function(WP_REST_Request $req) use ($loyalty_context_check){
       $gate = $loyalty_context_check();
       if ($gate instanceof WP_REST_Response){ return $gate; }
@@ -195,7 +193,7 @@ function dracodesk_register_loyalty_rest(){
 
   register_rest_route('dracodesk/v1','/admin/loyalty/customers/(?P<id>\d+)/transactions',array(
     'methods'=>'GET',
-    'permission_callback'=>function(){ return dracodesk_has_permission('customers.view_loyalty'); },
+    'permission_callback'=>'dracodesk_rest_admin_permission',
     'callback'=>function(WP_REST_Request $req) use ($loyalty_context_check){
       $gate = $loyalty_context_check();
       if ($gate instanceof WP_REST_Response){ return $gate; }
@@ -214,7 +212,7 @@ function dracodesk_register_loyalty_rest(){
     'methods'=>'POST',
     // The canonical adjust route (rest/admin.php) requires customers.adjust_loyalty.
     // This duplicate must not be a weaker side door into the same ledger writer.
-    'permission_callback'=>function(){ return dracodesk_has_permission('customers.adjust_loyalty'); },
+    'permission_callback'=>'dracodesk_rest_admin_permission',
     'callback'=>function(WP_REST_Request $req) use ($loyalty_context_check){
       $gate = $loyalty_context_check();
       if ($gate instanceof WP_REST_Response){ return $gate; }

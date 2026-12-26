@@ -1033,6 +1033,27 @@ body {
 .dd-cst-root .dd-cst-bsummary { background: var(--clr-sand); border: 1px dashed var(--clr-edge-soft); border-radius: 12px; padding: 11px 13px; font-size: 11.5px; font-weight: 800; display: grid; gap: 4px; margin-top: 12px; }
 .dd-cst-root .dd-cst-bsummary b { color: var(--clr-coral-deep); }
 
+/* compact Pro teaser for the temporary account ban (inside the account card) */
+.dd-cst-root .dd-cst-tempban-promo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; padding: 10px 12px; background: #FFFDF3; border: 1px dashed var(--clr-edge-soft); border-radius: 12px; }
+.dd-cst-root .dd-cst-tempban-promo-ic { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--clr-honey); color: var(--clr-ink); flex-shrink: 0; }
+.dd-cst-root .dd-cst-tempban-promo-tx { flex: 1; min-width: 160px; display: grid; gap: 2px; }
+.dd-cst-root .dd-cst-tempban-promo-tx b { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 900; color: var(--clr-ink); }
+.dd-cst-root .dd-cst-tempban-promo-tx small { font-size: 10.5px; font-weight: 700; color: var(--clr-muted); line-height: 1.5; }
+.dd-cst-root .dd-cst-tempban-promo-cta { flex: 0 0 auto; font-size: 11.5px; font-weight: 900; color: var(--clr-coral-deep); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 1px; white-space: nowrap; }
+.dd-cst-root .dd-cst-tempban-promo-cta:hover { opacity: .8; }
+
+/* active IP bans box (free unban fallback above the Pro promo card) */
+.dd-cst-root .dd-cst-ip-unban { background: #fff; border: 1px solid var(--clr-edge-soft); border-radius: 16px; padding: 16px 18px; box-shadow: 3px 3px 0 var(--clr-shadow-ink); display: grid; gap: 12px; }
+.dd-cst-root .dd-cst-ip-unban-head { display: flex; align-items: center; gap: 10px; }
+.dd-cst-root .dd-cst-ip-unban-ic { width: 36px; height: 36px; border-radius: 11px; border: 1px solid var(--clr-edge-soft); display: grid; place-items: center; background: #E4EEF0; color: var(--clr-teal); flex-shrink: 0; }
+.dd-cst-root .dd-cst-ip-unban-head b { display: block; font-size: 13.5px; font-weight: 900; color: var(--clr-ink); }
+.dd-cst-root .dd-cst-ip-unban-head small { display: block; font-size: 10.5px; font-weight: 700; color: var(--clr-muted); margin-top: 2px; }
+.dd-cst-root .dd-cst-ip-unban-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: var(--clr-sand); border: 1px dashed var(--clr-edge-soft); border-radius: 12px; padding: 10px 12px; }
+.dd-cst-root .dd-cst-ip-unban-info { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.dd-cst-root .dd-cst-ip-unban-addr { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px; font-weight: 800; color: var(--clr-ink); direction: ltr; }
+.dd-cst-root .dd-cst-ip-unban-meta { font-size: 11px; font-weight: 700; color: var(--clr-muted); }
+.dd-cst-root .dd-cst-ip-unban-row .dd-cst-btn { flex: 0 0 auto; padding: 8px 14px; font-size: 12.5px; }
+
 /* loyalty */
 .dd-cst-root .dd-cst-acard { background: #fff; border: 1px solid var(--clr-edge-soft); border-radius: 16px; padding: 18px; }
 .dd-cst-root .dd-cst-acard.is-loyal { background: #FFFDF3; box-shadow: 4px 4px 0 var(--clr-honey); max-width: 660px; }

@@ -401,7 +401,7 @@ const EmailsNotificationsSettings: React.FC<EmailsNotificationsSettingsProps> = 
   }
 
   // Gmail API Actions
-  const gmailRedirectUri = String(smtp?.gmail_redirect_uri || '') || buildRestUrl(cfg.restUrl, 'dracodesk/v1/admin/gmail/callback')
+  const gmailRedirectUri = String(smtp?.gmail_redirect_uri || '') || buildRestUrl(cfg.restUrl, 'dracodesk/v1/gmail/callback')
 
   const copyRedirectUri = async () => {
     if (!gmailRedirectUri) return

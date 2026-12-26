@@ -8,6 +8,7 @@ import { DASHBOARD_PREVIEW_TOKEN, installDashboardPreviewFetchMock } from './das
 import { buildRestUrl } from './lib/api'
 import { getDirForLang, normalizeLang, getUiDir, getUiLang, t } from '../shared/i18n'
 import { getWpElement } from '../shims/wp-element'
+import { attachCustomerTabRegistry } from './customerTabRegistry'
 
 const runtimeConfig = (window as any).DracoDeskPro || {}
 
@@ -56,6 +57,14 @@ if (startupPreviewLocale) {
   } catch {
     /* ignore */
   }
+}
+// Re-attach the customer-tab registry to the live bridge object (the merge
+// block above never replaces an existing object, but the preview branch can
+// create one when the localized config was absent).
+try {
+  attachCustomerTabRegistry(((window as any).DracoDeskPro || ((window as any).DracoDeskPro = {})) as Record<string, unknown>)
+} catch {
+  /* ignore */
 }
 
 /**

@@ -21,11 +21,6 @@ function dracodesk_debug_log($message){
 
 require_once DRACODESK_PATH.'includes/database/install.php';
 require_once DRACODESK_PATH.'includes/database/setup-scheduler.php';
-// The staff system (roles, assignments, audit, shifts, admin UI) lives in the
-// paid add-on. The free core keeps only the small authorization/shift bridge
-// its own routes need.
-require_once DRACODESK_PATH.'includes/roles/staff-bridge.php';
-require_once DRACODESK_PATH.'includes/roles/permission-checker.php';
 // The licensing brain lives in the paid add-on. The free core keeps only
 // includes/licensing/runtime.php (module index + provider gate).
 require_once DRACODESK_PATH.'includes/licensing/runtime.php';
@@ -81,9 +76,6 @@ require_once DRACODESK_PATH.'includes/woocommerce/rest-orders.php';
 require_once DRACODESK_PATH.'includes/templates/registry.php';
 require_once DRACODESK_PATH.'includes/templates/customizations.php';
 require_once DRACODESK_PATH.'includes/rest/template-customizations.php';
-// Only the current-user permissions endpoint stays free; it is the permission
-// map the admin shell needs. Every staff CRUD route lives in the add-on.
-require_once DRACODESK_PATH.'includes/rest/staff-permissions.php';
 require_once DRACODESK_PATH.'includes/settings/social-auth.php';
 require_once DRACODESK_PATH.'includes/rest/social-auth.php';
 require_once DRACODESK_PATH.'includes/account-deletion.php';
@@ -141,8 +133,6 @@ function dracodesk_activate(){
     dracodesk_install_db();
     update_option('dracodesk_db_setup_complete', 'yes');
   }
-  // The staff role setup belongs to the paid add-on and runs lazily when the
-  // first staff user is created there. A free install has no staff role.
   // License scheduling belongs to the paid add-on (its own activation hook).
   if (function_exists('dracodesk_schedule_coupons_cron')){ dracodesk_schedule_coupons_cron(); }
   if (function_exists('dracodesk_loyalty_register_wc_hooks')){ dracodesk_loyalty_register_wc_hooks(); }

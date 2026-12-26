@@ -3,8 +3,6 @@ import { AlertCircle, ChevronLeft, ChevronRight, Eye, Globe, LifeBuoy, RefreshCw
 import { getUiDir, t } from '../../shared/i18n'
 import { formatDateTime } from '../../shared/datetime'
 import { usePermissions } from '../hooks/usePermissions'
-import { useModules } from '../../shared/ModulesContext'
-import { ProBadge } from '../../shared/components/LockedField'
 
 
 type SupportLogItem = {
@@ -59,10 +57,6 @@ function buildRestUrl(base: string, route: string, query?: Record<string, string
 
 const isBanned = (it: SupportLogItem) => it.ip_banned || it.account_banned
 
-// فكّ الحظر المؤقّت مجاني (إنقاذ تشغيلي)، والدائم اليدوي مدفوع — قرار ق6-4
-const isUnbanIpProLocked = (it: SupportLogItem, featureLocked: boolean) =>
-  featureLocked && it.ip_banned && it.ip_ban_permanent
-
 const AVATAR_TONES = ['coral', 'mint', 'honey', 'berry', 'sand'] as const
 
 const senderName = (it: SupportLogItem) => it.sender_name || it.customer_name || it.email || ''
@@ -72,17 +66,6 @@ const initialsOf = (name: string) => {
   const initials = words.slice(0, 2).map((w) => w.charAt(0)).join('').toUpperCase()
   return initials || '·'
 }
-
-const UnbanIpProLockedChip: React.FC<{ size?: 'row' | 'modal'; className?: string }> = ({ size = 'row', className = '' }) => (
-  <span
-    title={t('admin.support_logs.unban_ip_pro_locked', 'Lifting a permanent IP ban requires Pro')}
-    className={`dd-log-act is-prolock${size === 'modal' ? ' is-modal' : ''} ${className}`.trim()}
-  >
-    <Globe size={12} />
-    {t('admin.support_logs.unban_ip', 'Unban IP')}
-    <ProBadge />
-  </span>
-)
 
 const BanBadge: React.FC<{ tone: 'ink' | 'berry' | 'honey' | 'mint'; label: string; typeLabel?: string; icon: React.ReactNode }> = ({ tone, label, typeLabel, icon }) => (
   <span className={`dd-log-ban is-${tone}`}>
@@ -101,8 +84,6 @@ const InfoCell: React.FC<{ label: string; value: string; mono?: boolean; ltr?: b
 
 const SupportLogs: React.FC<{ onOpenCustomerFullDetails?: (id: number) => void; onUnreadChange?: (n: number) => void }> = ({ onOpenCustomerFullDetails, onUnreadChange }) => {
   const { canSupport } = usePermissions()
-  const { isLocked } = useModules()
-  const ipBanUnbanLocked = isLocked('manual_ip_ban')
   const cfg = (window as any).DracoDeskPro || {}
   const base = String(cfg.restUrl || window.location.origin)
   const nonce = String(cfg.nonce || '')
@@ -441,9 +422,7 @@ const SupportLogs: React.FC<{ onOpenCustomerFullDetails?: (id: number) => void; 
                           </button>
                         )}
                         {it.ip_banned && canSupport('unban_ip') && (
-                          isUnbanIpProLocked(it, ipBanUnbanLocked) ? (
-                            <UnbanIpProLockedChip />
-                          ) : (
+                          (
                             <button
                               type="button"
                               onClick={() => onUnbanIp(it.id)}
@@ -581,9 +560,7 @@ const SupportLogs: React.FC<{ onOpenCustomerFullDetails?: (id: number) => void; 
                 </button>
               )}
               {selected.ip_banned && canSupport('unban_ip') && (
-                isUnbanIpProLocked(selected, ipBanUnbanLocked) ? (
-                  <UnbanIpProLockedChip size="modal" />
-                ) : (
+                (
                   <button
                     type="button"
                     onClick={() => onUnbanIp(selected.id)}

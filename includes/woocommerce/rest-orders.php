@@ -14,49 +14,49 @@ function dracodesk_wc_register_orders_routes() {
     // مسارات المدير - تتطلب صلاحيات محددة
     register_rest_route('dracodesk/v1', '/admin/orders', array(
         'methods'             => 'GET',
-        'permission_callback' => dracodesk_rest_permission_check('orders.view'),
+        'permission_callback' => 'dracodesk_rest_admin_permission',
         'callback'            => 'dracodesk_wc_api_get_orders'
     ));
     
     register_rest_route('dracodesk/v1', '/admin/orders/(?P<id>\d+)', array(
         'methods'             => 'GET',
-        'permission_callback' => dracodesk_rest_permission_check('orders.view'),
+        'permission_callback' => 'dracodesk_rest_admin_permission',
         'callback'            => 'dracodesk_wc_api_get_order'
     ));
     
     register_rest_route('dracodesk/v1', '/admin/orders/(?P<id>\d+)/tracking', array(
         'methods'             => 'POST',
-        'permission_callback' => dracodesk_rest_permission_check('orders.update_status'),
+        'permission_callback' => 'dracodesk_rest_admin_permission',
         'callback'            => 'dracodesk_wc_api_update_tracking'
     ));
     
     register_rest_route('dracodesk/v1', '/admin/orders/(?P<id>\d+)/status', array(
         'methods'             => 'POST',
-        'permission_callback' => dracodesk_rest_permission_check('orders.update_status'),
+        'permission_callback' => 'dracodesk_rest_admin_permission',
         'callback'            => 'dracodesk_wc_api_update_order_status'
     ));
     
     register_rest_route('dracodesk/v1', '/admin/orders/(?P<id>\d+)/mark-seen', array(
         'methods'             => 'POST',
-        'permission_callback' => dracodesk_rest_permission_check('orders.view'),
+        'permission_callback' => 'dracodesk_rest_admin_permission',
         'callback'            => 'dracodesk_wc_api_mark_order_seen'
     ));
     
     register_rest_route('dracodesk/v1', '/admin/orders/new-count', array(
         'methods'             => 'GET',
-        'permission_callback' => dracodesk_rest_permission_check('orders.view'),
+        'permission_callback' => 'dracodesk_rest_admin_permission',
         'callback'            => 'dracodesk_wc_api_get_new_orders_count'
     ));
     
     register_rest_route('dracodesk/v1', '/admin/orders/stats', array(
         'methods'             => 'GET',
-        'permission_callback' => dracodesk_rest_permission_check('orders.view_stats'),
+        'permission_callback' => 'dracodesk_rest_admin_permission',
         'callback'            => 'dracodesk_wc_api_get_orders_stats'
     ));
     
     register_rest_route('dracodesk/v1', '/admin/stock-alerts', array(
         'methods'             => 'GET',
-        'permission_callback' => dracodesk_rest_permission_check('orders.view'),
+        'permission_callback' => 'dracodesk_rest_admin_permission',
         'callback'            => function(WP_REST_Request $req){
             // تنبيهات المخزون ميزة مدفوعة (analytics_advanced). الـ UX gating يُظهرها
             // مقفولة، والحماية الفعلية هنا: لو الميزة مقفولة، أرجع قائمة فارغة.
@@ -80,13 +80,13 @@ function dracodesk_wc_register_orders_routes() {
     
     register_rest_route('dracodesk/v1', '/admin/update-stock', array(
         'methods'             => 'POST',
-        'permission_callback' => dracodesk_rest_permission_check('orders.update_status'),
+        'permission_callback' => 'dracodesk_rest_admin_permission',
         'callback'            => 'dracodesk_wc_api_update_stock'
     ));
     
     register_rest_route('dracodesk/v1', '/admin/orders/tracking-stages', array(
         'methods'             => 'GET',
-        'permission_callback' => dracodesk_rest_permission_check('orders.view'),
+        'permission_callback' => 'dracodesk_rest_admin_permission',
         'callback'            => 'dracodesk_wc_api_get_tracking_stages'
     ));
     

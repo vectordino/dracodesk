@@ -2,8 +2,8 @@
 if (!defined('ABSPATH')) { exit; }
 
 function dracodesk_core_modules_index(){
-  // The index is exactly the paid set the add-on can actually provide (19 shipped
-  // ids) plus the two staff ids held for the post-launch beta. Deliberately absent:
+  // The index is exactly the paid set the add-on can actually provide (17 shipped
+  // ids). Deliberately absent:
   //   - notifications, abandoned_cart: the engine does not exist.
   //   - support_logs, banned_customers_tab: shipped as free features (their context
   //     checks return true), so they must not be reported as gated.
@@ -11,8 +11,6 @@ function dracodesk_core_modules_index(){
   // reorder_tabs stays free and therefore stays out of the index.
   return array(
     'loyalty',
-    'staff_roles',
-    'staff_shifts',
     'analytics_advanced',
     'chat',
     'registration_templates_extra',
@@ -71,6 +69,31 @@ function dracodesk_core_module_guard($feature_id){
     return true;
   }
   return dracodesk_is_feature_unlocked($feature_id);
+}
+
+/**
+ * Whether a paid/feature module is available to the current request.
+ *
+ * This is a business gate, not a user-permission gate: it must be checked inside
+ * the route callback after the permission callback has authorised the user.
+ *
+ * @param string $module Module id.
+ * @return bool
+ */
+function dracodesk_rest_module_allows($module){
+  return !function_exists('dracodesk_core_module_guard') || dracodesk_core_module_guard((string) $module);
+}
+
+/**
+ * Standard JSON response for a route whose module is locked.
+ *
+ * Never return this from a permission_callback: WordPress treats any non-false,
+ * non-WP_Error value as permission granted.
+ *
+ * @return WP_REST_Response
+ */
+function dracodesk_rest_module_locked_response(){
+  return new WP_REST_Response(array('success' => false, 'error' => 'module_locked'), 403);
 }
 
 /**

@@ -156,7 +156,7 @@ function dracodesk_customer_resolve_email($customer_id, $wp_user_id = 0){
 /**
  * Is this WordPress account a privileged store account rather than a customer?
  *
- * Administrators, shop managers and DracoDesk staff must never be mirrored into
+ * Administrators and shop managers must never be mirrored into
  * `dracodesk_customers`: they would appear in the merchant's Customers tab, be
  * counted in customer statistics and could be exposed to customer-only flows.
  * The merchant can still test the portal with a normal customer account or the
@@ -171,7 +171,7 @@ function dracodesk_is_privileged_wp_user($user_id){
   if (!$user) return false;
 
   $roles = is_array($user->roles) ? $user->roles : array();
-  $default_roles = array('administrator','shop_manager','dracodesk_staff');
+  $default_roles = array('administrator','shop_manager');
   if (function_exists('apply_filters')){
     $default_roles = (array) apply_filters('dracodesk_privileged_role_names', $default_roles);
   }

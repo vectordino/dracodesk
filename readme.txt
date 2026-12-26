@@ -3,7 +3,7 @@ Contributors: vectordino
 Tags: woocommerce, dashboard, wishlist, tickets, registration
 Requires at least: 6.2
 Tested up to: 7.2
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -163,6 +163,10 @@ The DracoDesk Pro Add-on is distributed separately from the free plugin. The off
 Yes. Front-end registration creates a standard WordPress user with the WooCommerce "customer" role (or "subscriber" when WooCommerce is not active) so the customer can sign in and manage their account. Sign-in sets the normal WordPress authentication cookie only after the customer's credentials, account status, rate limits, and optional reCAPTCHA check pass. Account deletion removes the linked WordPress user only after the request is confirmed and the 14-day grace period ends; privileged accounts are never deleted by that flow. The plugin never elevates a customer to an administrative role.
 
 == Changelog ==
+
+= 1.0.4 =
+
+* General improvements and bug fixes.
 
 = 1.0.3 =
 

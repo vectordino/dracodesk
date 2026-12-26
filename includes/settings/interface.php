@@ -103,7 +103,6 @@ function dracodesk_interface_defaults(){
     'customer_forced_locale' => 'en_US',
 
     'support_mode' => 'tickets',
-    'enable_staff_system' => 0,
 
     'dashboard_tabs' => array(
       array('id'=>'orders','enabled'=>1),
@@ -407,9 +406,6 @@ function dracodesk_interface_get_settings(){
     $sm = (string)$opt['support_mode'];
     if (in_array($sm, array('live_chat','tickets'), true)) $st['support_mode'] = $sm;
   }
-  if (array_key_exists('enable_staff_system', $opt)){
-    $st['enable_staff_system'] = (int)$opt['enable_staff_system'] ? 1 : 0;
-  }
 
   $st['dashboard_tabs'] = dracodesk_interface_sanitize_tabs(isset($opt['dashboard_tabs']) ? $opt['dashboard_tabs'] : null);
 
@@ -704,11 +700,6 @@ function dracodesk_interface_update_settings($settings){
     $sm = (string)$settings['support_mode'];
     if (in_array($sm, array('live_chat','tickets'), true)) $next['support_mode'] = dracodesk_resolve_support_mode($sm, $flags);
   }
-  if (array_key_exists('enable_staff_system', $settings)){
-    // Stored for the paid add-on. No free screen exposes or acts on it.
-    $next['enable_staff_system'] = (int)$settings['enable_staff_system'] ? 1 : 0;
-  }
-
   // dashboard_tabs: always accept custom tab order (reorder_tabs is a free feature)
   if (array_key_exists('dashboard_tabs', $settings)){
     $next['dashboard_tabs'] = dracodesk_interface_sanitize_tabs($settings['dashboard_tabs']);

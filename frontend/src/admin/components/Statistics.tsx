@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { 
   TrendingUp, DollarSign, ShoppingBag, 
   Target, Users, Info, Download, Calendar, 
-  FileText, FileSpreadsheet, ChevronDown, Gift,
+  FileText, FileSpreadsheet, ChevronDown,
   CheckCircle2, Clock, Activity, ArrowLeftRight,
   Package, Award, MessageCircle, User, Star,
    AlertTriangle, ArrowRight, X, LayoutGrid,
@@ -37,6 +37,8 @@ import { getProUpgradeUrl, ProBadge } from '../../shared/components/LockedField'
 import ProShowcase from './ProShowcase';
 import { ProLockCard } from './ProLockNotice';
 import StockAlertsProCard from './StockAlertsProCard';
+import { AdminTabContainer } from '../../shared/components/AdminTabContainer';
+import { getStatsExportProviders, type StatsExportContext } from '../../shared/statsExportProviders';
 
 // --- Types ---
 export type FilterPeriod = 'today' | 'yesterday' | 'last_7_days' | 'this_month' | 'last_month' | 'this_year' | 'all_time' | 'custom';
@@ -52,8 +54,6 @@ export interface ChartPoint {
   ordersCount: number;
   growth: number;
   prevGrowth: number;
-  given: number;
-  redeemed: number;
 }
 
 export interface PeriodMeta {
@@ -359,7 +359,6 @@ export default function ComprehensiveStats({
   
   // Refs for charts
   const salesChartRef = useRef<HTMLDivElement>(null);
-  const loyaltyChartRef = useRef<HTMLDivElement>(null);
   const customersChartRef = useRef<HTMLDivElement>(null);
 
   // Fetch orders stats
@@ -550,23 +549,6 @@ export default function ComprehensiveStats({
     devices: { mobile: 0, desktop: 0 }
   };
 
-  const earnedMap = new Map<string, number>();
-  const spentMap = new Map<string, number>();
-  if (loyaltyStats?.loyalty_earned && Array.isArray(loyaltyStats.loyalty_earned)) {
-    loyaltyStats.loyalty_earned.forEach((e: any) => {
-      if (e && e.date && typeof e.value === 'number') {
-        earnedMap.set(e.date, e.value);
-      }
-    });
-  }
-  if (loyaltyStats?.loyalty_spent && Array.isArray(loyaltyStats.loyalty_spent)) {
-    loyaltyStats.loyalty_spent.forEach((e: any) => {
-      if (e && e.date && typeof e.value === 'number') {
-        spentMap.set(e.date, e.value);
-      }
-    });
-  }
-
   const rawChartData: ChartPoint[] = (orderStats?.daily_sales || []).map((item: any, idx: number, arr: any[]) => {
     const currentSales = item.current || 0;
     const previousSales = item.previous || 0;
@@ -626,9 +608,7 @@ export default function ComprehensiveStats({
       profit: profit,
       ordersCount: item.orders_count || 0,
       growth: growth,
-      prevGrowth: prevGrowth,
-      given: earnedMap.get(item.date) || 0,
-      redeemed: spentMap.get(item.date) || 0
+      prevGrowth: prevGrowth
     };
   });
 
@@ -640,72 +620,12 @@ export default function ComprehensiveStats({
           existing.prevSales += curr.prevSales;
           existing.profit += curr.profit;
           existing.ordersCount += curr.ordersCount;
-          existing.given += curr.given;
-          existing.redeemed += curr.redeemed;
         } else {
           acc.push({ ...curr });
         }
         return acc;
       }, [])
     : rawChartData;
-
-  const loyaltyEarnedSeries = Array.isArray(loyaltyStats?.loyalty_earned) ? loyaltyStats.loyalty_earned : [];
-  const loyaltySpentSeries = Array.isArray(loyaltyStats?.loyalty_spent) ? loyaltyStats.loyalty_spent : [];
-
-  const loyaltySpentMap = new Map<string, number>();
-  loyaltySpentSeries.forEach((e: any) => {
-    if (e && e.date && typeof e.value === 'number') {
-      loyaltySpentMap.set(e.date, e.value);
-    }
-  });
-
-  const loyaltyBaseSeries = loyaltyEarnedSeries.length ? loyaltyEarnedSeries : loyaltySpentSeries;
-  const rawLoyaltyData = loyaltyBaseSeries.map((e: any) => {
-    const d = String(e?.date || '');
-    const dateObj = d ? new Date(d) : null;
-    let label = d;
-    let fullDate = d;
-    if (activeMeta.interval === 'hourly') {
-      const hhmm = hourLabelFromAny(d);
-      label = hhmm ? hhmm : d;
-      // ��� ���� �� Tooltip (����� �� ��������). ������ ������� ��� �� ����� CSV.
-      fullDate = label;
-    } else if (activeMeta.interval === 'daily_names' || activeMeta.interval === 'daily_numbers') {
-      label = dateObj ? dateObj.toLocaleDateString(uiDateLocale, { day: 'numeric', month: 'long' }) : '';
-      fullDate = dateObj ? dateObj.toLocaleDateString(uiDateLocale, { day: 'numeric', month: 'long', year: 'numeric' }) : d;
-    } else if (activeMeta.interval === 'monthly' || isAllTimeMonthly) {
-      label = dateObj ? dateObj.toLocaleDateString(uiDateLocale, { month: 'long' }) : '';
-      fullDate = dateObj ? dateObj.toLocaleDateString(uiDateLocale, { month: 'long', year: 'numeric' }) : d;
-    } else if (activeMeta.interval === 'yearly' || isAllTimeYearly) {
-      label = dateObj ? dateObj.getFullYear().toString() : '';
-      fullDate = label;
-    }
-
-    return {
-      name: label,
-      date: d,
-      fullDate: fullDate,
-      given: typeof e?.value === 'number' ? e.value : 0,
-      redeemed: loyaltySpentMap.get(d) || 0
-    };
-  });
-
-  const loyaltyChartData = (activeMeta.interval === 'monthly' || isAllTimeMonthly || isAllTimeYearly)
-    ? rawLoyaltyData.reduce((acc: any[], curr: any) => {
-        const existing = acc.find(item => item.name === curr.name);
-        if (existing) {
-          existing.given += curr.given;
-          existing.redeemed += curr.redeemed;
-          if (!existing.fullDate) existing.fullDate = curr.fullDate;
-        } else {
-          acc.push({ ...curr });
-        }
-        return acc;
-      }, [])
-    : rawLoyaltyData;
-
-  const loyaltyEarnedTotal = loyaltyStats?.totals?.loyalty_points_earned || 0;
-  const loyaltySpentTotal = loyaltyStats?.totals?.loyalty_points_spent || 0;
 
   // ── Customer growth — الحساب في محرك analytics_advanced (المرحلة 5.2ب) ──
   // المجاني يقرأ الأرقام الخام من /admin/stats ويسلّمها للمحرك، ويرسم ما يعود.
@@ -848,6 +768,17 @@ export default function ComprehensiveStats({
   /** Raw period token for filenames (never translated). */
   const exportPeriodToken = () => (period === 'custom' ? 'custom' : String(period));
 
+  /** Generic context handed to paid stats export providers (CSV parts + PDF sections). */
+  const buildStatsExportContext = (): StatsExportContext => ({
+    stats: loyaltyStats,
+    period: exportPeriodToken(),
+    interval,
+    isAllTimeMonthly,
+    isAllTimeYearly,
+    uiDateLocale,
+    formatCsvDate: getGenericStatsCsvDateLabel,
+  });
+
   const currencySuffix = () => currencyCode || currencySymbol || '';
 
   const salesCsvTable = (withCurrency: boolean): ExportTable => ({
@@ -932,11 +863,6 @@ export default function ComprehensiveStats({
     ]),
   });
 
-  const loyaltyCsvTable = (): ExportTable => ({
-    columns: [{ label: t('insights.date') }, { label: t('admin.statistics.points_given') }, { label: t('admin.statistics.points_redeemed') }],
-    rows: loyaltyChartData.map((r: any) => [getGenericStatsCsvDateLabel(r), r.given || 0, r.redeemed || 0]),
-  });
-
   // Download Sales CSV
   const downloadSalesCSV = () => {
     if (!canDownloadReports || exportReportsLocked || !exportEngineReady) return;
@@ -984,14 +910,6 @@ export default function ComprehensiveStats({
     void requestExport({ kind: 'csv', report: 'top_customers', period: exportPeriodToken(), table: topCustomersCsvTable(false) });
   };
 
-  // Download Loyalty CSV
-  const downloadLoyaltyCSV = () => {
-    if (!canDownloadReports || exportReportsLocked || !exportEngineReady) return;
-    setIsDownloadOpen(false);
-    setIsCSVMenuOpen(false);
-    void requestExport({ kind: 'csv', report: 'loyalty_points', period: exportPeriodToken(), table: loyaltyCsvTable() });
-  };
-
   // Download all reports as one ZIP (the free side only decides WHICH parts are
   // allowed by the current permissions; the engine builds the archive).
   const downloadAllCSV = () => {
@@ -1009,7 +927,15 @@ export default function ComprehensiveStats({
       if (!analyticsLocked) parts.push({ report: 'customers_growth', table: customersGrowthCsvTable() });
       parts.push({ report: 'top_customers', table: topCustomersCsvTable(true) });
     }
-    if (loyaltyVisible) parts.push({ report: 'loyalty_points', table: loyaltyCsvTable() });
+    const exportCtx = buildStatsExportContext();
+    for (const provider of getStatsExportProviders()) {
+      try {
+        const extra = provider.getCsvParts(exportCtx);
+        if (Array.isArray(extra) && extra.length) parts.push(...extra);
+      } catch {
+        // A broken extension must never break the core export.
+      }
+    }
     void requestExport({ kind: 'zip', report: 'dracodesk_reports', archive: 'dracodesk_reports', period: exportPeriodToken(), parts });
   };
 
@@ -1051,22 +977,14 @@ export default function ComprehensiveStats({
       });
     }
 
-    if (loyaltyVisible) {
-      sections.push({
-        kind: 'chart',
-        title: t('admin.statistics.loyalty_points_chart'),
-        chart: loyaltyChartRef.current,
-        tone: 'violet',
-        statBoxes: [
-          { label: t('admin.statistics.points_given'), value: (loyaltyEarnedTotal || 0).toLocaleString(), tone: 'violet' },
-          { label: t('admin.statistics.points_redeemed'), value: (loyaltySpentTotal || 0).toLocaleString(), tone: 'rose' },
-        ],
-        table: {
-          columns: [{ label: t('insights.date'), align: 'center' }, { label: t('admin.statistics.points_given'), align: 'center' }, { label: t('admin.statistics.points_redeemed'), align: 'center' }],
-          rows: loyaltyChartData.map((d: any) => [d.name, (d.given || 0).toLocaleString(), (d.redeemed || 0).toLocaleString()]),
-          headerColor: '#D6336C',
-        },
-      });
+    const exportCtx = buildStatsExportContext();
+    for (const provider of getStatsExportProviders()) {
+      try {
+        const extra = provider.getPrintSections(exportCtx);
+        if (Array.isArray(extra) && extra.length) sections.push(...extra);
+      } catch {
+        // A broken extension must never break the core print report.
+      }
     }
 
     if (canViewOrdersStats) {
@@ -1264,18 +1182,6 @@ export default function ComprehensiveStats({
     );
   };
 
-  const loyaltyChartTooltip = ({ active, payload }: any) => {
-    if (!active || !payload || !payload.length) return null;
-    const data = payload[0]?.payload;
-    return (
-      <div className="dd-rep-tipbox">
-        <div className="ttl">{data?.fullDate || data?.name}</div>
-        <div className="dd-rep-tiprow"><span className="k">{t('admin.statistics.points_given')}</span><span style={{ color: '#1C1815' }}>{data?.given || 0}</span></div>
-        <div className="dd-rep-tiprow"><span className="k">{t('admin.statistics.points_redeemed')}</span><span style={{ color: '#D6336C' }}>{data?.redeemed || 0}</span></div>
-      </div>
-    );
-  };
-
   const customersChartTooltip = ({ active, payload }: any) => {
     if (!active || !payload || !payload.length) return null;
     const dataPoint = payload[0]?.payload;
@@ -1364,7 +1270,22 @@ export default function ComprehensiveStats({
                           {canViewOrdersStats && <button className="dd-rep-menuitem" onClick={downloadStockStatusCSV}><span className="dd-rep-mic"><AlertOctagon size={15} /></span>{t('admin.statistics.stock_alerts_csv')}</button>}
                           {canViewCustomers && !analyticsLocked && <button className="dd-rep-menuitem" onClick={downloadCustomersCSV}><span className="dd-rep-mic"><Users size={15} /></span>{t('admin.statistics.customers_csv')}</button>}
                           {canViewCustomers && <button className="dd-rep-menuitem" onClick={downloadTopCustomersCSV}><span className="dd-rep-mic"><Crown size={15} /></span>{t('admin.statistics.top_customers_csv')}</button>}
-                          {loyaltyVisible && <button className="dd-rep-menuitem" onClick={downloadLoyaltyCSV}><span className="dd-rep-mic"><Gift size={15} /></span>{t('admin.statistics.loyalty_csv')}</button>}
+                          {loyaltyVisible && (
+                            <AdminTabContainer
+                              tabId="statistics_loyalty_csv_item"
+                              fallback={<></>}
+                              renderProps={{
+                                stats: loyaltyStats,
+                                interval,
+                                isAllTimeMonthly,
+                                isAllTimeYearly,
+                                uiDateLocale,
+                                periodToken: exportPeriodToken(),
+                                exportEngineReady,
+                                formatCsvDate: getGenericStatsCsvDateLabel,
+                              }}
+                            />
+                          )}
                           <div className="dd-rep-menusep" />
                           <button className="dd-rep-menuitem dd-rep-allbtn" onClick={downloadAllCSV}><span className="dd-rep-mic"><Download size={15} /></span>{t('admin.statistics.download_all_reports_zip')}</button>
                         </div>
@@ -1584,37 +1505,17 @@ export default function ComprehensiveStats({
         )}
 
         {loyaltyVisible && (
-          <div className="dd-rep-card">
-            <div className="dd-rep-card-h">
-              <div>
-                <div className="dd-rep-mono" style={{ color: 'var(--clr-mint)' }}>{t('common.loyalty')}</div>
-                <h3 className="dd-rep-card-title"><Gift size={18} /> {t('admin.statistics.loyalty_points_chart')}</h3>
-                <p className="dd-rep-card-sub">{t('admin.statistics.points_given')} / {t('admin.statistics.points_redeemed')}</p>
-              </div>
-              <div className="dd-rep-tools">
-                <span className="dd-rep-growth is-up"><TrendingUp size={13} />+{(loyaltyEarnedTotal || 0).toLocaleString()}</span>
-                <span className="dd-rep-growth is-dn"><TrendingUp size={13} className="dd-rotate-180" />{-(loyaltySpentTotal || 0)}</span>
-              </div>
-            </div>
-            <div className="dd-rep-legend">
-              <span><i style={{ background: '#1C1815' }}></i>{t('admin.statistics.points_given')} — {(loyaltyEarnedTotal || 0).toLocaleString()}</span>
-              <span><i style={{ background: '#D6336C' }}></i>{t('admin.statistics.points_redeemed')} — {(loyaltySpentTotal || 0).toLocaleString()}</span>
-            </div>
-            <div className="dd-rep-chart">
-              <div ref={loyaltyChartRef} style={{ width: '100%', height: 340 }}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={loyaltyChartData} barGap={8} margin={{ bottom: 30 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#EFE5D0" />
-                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#837A70', fontSize: 11, fontWeight: 700 }} dy={10} interval={(isAllTimeYearly || activeMeta.interval === 'hourly' || activeMeta.interval === 'monthly' || isAllTimeMonthly) ? (activeMeta.interval === 'hourly' ? 'preserveStartEnd' : 0) : 'preserveStartEnd'} minTickGap={(isAllTimeYearly || activeMeta.interval === 'hourly') ? 20 : ((activeMeta.interval === 'monthly' || isAllTimeMonthly) ? 10 : 50)} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#837A70', fontSize: 11, fontWeight: 700 }} />
-                    <Tooltip cursor={{ fill: 'rgba(28,24,21,0.04)' }} content={loyaltyChartTooltip} />
-                    <Bar dataKey="given" fill="#1C1815" radius={[4, 4, 0, 0]} barSize={(isAllTimeYearly || activeMeta.interval === 'hourly') ? 20 : (activeMeta.interval === 'daily_numbers' ? 8 : 15)} name={t('admin.statistics.points_given')} />
-                    <Bar dataKey="redeemed" fill="#D6336C" radius={[4, 4, 0, 0]} barSize={(isAllTimeYearly || activeMeta.interval === 'hourly') ? 20 : (activeMeta.interval === 'daily_numbers' ? 8 : 15)} name={t('admin.statistics.points_redeemed')} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-          </div>
+          <AdminTabContainer
+            tabId="statistics_loyalty_chart"
+            fallback={<></>}
+            renderProps={{
+              stats: loyaltyStats,
+              interval,
+              isAllTimeMonthly,
+              isAllTimeYearly,
+              uiDateLocale,
+            }}
+          />
         )}
 
         {canViewCustomers && (analyticsLocked ? (
