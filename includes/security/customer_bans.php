@@ -104,42 +104,26 @@ function dracodesk_customer_ban_blocks_sessions($customer_id){
 }
 
 /**
- * Create or update a customer ban.
- * $expires_at accepts null/empty (permanent), ISO datetime, unix timestamp, or mysql datetime.
+ * Create or update a permanent customer ban (manual merchant decision).
+ *
+ * This is the only customer-ban writer that lives in the free core, and it is
+ * always permanent (expires_at = NULL). Temporary manual bans are a paid
+ * capability owned by the DracoDesk Pro add-on, which writes to the same
+ * `banned_customers` table through its own engine. Automatic temporary locks
+ * after repeated failed logins use dracodesk_auto_lock_customer() below.
  */
-function dracodesk_ban_customer($customer_id, $reason = '', $expires_at = null, $type = 'manual'){
+function dracodesk_ban_customer($customer_id, $reason = ''){
   $cid = (int)$customer_id;
   if ($cid <= 0) return false;
 
   $reason = sanitize_text_field((string)$reason);
-  $type = in_array($type, array('manual','auto'), true) ? $type : 'manual';
-
-  // Never downgrade an active manual ban to an automatic one. An attacker who
-  // triggers five failed logins must not be able to turn the merchant's ban
-  // into a temporary lock that spares existing sessions.
-  if ($type === 'auto'){
-    $existing_ban = dracodesk_get_customer_ban($cid);
-    if ($existing_ban && isset($existing_ban['type']) && (string)$existing_ban['type'] === 'manual'){
-      return true;
-    }
-  }
-
-  $exp = null;
-  if ($expires_at !== null && $expires_at !== ''){
-    if (is_numeric($expires_at)){
-      $exp = gmdate('Y-m-d H:i:s', (int)$expires_at);
-    } else {
-      $ts = strtotime((string)$expires_at);
-      if ($ts){ $exp = gmdate('Y-m-d H:i:s', $ts); }
-    }
-  }
 
   global $wpdb;
   $p = dracodesk_table_prefix();
   $has_type = dracodesk_banned_customers_has_type_col();
   $exists = $wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE customer_id=%d LIMIT 1", $p . 'banned_customers', $cid));
   if ($exists){
-    $data   = $has_type ? array('reason' => $reason, 'expires_at' => $exp, 'type' => $type) : array('reason' => $reason, 'expires_at' => $exp);
+    $data   = $has_type ? array('reason' => $reason, 'expires_at' => null, 'type' => 'manual') : array('reason' => $reason, 'expires_at' => null);
     $format = $has_type ? array('%s','%s','%s') : array('%s','%s');
     $ok = $wpdb->update(
       $p.'banned_customers',
@@ -150,7 +134,78 @@ function dracodesk_ban_customer($customer_id, $reason = '', $expires_at = null, 
     );
     if ($ok === false) return false;
   } else {
-    $data   = $has_type ? array('customer_id' => $cid, 'type' => $type, 'reason' => $reason, 'expires_at' => $exp) : array('customer_id' => $cid, 'reason' => $reason, 'expires_at' => $exp);
+    $data   = $has_type ? array('customer_id' => $cid, 'type' => 'manual', 'reason' => $reason, 'expires_at' => null) : array('customer_id' => $cid, 'reason' => $reason, 'expires_at' => null);
+    $format = $has_type ? array('%d','%s','%s','%s') : array('%d','%s','%s');
+    $ok = $wpdb->insert(
+      $p.'banned_customers',
+      $data,
+      $format
+    );
+    if (!$ok) return false;
+  }
+
+  // A manual ban revokes live sessions immediately.
+  if (function_exists('dracodesk_destroy_all_sessions')){
+    dracodesk_destroy_all_sessions($cid);
+  }
+  if (function_exists('dracodesk_customer_ban_cache_clear')){
+    dracodesk_customer_ban_cache_clear($cid);
+  }
+  return true;
+}
+
+/**
+ * Automatic temporary lock after repeated failed login attempts.
+ *
+ * Automatic protection is always temporary and only blocks new logins: an
+ * already signed-in customer keeps working. It never overwrites an active
+ * manual ban (permanent or a temporary ban created by the paid add-on).
+ *
+ * $expires_at accepts unix timestamp, ISO datetime, or mysql datetime.
+ */
+function dracodesk_auto_lock_customer($customer_id, $reason = '', $expires_at = null){
+  $cid = (int)$customer_id;
+  if ($cid <= 0) return false;
+
+  $reason = sanitize_text_field((string)$reason);
+
+  $exp = null;
+  if ($expires_at !== null && $expires_at !== ''){
+    if (is_numeric($expires_at)){
+      $exp = gmdate('Y-m-d H:i:s', (int)$expires_at);
+    } else {
+      $ts = strtotime((string)$expires_at);
+      if ($ts){ $exp = gmdate('Y-m-d H:i:s', $ts); }
+    }
+  }
+  // Automatic locks are always temporary: never create an endless lock.
+  if ($exp === null || $exp === ''){
+    return false;
+  }
+
+  // Never downgrade an active manual ban to an automatic one.
+  $existing_ban = dracodesk_get_customer_ban($cid);
+  if ($existing_ban && isset($existing_ban['type']) && (string)$existing_ban['type'] === 'manual'){
+    return true;
+  }
+
+  global $wpdb;
+  $p = dracodesk_table_prefix();
+  $has_type = dracodesk_banned_customers_has_type_col();
+  $exists = $wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE customer_id=%d LIMIT 1", $p . 'banned_customers', $cid));
+  if ($exists){
+    $data   = $has_type ? array('reason' => $reason, 'expires_at' => $exp, 'type' => 'auto') : array('reason' => $reason, 'expires_at' => $exp);
+    $format = $has_type ? array('%s','%s','%s') : array('%s','%s');
+    $ok = $wpdb->update(
+      $p.'banned_customers',
+      $data,
+      array('customer_id' => $cid),
+      $format,
+      array('%d')
+    );
+    if ($ok === false) return false;
+  } else {
+    $data   = $has_type ? array('customer_id' => $cid, 'type' => 'auto', 'reason' => $reason, 'expires_at' => $exp) : array('customer_id' => $cid, 'reason' => $reason, 'expires_at' => $exp);
     $format = $has_type ? array('%d','%s','%s','%s') : array('%d','%s','%s');
     $ok = $wpdb->insert(
       $p.'banned_customers',
@@ -161,9 +216,6 @@ function dracodesk_ban_customer($customer_id, $reason = '', $expires_at = null, 
   }
 
   // Automatic locks keep live sessions; only a manual ban revokes them.
-  if ($type === 'manual' && function_exists('dracodesk_destroy_all_sessions')){
-    dracodesk_destroy_all_sessions($cid);
-  }
   if (function_exists('dracodesk_customer_ban_cache_clear')){
     dracodesk_customer_ban_cache_clear($cid);
   }

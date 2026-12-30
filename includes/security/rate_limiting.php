@@ -221,31 +221,31 @@ function dracodesk_security_ip_record_failure($ip, $context = 'login_failed'){
   $retry_after = 0;
   $existing_ban = dracodesk_security_existing_ip_ban($ip);
 
-  if ($desired_level === 2 && function_exists('dracodesk_ip_ban_upsert')){
+  if ($desired_level === 2 && function_exists('dracodesk_ip_auto_lock')){
     $until = $now + (int)$cfg['ip_l2_lock_seconds'];
     if (dracodesk_security_ip_should_issue_auto_lock($existing_ban, $until)){
-      if (dracodesk_ip_ban_upsert($ip, 'auto', 'Auto temporary IP block after repeated failed attempts (Level 2).', $until, 'auth_only')){
+      if (dracodesk_ip_auto_lock($ip, 'Auto temporary IP block after repeated failed attempts (Level 2).', $until)){
         $issued_level = 2;
         $l2_events[] = $now;
       }
     }
     $retry_after = (int)$cfg['ip_l2_lock_seconds'];
-  } elseif ($desired_level === 3 && function_exists('dracodesk_ip_ban_upsert')){
+  } elseif ($desired_level === 3 && function_exists('dracodesk_ip_auto_lock')){
     $until = $now + (int)$cfg['ip_l3_lock_seconds'];
     if (dracodesk_security_ip_should_issue_auto_lock($existing_ban, $until)){
       // Automatic escalation lengthens the window but never widens the scope.
       // An IP block can only stop sign-in/registration; blocking the whole site
       // stays a human decision.
-      if (dracodesk_ip_ban_upsert($ip, 'auto', 'Automatic extended IP block after repeated failed attempts (Level 3).', $until, 'auth_only')){
+      if (dracodesk_ip_auto_lock($ip, 'Automatic extended IP block after repeated failed attempts (Level 3).', $until)){
         $issued_level = 3;
         $l3_events[] = $now;
       }
     }
     $retry_after = (int)$cfg['ip_l3_lock_seconds'];
-  } elseif ($desired_level === 4 && function_exists('dracodesk_ip_ban_upsert')){
+  } elseif ($desired_level === 4 && function_exists('dracodesk_ip_auto_lock')){
     $until = $now + (int)$cfg['ip_l4_lock_seconds'];
     if (dracodesk_security_ip_should_issue_auto_lock($existing_ban, $until)){
-      if (dracodesk_ip_ban_upsert($ip, 'auto', 'Automatic extended IP block after repeated failed attempts (Level 4).', $until, 'auth_only')){
+      if (dracodesk_ip_auto_lock($ip, 'Automatic extended IP block after repeated failed attempts (Level 4).', $until)){
         $issued_level = 4;
       }
     }
@@ -342,11 +342,11 @@ function dracodesk_security_login_record_failure($identity, $ip, $customer_id = 
   }
   dracodesk_security_state_set('login', $id, $state, $ttl);
 
-  // Enforce account-level temporary ban in DB for known customers.
+  // Enforce account-level temporary lock in DB for known customers.
   $cid = (int)$customer_id;
-  if ($cid > 0 && function_exists('dracodesk_ban_customer')){
+  if ($cid > 0 && function_exists('dracodesk_auto_lock_customer')){
     if ($level === 1){
-      dracodesk_ban_customer($cid, 'Temporary lock: repeated failed login attempts (Level 1).', $state['level1_until'], 'auto');
+      dracodesk_auto_lock_customer($cid, 'Temporary lock: repeated failed login attempts (Level 1).', $state['level1_until']);
     }
   }
 
@@ -419,8 +419,8 @@ function dracodesk_security_register_hit($ip){
   dracodesk_security_state_set('register', $ipn, $state, (int)$cfg['register_window_seconds'] + 10 * MINUTE_IN_SECONDS);
 
   if ($count > (int)$cfg['register_limit_per_hour']){
-    if (function_exists('dracodesk_ip_ban_upsert')){
-      dracodesk_ip_ban_upsert($ip, 'auto', 'Auto temporary IP block after excessive registration attempts.', $now + (int)$cfg['ip_l2_lock_seconds'], 'auth_only');
+    if (function_exists('dracodesk_ip_auto_lock')){
+      dracodesk_ip_auto_lock($ip, 'Auto temporary IP block after excessive registration attempts.', $now + (int)$cfg['ip_l2_lock_seconds']);
     }
     return array(
       'blocked' => true,

@@ -366,9 +366,9 @@ function dracodesk_password_reset_can_request($email, $ip){
     // Automatic escalation is auth_only (sign-in/registration) and can never
     // widen to the whole site; blocking browsing stays a manual act.
     if (count($block_events) >= (int)$cfg['ip_escalation_after']){
-      if (function_exists('dracodesk_ip_ban_upsert')){
+      if (function_exists('dracodesk_ip_auto_lock')){
         $ban_until = $now + (int)$cfg['ip_escalation_ban_seconds'];
-        dracodesk_ip_ban_upsert($ip, 'auto', 'Automatic extended IP block after excessive forgot-password requests (escalation).', $ban_until, 'auth_only');
+        dracodesk_ip_auto_lock($ip, 'Automatic extended IP block after excessive forgot-password requests (escalation).', $ban_until);
       }
       return array('allowed' => false, 'reason' => 'ip_blocked', 'retry_after' => (int)$cfg['ip_escalation_ban_seconds']);
     }

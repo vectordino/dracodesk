@@ -54,165 +54,6 @@ function dracodesk_wc_order_dracodesk_customer_id($order){
     return 0;
 }
 
-function dracodesk_wc_record_internal_loyalty_coupon_usage($order){
-    if (!$order || !is_a($order, 'WC_Order')){ return; }
-    if (!function_exists('dracodesk_table_prefix')){ return; }
-
-    $flag = $order->get_meta('_dracodesk_loyalty_coupons_recorded', true);
-    if (!empty($flag)){ return; }
-
-    $order_id = (int) $order->get_id();
-    if ($order_id <= 0){ return; }
-
-    $coupon_codes = $order->get_coupon_codes();
-    if (!is_array($coupon_codes) || empty($coupon_codes)){
-        if (function_exists('WC') && WC() && is_object(WC()->cart)){
-            $cart_codes = WC()->cart->get_applied_coupons();
-            if (is_array($cart_codes) && !empty($cart_codes)){
-                $coupon_codes = $cart_codes;
-            }
-        }
-    }
-    if (!is_array($coupon_codes) || empty($coupon_codes)){
-        return;
-    }
-
-    // The coupon CODE is the identity here, not the order's customer mapping.
-    // A customer can edit the billing email at checkout and the order linker then
-    // rewrites `_dracodesk_customer_id` (and even the WC customer) from that email.
-    // Matching on the rewritten customer id left the real owner's coupon unused —
-    // and reusable. The gate already proved the code belongs to the current user
-    // before it could enter the cart; the row itself stores the owner.
-    $current_uid = function_exists('get_current_user_id') ? (int) get_current_user_id() : 0;
-    $current_cid = $current_uid > 0 ? (int) get_user_meta($current_uid, 'dracodesk_customer_id', true) : 0;
-
-    global $wpdb;
-    $p = dracodesk_table_prefix();
-    $now = current_time('mysql');
-
-    $updated_any = false;
-    foreach($coupon_codes as $code){
-        $code = strtoupper(trim((string)$code));
-        if ($code === '') continue;
-        $row = $wpdb->get_row($wpdb->prepare(
-            "SELECT id, customer_id, coupon_is_used FROM %i WHERE coupon_code=%s LIMIT 1", $p . 'loyalty_transactions',
-            $code
-        ), ARRAY_A);
-        if (!is_array($row) || empty($row['id'])){ continue; }
-        if (!empty($row['coupon_is_used'])){ continue; }
-        // At checkout we know who is applying it; never consume another
-        // customer's code even if it somehow reached this order. Async/admin
-        // contexts have no current customer and fall through to the code itself.
-        if ($current_cid > 0 && (int)$row['customer_id'] !== $current_cid){ continue; }
-
-        $ok = $wpdb->update(
-            $p.'loyalty_transactions',
-            array('coupon_is_used'=>1,'coupon_used_order_id'=>$order_id,'coupon_used_at'=>$now),
-            array('id'=>(int)$row['id'],'coupon_is_used'=>0),
-            array('%d','%d','%s'),
-            array('%d','%d')
-        );
-        if ($ok !== false && $ok > 0){
-            $updated_any = true;
-        }
-    }
-
-    if ($updated_any){
-        $order->update_meta_data('_dracodesk_loyalty_coupons_recorded', 'yes');
-        $order->save();
-    }
-}
-
-function dracodesk_wc_record_internal_loyalty_coupon_usage_by_order_id($order_id){
-    $order_id = (int)$order_id;
-    if ($order_id <= 0){ return; }
-    if (!function_exists('wc_get_order')){ return; }
-    $order = wc_get_order($order_id);
-    if ($order && is_a($order, 'WC_Order')){
-        dracodesk_wc_record_internal_loyalty_coupon_usage($order);
-    }
-}
-
-/**
- * Re-claim the coupon when an order reaches a committed status.
- *
- * Creation hooks consume the coupon as soon as the order exists, which is what
- * stops two pending checkouts from spending the same code. But the coupon is
- * restored on cancel/fail/refund, and an order can be revived from one of those
- * statuses (payment retried, refund reversed). Without this hook the revived
- * order keeps its discount while the coupon becomes reusable. The recorded flag
- * and the `coupon_is_used=0` guard keep this idempotent.
- */
-function dracodesk_wc_record_internal_loyalty_coupon_usage_on_status($order_id, $old_status, $new_status, $order){
-    if (!in_array((string)$new_status, array('processing','completed','on-hold'), true)){
-        return;
-    }
-    if (!$order || !is_a($order, 'WC_Order')){
-        if (!function_exists('wc_get_order')){ return; }
-        $order = wc_get_order($order_id);
-    }
-    if ($order && is_a($order, 'WC_Order')){
-        dracodesk_wc_record_internal_loyalty_coupon_usage($order);
-    }
-}
-
-function dracodesk_wc_restore_internal_loyalty_coupon_on_cancel($order_id, $old_status, $new_status, $order){
-    $new_status = (string)$new_status;
-    // A full refund undoes the purchase the coupon was spent on. The points were
-    // paid at redemption time and are never refunded by the reversal (that only
-    // claws back the points the order EARNED), so keeping the coupon marked used
-    // would silently destroy the customer's credit. 'refunded' is therefore
-    // restored exactly like a cancellation. Partial refunds keep the order status,
-    // so they do not reach this branch.
-    if (!in_array($new_status, array('cancelled','failed','refunded'), true)){
-        return;
-    }
-    if (!$order || !is_a($order, 'WC_Order')){ return; }
-    if (!function_exists('dracodesk_table_prefix')){ return; }
-
-    global $wpdb;
-    $p = dracodesk_table_prefix();
-    $table = $p.'loyalty_transactions';
-    $col = $wpdb->get_var($wpdb->prepare("SHOW COLUMNS FROM %i LIKE %s", $table, 'coupon_code'));
-    if (!$col){
-        return;
-    }
-
-    $order_id = (int)$order_id;
-    if ($order_id <= 0){ return; }
-
-    $coupon_codes = $order->get_coupon_codes();
-    if (!is_array($coupon_codes) || empty($coupon_codes)){
-        return;
-    }
-
-    foreach($coupon_codes as $code){
-        $code = strtoupper(trim((string)$code));
-        if ($code === '') continue;
-
-        // Restore by code + the order that consumed it. The customer mapping on the
-        // order can be rewritten from the billing email, so it must not decide which
-        // owner's coupon is released.
-        $row = $wpdb->get_row($wpdb->prepare(
-            "SELECT id FROM %i WHERE coupon_code=%s AND coupon_is_used=1 AND coupon_used_order_id=%d LIMIT 1", $table,
-            $code,
-            $order_id
-        ), ARRAY_A);
-        if (!is_array($row) || empty($row['id'])){ continue; }
-
-        $wpdb->update(
-            $table,
-            array('coupon_is_used'=>0,'coupon_used_order_id'=>null,'coupon_used_at'=>null),
-            array('id'=>(int)$row['id']),
-            array('%d','%d','%s'),
-            array('%d')
-        );
-    }
-
-    $order->delete_meta_data('_dracodesk_loyalty_coupons_recorded');
-    $order->save();
-}
-
 /**
  * التحقق من تفعيل WooCommerce
  */
@@ -267,24 +108,15 @@ function dracodesk_wc_init() {
     // تعديل عدد المستخدمين في لوحة التحكم
     add_filter('views_users', 'dracodesk_wc_adjust_user_counts');
 
-    add_filter('woocommerce_get_coupon_data', 'dracodesk_wc_internal_loyalty_coupon_data', 9, 2);
     add_filter('woocommerce_get_shop_coupon_data', 'dracodesk_wc_virtual_coupon_data', 10, 2);
-    add_filter('woocommerce_get_shop_coupon_data', 'dracodesk_wc_internal_loyalty_coupon_data', 9, 2);
     add_filter('woocommerce_coupon_is_valid', 'dracodesk_wc_virtual_coupon_is_valid', 10, 2);
     add_action('woocommerce_checkout_process', 'dracodesk_wc_final_coupon_validation', 10);
     add_action('woocommerce_checkout_create_order', 'dracodesk_wc_record_virtual_coupon_usage', 19, 1);
-    add_action('woocommerce_checkout_create_order', 'dracodesk_wc_record_internal_loyalty_coupon_usage', 18, 1);
     add_action('woocommerce_checkout_order_created', 'dracodesk_wc_record_virtual_coupon_usage', 30, 1);
-    add_action('woocommerce_checkout_order_created', 'dracodesk_wc_record_internal_loyalty_coupon_usage', 29, 1);
     add_action('woocommerce_new_order', 'dracodesk_wc_record_virtual_coupon_usage_by_order_id', 50, 1);
-    add_action('woocommerce_new_order', 'dracodesk_wc_record_internal_loyalty_coupon_usage_by_order_id', 49, 1);
     add_action('woocommerce_checkout_order_processed', 'dracodesk_wc_record_virtual_coupon_usage_by_order_id', 20, 1);
-    add_action('woocommerce_checkout_order_processed', 'dracodesk_wc_record_internal_loyalty_coupon_usage_by_order_id', 19, 1);
     add_action('woocommerce_order_status_changed', 'dracodesk_wc_record_virtual_coupon_usage_on_complete', 19, 4);
     add_action('woocommerce_order_status_changed', 'dracodesk_wc_virtual_coupon_on_status_changed', 20, 4);
-    add_action('woocommerce_order_status_changed', 'dracodesk_wc_restore_internal_loyalty_coupon_on_cancel', 22, 4);
-    // After the restore (22): a revived order re-claims the coupon it still holds.
-    add_action('woocommerce_order_status_changed', 'dracodesk_wc_record_internal_loyalty_coupon_usage_on_status', 23, 4);
 
     // Coupon categories filter & free-shipping hooks (moved from coupon-categories-filter.php
     // so they are only registered when WooCommerce is active — Graceful Degradation).
@@ -297,87 +129,6 @@ function dracodesk_wc_init() {
     add_action('woocommerce_applied_coupon', 'dracodesk_wc_add_free_shipping_notice');
 }
 add_action('plugins_loaded', 'dracodesk_wc_init', 20);
-
-function dracodesk_wc_internal_loyalty_coupon_get_row($code){
-    static $has_cols = null;
-    global $wpdb;
-    $p = dracodesk_table_prefix();
-
-    if ($has_cols === null){
-        $has_cols = false;
-        $table = $p.'loyalty_transactions';
-        $col = $wpdb->get_var($wpdb->prepare("SHOW COLUMNS FROM %i LIKE %s", $table, 'coupon_code'));
-        if ($col){
-            $has_cols = true;
-        }
-    }
-
-    if (!$has_cols){
-        return null;
-    }
-
-    $code = strtoupper(trim((string)$code));
-    if ($code === '') return null;
-    return $wpdb->get_row($wpdb->prepare(
-        "SELECT id, customer_id, coupon_code, coupon_value, coupon_is_used, coupon_expires_at FROM %i WHERE coupon_code=%s LIMIT 1", $p . 'loyalty_transactions',
-        $code
-    ), ARRAY_A);
-}
-
-function dracodesk_wc_internal_loyalty_coupon_data($data, $code){
-    if ($data !== false){ return $data; }
-    if (!function_exists('dracodesk_table_prefix')){ return $data; }
-    if (!function_exists('dracodesk_wc_current_dracodesk_customer_id')){ return $data; }
-
-    // Require login for loyalty internal coupons
-    if (!function_exists('is_user_logged_in') || !is_user_logged_in()){
-        return $data;
-    }
-
-    $row = dracodesk_wc_internal_loyalty_coupon_get_row($code);
-    if (!is_array($row) || empty($row['id'])){ return $data; }
-
-    $wp_uid = get_current_user_id();
-    $customer_id = $wp_uid ? (int) get_user_meta($wp_uid, 'dracodesk_customer_id', true) : 0;
-    if ($customer_id <= 0){ return $data; }
-    if ((int)$row['customer_id'] !== $customer_id){ return $data; }
-
-    if (!empty($row['coupon_is_used'])){ return $data; }
-
-    $expires_at = isset($row['coupon_expires_at']) ? (string)$row['coupon_expires_at'] : '';
-    $expired = false;
-    if ($expires_at !== ''){
-        $ts = function_exists('dracodesk_coupon_local_timestamp') ? dracodesk_coupon_local_timestamp($expires_at) : strtotime($expires_at);
-        // Unparseable dates are treated as expired, matching the old coercion
-        // (strtotime(false) <= now was true) so checkout never accepts them.
-        $expired = ($ts === false) || ($ts !== null && $ts <= time());
-    }
-    if ($expired){
-        return $data;
-    }
-
-    $amount = isset($row['coupon_value']) ? (float)$row['coupon_value'] : 0.0;
-    if ($amount <= 0){ return $data; }
-
-    return array(
-        'id' => 0,
-        'code' => isset($row['coupon_code']) ? (string)$row['coupon_code'] : strtoupper((string)$code),
-        'description' => 'loyalty_internal',
-        'discount_type' => 'fixed_cart',
-        'amount' => (string)$amount,
-        'individual_use' => false,
-        'product_ids' => array(),
-        'exclude_product_ids' => array(),
-        'usage_limit' => 1,
-        'usage_limit_per_user' => 0,
-        'limit_usage_to_x_items' => null,
-        'free_shipping' => false,
-        'exclude_sale_items' => false,
-        'minimum_amount' => '',
-        'maximum_amount' => '',
-        'customer_email' => array(),
-    );
-}
 
 /**
  * ========================================
@@ -931,44 +682,6 @@ function dracodesk_wc_virtual_coupon_is_valid($valid, $wc_coupon){
     }
 
     $code = $wc_coupon->get_code();
-
-    // Internal Loyalty Coupons (stored only in loyalty_transactions)
-    if (function_exists('dracodesk_table_prefix') && function_exists('dracodesk_wc_internal_loyalty_coupon_get_row')){
-        $row = dracodesk_wc_internal_loyalty_coupon_get_row($code);
-        if (is_array($row) && !empty($row['id'])){
-            if (!function_exists('is_user_logged_in') || !is_user_logged_in()){
-                throw new Exception(esc_html__('This coupon is exclusive to site members. Please sign in or create an account to use the discount!', 'dracodesk'));
-            }
-            $wp_uid = get_current_user_id();
-            $customer_id = $wp_uid ? (int) get_user_meta($wp_uid, 'dracodesk_customer_id', true) : 0;
-            if ((int)$customer_id <= 0){ throw new Exception(esc_html__('This coupon is for the account owner only', 'dracodesk')); }
-            if ((int)$row['customer_id'] !== (int)$customer_id){
-                throw new Exception(esc_html__('Sorry, this coupon is not intended for your account.', 'dracodesk'));
-            }
-            if (!empty($row['coupon_is_used'])){
-                throw new Exception(esc_html__('This coupon has already been used and cannot be used again', 'dracodesk'));
-            }
-            $expires_at = isset($row['coupon_expires_at']) ? (string)$row['coupon_expires_at'] : '';
-            if ($expires_at !== ''){
-                $ts = function_exists('dracodesk_coupon_local_timestamp') ? dracodesk_coupon_local_timestamp($expires_at) : strtotime($expires_at);
-                if ($ts === false || ($ts !== null && $ts <= time())){
-                    throw new Exception(esc_html__('This coupon has expired', 'dracodesk'));
-                }
-            }
-            $coupon_value = isset($row['coupon_value']) ? (float)$row['coupon_value'] : 0;
-            if ($coupon_value > 0 && function_exists('WC') && WC() && is_object(WC()->cart)){
-                $cart_total = (float) WC()->cart->get_subtotal();
-                if ($cart_total < $coupon_value){
-                    throw new Exception(wp_kses_post(sprintf(
-                        /* translators: %s: minimum order amount */
-                        __('This coupon only applies to orders of %s or more', 'dracodesk'),
-                        wc_price($coupon_value)
-                    )));
-                }
-            }
-            return true;
-        }
-    }
 
     if (!function_exists('dracodesk_coupon_get_by_code') || !function_exists('dracodesk_coupon_validate_for_customer')){
         return $valid;

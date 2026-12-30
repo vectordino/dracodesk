@@ -619,23 +619,27 @@ function dracodesk_ip_ban_request_blocks_sessions(){
   return ($type === 'manual');
 }
 
-function dracodesk_ip_ban_upsert($ip, $type = 'auto', $reason = '', $expires_at = null, $scope = null, $force = false){
+/**
+ * Automatic temporary IP lock after repeated failures / excessive requests.
+ *
+ * This is the only IP-ban writer that lives in the free core. It always writes
+ * an automatic, temporary `auth_only` row: it can block sign-in, registration
+ * and other sensitive actions, but never full-site browsing. Creating a manual
+ * IP ban (temporary or permanent, auth_only or site_wide) is a paid capability
+ * owned by the DracoDesk Pro add-on, which writes to the same `banned_ips`
+ * table through its own engine.
+ *
+ * Automatic protection never overwrites an active manual IP ban.
+ */
+function dracodesk_ip_auto_lock($ip, $reason = '', $expires_at = null){
   $nip = dracodesk_ip_ban_normalize_ip($ip);
   if ($nip === '' || $nip === 'unknown') return false;
-  $type = ((string)$type === 'manual') ? 'manual' : 'auto';
-
-  // Automatic protection may lengthen but never widen: an auto ban is always
-  // auth_only. Only a human (manual) action can block the whole site.
-  if ($type !== 'manual'){
-    $scope = 'auth_only';
-  }
-  $scope = dracodesk_ip_ban_scope_normalize($scope, $type);
   $reason = sanitize_text_field((string)$reason);
 
   // Hard-protected addresses (CDN edges, the server, private/loopback ranges)
-  // can never be banned. The acting admin's own current IP needs an explicit
-  // `force` (REST only), so a normal UI click cannot lock the operator out.
-  if (dracodesk_ip_ban_protection_reason($nip, (bool)$force, $type === 'manual') !== ''){
+  // can never be banned. An automatic lock targets the requester itself, so
+  // the "own IP" rule does not apply here.
+  if (dracodesk_ip_ban_protection_reason($nip, false, false) !== ''){
     return false;
   }
 
@@ -648,12 +652,9 @@ function dracodesk_ip_ban_upsert($ip, $type = 'auto', $reason = '', $expires_at 
       if ($ts){ $exp = gmdate('Y-m-d H:i:s', $ts); }
     }
   }
-  if ($type === 'manual' && ($exp === null || $exp === '')){
-    $exp = null;
-  }
   // Automatic protection is always temporary: never let an auto caller create
   // a permanent row by forgetting the expiry.
-  if ($type !== 'manual' && ($exp === null || $exp === '')){
+  if ($exp === null || $exp === ''){
     $exp = gmdate('Y-m-d H:i:s', time() + HOUR_IN_SECONDS);
   }
 
@@ -665,31 +666,29 @@ function dracodesk_ip_ban_upsert($ip, $type = 'auto', $reason = '', $expires_at 
     : $wpdb->get_row($wpdb->prepare("SELECT id,type,expires_at FROM %i WHERE ip=%s LIMIT 1", $p . 'banned_ips', $nip), ARRAY_A);
   if ($row){
     $current_type = isset($row['type']) ? (string)$row['type'] : 'auto';
-    $current_scope = dracodesk_ip_ban_row_scope($row);
-    if ($current_type === 'manual' && $current_scope === 'site_wide' && ($type !== 'manual' || $scope !== 'site_wide')){
+    // Never downgrade an active manual IP ban to an automatic one.
+    if ($current_type === 'manual'){
       return true;
     }
 
-    // Preserve longer temporary window on auto->auto updates.
-    if ($current_type === 'auto' && $type === 'auto'){
-      $cur_ts = dracodesk_parse_datetime_ts(isset($row['expires_at']) ? $row['expires_at'] : '');
-      $new_ts = dracodesk_parse_datetime_ts($exp);
-      if ($cur_ts > $new_ts){ $exp = isset($row['expires_at']) ? (string)$row['expires_at'] : $exp; }
-    }
+    // Preserve a longer temporary window on auto->auto updates.
+    $cur_ts = dracodesk_parse_datetime_ts(isset($row['expires_at']) ? $row['expires_at'] : '');
+    $new_ts = dracodesk_parse_datetime_ts($exp);
+    if ($cur_ts > $new_ts){ $exp = isset($row['expires_at']) ? (string)$row['expires_at'] : $exp; }
 
-    $data = array('type'=>$type, 'reason'=>$reason, 'expires_at'=>$exp);
+    $data = array('type'=>'auto', 'reason'=>$reason, 'expires_at'=>$exp);
     $fmt = array('%s','%s','%s');
     if ($has_scope){
-      $data['scope'] = $scope;
+      $data['scope'] = 'auth_only';
       $fmt[] = '%s';
     }
     $ok = $wpdb->update($p.'banned_ips', $data, array('ip'=>$nip), $fmt, array('%s'));
     if ($ok === false) return false;
   } else {
-    $data = array('ip'=>$nip, 'type'=>$type, 'reason'=>$reason, 'expires_at'=>$exp);
+    $data = array('ip'=>$nip, 'type'=>'auto', 'reason'=>$reason, 'expires_at'=>$exp);
     $fmt = array('%s','%s','%s','%s');
     if ($has_scope){
-      $data['scope'] = $scope;
+      $data['scope'] = 'auth_only';
       $fmt[] = '%s';
     }
     $ok = $wpdb->insert($p.'banned_ips', $data, $fmt);

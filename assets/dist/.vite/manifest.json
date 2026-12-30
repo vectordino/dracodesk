@@ -472,8 +472,8 @@
       "_i18n-BvbkOjTC.js"
     ]
   },
-  "_usePasswordPolicy-DEVHXSkz.js": {
-    "file": "assets/usePasswordPolicy-DEVHXSkz.js",
+  "_usePasswordPolicy-BNNhkxe2.js": {
+    "file": "assets/usePasswordPolicy-BNNhkxe2.js",
     "name": "usePasswordPolicy",
     "imports": [
       "_i18n-BvbkOjTC.js",
@@ -501,7 +501,7 @@
     "isDynamicEntry": true
   },
   "src/admin/components/AuthSecuritySettings.tsx": {
-    "file": "assets/AuthSecuritySettings-y7f0EVbu.js",
+    "file": "assets/AuthSecuritySettings-CZ0nwQFn.js",
     "name": "AuthSecuritySettings",
     "src": "src/admin/components/AuthSecuritySettings.tsx",
     "isDynamicEntry": true,
@@ -525,7 +525,7 @@
     ]
   },
   "src/admin/components/DataSyncSettings.tsx": {
-    "file": "assets/DataSyncSettings-DszZOc7c.js",
+    "file": "assets/DataSyncSettings-DI82zxdP.js",
     "name": "DataSyncSettings",
     "src": "src/admin/components/DataSyncSettings.tsx",
     "isDynamicEntry": true,
@@ -546,7 +546,7 @@
     ]
   },
   "src/admin/components/EmailsNotificationsSettings.tsx": {
-    "file": "assets/EmailsNotificationsSettings-CDrGesm3.js",
+    "file": "assets/EmailsNotificationsSettings-C1KGFxSL.js",
     "name": "EmailsNotificationsSettings",
     "src": "src/admin/components/EmailsNotificationsSettings.tsx",
     "isDynamicEntry": true,
@@ -568,7 +568,7 @@
     ]
   },
   "src/admin/components/GeneralSettings.tsx": {
-    "file": "assets/GeneralSettings-Dglp0gXE.js",
+    "file": "assets/GeneralSettings-xG4hYvec.js",
     "name": "GeneralSettings",
     "src": "src/admin/components/GeneralSettings.tsx",
     "isDynamicEntry": true,
@@ -644,7 +644,7 @@
     ]
   },
   "src/admin/components/LoyaltySettings.tsx": {
-    "file": "assets/LoyaltySettings-Dqd0dkvV.js",
+    "file": "assets/LoyaltySettings-BriqDTxp.js",
     "name": "LoyaltySettings",
     "src": "src/admin/components/LoyaltySettings.tsx",
     "isDynamicEntry": true,
@@ -665,7 +665,7 @@
     ]
   },
   "src/admin/components/Settings.tsx": {
-    "file": "assets/Settings-BxdrR_rO.js",
+    "file": "assets/Settings-Cpx8mWRF.js",
     "name": "Settings",
     "src": "src/admin/components/Settings.tsx",
     "isDynamicEntry": true,
@@ -695,7 +695,7 @@
     ]
   },
   "src/admin/components/SupportSettings.tsx": {
-    "file": "assets/SupportSettings-DWjXKfs-.js",
+    "file": "assets/SupportSettings-D7GBBIKl.js",
     "name": "SupportSettings",
     "src": "src/admin/components/SupportSettings.tsx",
     "isDynamicEntry": true,
@@ -718,7 +718,7 @@
     ]
   },
   "src/admin/main.tsx": {
-    "file": "assets/src/admin/main-CK5jbHfk.js",
+    "file": "assets/src/admin/main-BYtSXgQM.js",
     "name": "src/admin/main",
     "src": "src/admin/main.tsx",
     "isEntry": true,
@@ -912,7 +912,7 @@
     "src": "src/assets/previews/productflow-sneaker-2.webp"
   },
   "src/customer/main.tsx": {
-    "file": "assets/src/customer/main-B5ywcG1E.js",
+    "file": "assets/src/customer/main-Boh1-H6U.js",
     "name": "src/customer/main",
     "src": "src/customer/main.tsx",
     "isEntry": true,
@@ -979,13 +979,13 @@
     "src": "src/customer/templates/Porcelain/preview_en.webp"
   },
   "src/customer/templates/Vellum/VellumDashboard.tsx": {
-    "file": "assets/VellumDashboard-Ca7gKsnR.js",
+    "file": "assets/VellumDashboard-BNfdmHsS.js",
     "name": "VellumDashboard",
     "src": "src/customer/templates/Vellum/VellumDashboard.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_i18n-BvbkOjTC.js",
-      "_usePasswordPolicy-DEVHXSkz.js",
+      "_usePasswordPolicy-BNNhkxe2.js",
       "_datetime-CRYGi3fE.js",
       "src/customer/main.tsx",
       "_react-dom-DnFwgBJs.js",
@@ -1017,15 +1017,15 @@
     "src": "src/customer/templates/Vellum/preview_en.webp"
   },
   "src/customer/templates/default/Dashboard.tsx": {
-    "file": "assets/Dashboard-CrcY80nc.js",
+    "file": "assets/Dashboard-lsilvzIg.js",
     "name": "Dashboard",
     "src": "src/customer/templates/default/Dashboard.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_i18n-BvbkOjTC.js",
-      "_usePasswordPolicy-DEVHXSkz.js",
-      "_react-dom-DnFwgBJs.js",
+      "_usePasswordPolicy-BNNhkxe2.js",
       "src/customer/main.tsx",
+      "_react-dom-DnFwgBJs.js",
       "_google-consent-themes-CSEPcVw3.js",
       "_zap-B5OljJeg.js",
       "_trash-2-CvE7cnyW.js",

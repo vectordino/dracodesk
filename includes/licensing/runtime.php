@@ -2,9 +2,11 @@
 if (!defined('ABSPATH')) { exit; }
 
 function dracodesk_core_modules_index(){
-  // The index is exactly the paid set the add-on can actually provide (17 shipped
+  // The index is exactly the paid set the add-on can actually provide (16 shipped
   // ids). Deliberately absent:
   //   - notifications, abandoned_cart: the engine does not exist.
+  //   - custom_ban_message: feature removed (not implemented); no dead gate.
+  //   - forgot_code_advanced: now a free feature in the core policy.
   //   - support_logs, banned_customers_tab: shipped as free features (their context
   //     checks return true), so they must not be reported as gated.
   //   - coupons_advanced: the whole coupon system is free and unlimited.
@@ -23,7 +25,6 @@ function dracodesk_core_modules_index(){
     'recaptcha_v3',
     'manual_ban_temporary',
     'manual_ip_ban',
-    'custom_ban_message',
     'export_reports',
     'customer_notes',
     // The Gmail API engine moved to the add-on; SMTP (including the Gmail SMTP

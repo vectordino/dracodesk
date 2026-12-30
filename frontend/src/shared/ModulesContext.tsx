@@ -60,7 +60,6 @@ export type ModuleId =
   | 'recaptcha_v3'
   | 'manual_ban_temporary'
   | 'manual_ip_ban'
-  | 'custom_ban_message'
   | 'export_reports'
   | 'customer_notes'
   | 'gmail_api'
@@ -68,7 +67,7 @@ export type ModuleId =
 type ModuleFlags = Record<ModuleId, number>
 
 // Keep in exact sync with dracodesk_core_modules_index() in
-// includes/licensing/runtime.php (17 shipped paid modules).
+// includes/licensing/runtime.php (16 shipped paid modules).
 const MODULE_IDS: ModuleId[] = [
   'loyalty',
   'analytics_advanced', 'chat',
@@ -76,7 +75,7 @@ const MODULE_IDS: ModuleId[] = [
   'template_editor', 'google_auth', 'phone_auth',
   'advanced_password_policy', 'recaptcha_v3',
   'manual_ban_temporary', 'manual_ip_ban',
-  'custom_ban_message', 'export_reports', 'customer_notes', 'gmail_api',
+  'export_reports', 'customer_notes', 'gmail_api',
 ]
 
 /**

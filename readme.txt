@@ -3,7 +3,7 @@ Contributors: vectordino
 Tags: woocommerce, dashboard, wishlist, tickets, registration
 Requires at least: 6.2
 Tested up to: 7.2
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -64,11 +64,10 @@ WooCommerce is optional, but orders, coupons, reports and statistics, and the wi
 
 == Source Code ==
 
-The unminified source for the compiled runtime assets in `assets/dist` is publicly available in the project's source repository:
+The unminified source for the compiled runtime assets in `assets/dist` is included in this plugin package under `frontend/` and is also publicly available in the project's source repository:
 
+* Bundled source in this package: `frontend/src/` contains the TypeScript/React source for the admin app, customer app, forms, templates, and shared modules; `frontend/package.json`, `frontend/package-lock.json`, `frontend/vite.config.ts`, `frontend/tailwind.config.cjs`, `frontend/postcss.config.cjs`, `frontend/tsconfig.json`, `frontend/tsconfig.node.json`, `frontend/admin.html`, and `frontend/customer.html` contain the build configuration and entry HTML. `node_modules` is not included in the package.
 * Source repository: https://github.com/vectordino/dracodesk
-* `frontend/src/` contains the TypeScript/React source for the admin app, customer app, forms, templates, and shared modules.
-* `frontend/package.json`, `frontend/package-lock.json`, `frontend/vite.config.ts`, `frontend/tailwind.config.cjs`, and `frontend/postcss.config.cjs` contain the build configuration and exact dependency versions.
 * `assets/dist/.vite/manifest.json` maps each built entry and lazy chunk under `assets/dist/assets/` back to its source entry.
 
 To rebuild the assets:
@@ -163,6 +162,14 @@ The DracoDesk Pro Add-on is distributed separately from the free plugin. The off
 Yes. Front-end registration creates a standard WordPress user with the WooCommerce "customer" role (or "subscriber" when WooCommerce is not active) so the customer can sign in and manage their account. Sign-in sets the normal WordPress authentication cookie only after the customer's credentials, account status, rate limits, and optional reCAPTCHA check pass. Account deletion removes the linked WordPress user only after the request is confirmed and the 14-day grace period ends; privileged accounts are never deleted by that flow. The plugin never elevates a customer to an administrative role.
 
 == Changelog ==
+
+= 1.0.5 =
+
+* Moved paid manual temporary customer bans and manual IP bans (engine, REST routes, and admin UI) fully to the DracoDesk Pro add-on; the free plugin keeps permanent account bans, automatic temporary protection, ban display, and unbanning.
+* Moved the Vellum template live-chat tab to the DracoDesk Pro add-on; the free plugin keeps only the unread badge and the injection slot.
+* Moved the loyalty internal-coupon WooCommerce integration to the DracoDesk Pro add-on; the free coupon system is unchanged.
+* Removed stale unused feature remnants so the paid module registry matches the shipped Pro modules.
+* Bundled the unminified frontend source under `frontend/` in the plugin package and documented it in the Source Code section.
 
 = 1.0.4 =
 

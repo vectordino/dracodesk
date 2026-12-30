@@ -1,11 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ComponentType } from 'react';
 import vellumCss from './index.css?inline';
 import ShellNav from './ShellNav';
 import OrdersTab from './OrdersTab';
 import FavoritesTab from './FavoritesTab';
 import CouponsTab from './CouponsTab';
 import { useRegisteredCustomerTab } from '../../customerTabRegistry';
-import LiveChatTab from './LiveChatTab';
 import SupportTicketsTab from './SupportTicketsTab';
 import ProfileTab, { ProfileModals } from './ProfileTab';
 import { useCustomerContext } from '../../hooks/useCustomerContext';
@@ -28,6 +27,39 @@ function RewardsTabSlot({ token, base }: { token: string; base: string }) {
   return <RewardsTab token={token} base={base} />;
 }
 
+type VellumChatComponent = ComponentType<{ token: string; base: string }>;
+
+/**
+ * تبويبة الشات المباشر مدفوعة: Pro يعرّض مكوّنها على الناقل المشترك
+ * (`window.DracoDeskPro.customerChat.vellumSupport`) من حزمة `customer-chat/main`.
+ * المجاني يحتفظ بالفتحة والشكل الاحتياطي فقط، بلا أي منطق محادثة.
+ */
+function getInjectedVellumChatTab(): VellumChatComponent | null {
+  try {
+    const w = window as unknown as { DracoDeskPro?: { customerChat?: { vellumSupport?: unknown } } };
+    const c = w?.DracoDeskPro?.customerChat?.vellumSupport;
+    return typeof c === 'function' ? (c as VellumChatComponent) : null;
+  } catch {
+    return null;
+  }
+}
+
+function VellumChatUnavailable() {
+  return (
+    <section className="dd-lm-pane dd-lm-pane--fill">
+      <div className="dd-lm-void" style={{ margin: 'auto', padding: 28 }}>
+        <p>{t('support.unavailable', 'Live chat is currently unavailable')}</p>
+      </div>
+    </section>
+  );
+}
+
+function InjectedVellumChatTab({ token, base }: { token: string; base: string }) {
+  const Injected = getInjectedVellumChatTab();
+  if (Injected) return <Injected token={token} base={base} />;
+  return <VellumChatUnavailable />;
+}
+
 interface Props {
   token: string;
 }
@@ -44,6 +76,14 @@ export default function VellumDashboard({ token }: Props) {
   const [loggingOut, setLoggingOut] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [cssReady, setCssReady] = useState(false);
+  // إعادة رسم صامتة عند وصول حزمة شات Pro (قد يتأخر تقييمها عن أول رسم).
+  const [chatTick, setChatTick] = useState(0);
+  void chatTick;
+  useEffect(() => {
+    const onReady = () => setChatTick((n) => n + 1);
+    window.addEventListener('dracodesk-customer-chat-ready', onReady);
+    return () => window.removeEventListener('dracodesk-customer-chat-ready', onReady);
+  }, []);
 
   // التبويبات المفعّلة من إعدادات الواجهة (نفس قواعد useDashboard):
   // messages → support و details → profile، والولاء يشرط وجود الوحدة.
@@ -148,7 +188,7 @@ export default function VellumDashboard({ token }: Props) {
         {activeResolved === 'favorites' && <FavoritesTab token={token} base={base} />}
         {activeResolved === 'rewards' && <RewardsTabSlot token={token} base={base} />}
         {activeResolved === 'coupons' && <CouponsTab token={token} base={base} />}
-        {activeResolved === 'support' && supportMode === 'live_chat' && <LiveChatTab token={token} base={base} />}
+        {activeResolved === 'support' && supportMode === 'live_chat' && <InjectedVellumChatTab token={token} base={base} />}
         {activeResolved === 'support' && supportMode === 'tickets' && <SupportTicketsTab token={token} base={base} />}
         {activeResolved === 'profile' && (
           <ProfileTab

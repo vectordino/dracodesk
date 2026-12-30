@@ -629,6 +629,28 @@ const Customers: React.FC<{ onOverviewRefresh?: () => void; onStatsRefresh?: () 
       .catch(noop)
   }
 
+  // Generic snapshot refresh used after an injected paid panel performs its own
+  // action (for example the Pro temporary-ban / IP-ban panels). It re-reads the
+  // customer details and mirrors them into the visible lists without closing or
+  // remounting the modal.
+  const refreshCustomerDetails = (id: number) => {
+    const cid = Number(id || 0)
+    if (!cid) return
+    const url = buildRestUrl(base, `dracodesk/v1/admin/customers/${cid}`)
+    fetch(url, { cache: 'no-store', headers: { 'X-WP-Nonce': nonce } })
+      .then(r => r.json())
+      .then((j: any) => {
+        if (j && j.success && j.data) {
+          setDetails(j.data)
+          applyCustomerSnapshotToLists(j.data)
+          refreshBannedCount()
+          if (onOverviewRefresh) onOverviewRefresh()
+          if (onStatsRefresh) onStatsRefresh()
+        }
+      })
+      .catch(noop)
+  }
+
   const openDetails = (id: number) => {
     setSelectedId(id)
     setDetails(null)
@@ -679,11 +701,13 @@ const Customers: React.FC<{ onOverviewRefresh?: () => void; onStatsRefresh?: () 
     return () => window.removeEventListener('dracodesk-open-customer-details', handleOpenCustomerDetails as EventListener)
   }, [])
 
-  const banCustomer = async (reason: string, expires_at?: string) => {
+  // Free permanent account ban only. Temporary manual bans are created by the
+  // paid add-on's own panel and REST route.
+  const banCustomer = async (reason: string) => {
     if (!selectedId) return
     setBusy(true); setMsg(null)
     const url = buildRestUrl(base, `dracodesk/v1/admin/customers/${selectedId}/ban`)
-    const res = await fetch(url,{ method:'POST', headers:{ 'Content-Type':'application/json', 'X-WP-Nonce': nonce }, body: JSON.stringify({ reason, expires_at }) })
+    const res = await fetch(url,{ method:'POST', headers:{ 'Content-Type':'application/json', 'X-WP-Nonce': nonce }, body: JSON.stringify({ reason }) })
     const j = await res.json()
     if (j && j.success){
       openDetails(selectedId)
@@ -693,12 +717,7 @@ const Customers: React.FC<{ onOverviewRefresh?: () => void; onStatsRefresh?: () 
       if (onStatsRefresh) onStatsRefresh()
     } else {
       setBusy(false)
-      // The temporary half validates and caps the duration on the server (6.2b), so
-      // its two refusals get a real sentence instead of the generic failure text.
-      const code = j && j.error ? String(j.error) : ''
-      if (code === 'duration_too_long') setMsg(t('admin.customers.temporary_ban_cannot_longer_than_365'))
-      else if (code === 'invalid_duration') setMsg(t('admin.customers.please_choose_valid_ban_duration'))
-      else setMsg(t('admin.customers.could_not_apply_ban'))
+      setMsg(t('admin.customers.could_not_apply_ban'))
     }
   }
 
@@ -715,41 +734,6 @@ const Customers: React.FC<{ onOverviewRefresh?: () => void; onStatsRefresh?: () 
       if (onOverviewRefresh) onOverviewRefresh()
       if (onStatsRefresh) onStatsRefresh()
     } else { setBusy(false); setMsg(t('admin.customers.could_not_remove_ban')) }
-  }
-
-  const banCustomerIp = async (ip?: string, reason?: string, type: 'manual' | 'auto' = 'manual', scope: 'auth_only' | 'site_wide' = 'site_wide', expires_at?: string, permanent?: boolean) => {
-    if (!selectedId) return
-    setBusy(true); setMsg(null)
-    const url = buildRestUrl(base, `dracodesk/v1/admin/customers/${selectedId}/ip-ban`)
-    const body: any = { type, scope, reason: reason || '' }
-    if (ip && String(ip).trim() !== '') body.ip = String(ip).trim()
-    if (expires_at) body.expires_at = expires_at
-    if (permanent) body.permanent = true
-    const res = await fetch(url,{ method:'POST', headers:{ 'Content-Type':'application/json', 'X-WP-Nonce': nonce }, body: JSON.stringify(body) })
-    const j = await res.json()
-    if (j && j.success){
-      openDetails(selectedId)
-      // Optimistically mark the right badge; the details re-read below replaces
-      // this with the exact server snapshot (including an older ban on another
-      // detected IP).
-      setItems(arr => arr.map(it => it.id===selectedId ? {
-        ...it,
-        ...(scope === 'site_wide' ? { hard_ip_banned: true } : { auth_ip_banned: true }),
-      } : it))
-      setMsg(t('admin.customers.ip_ban_applied_successfully'))
-    } else {
-      setBusy(false)
-      // 6.2b/6.2c validate and cap the duration server-side; the refusals get a
-      // real sentence, reusing the keys the temporary ban already introduced.
-      const code = j?.error
-      if (code === 'no_ip_found') setMsg(t('admin.customers.no_ip_available_customer'))
-      else if (code === 'duration_too_long') setMsg(t('admin.customers.temporary_ban_cannot_longer_than_365'))
-      else if (code === 'invalid_duration') setMsg(t('admin.customers.please_choose_valid_ban_duration'))
-      else if (code === 'own_ip') setMsg(t('admin.customers.you_cannot_ban_own_ip_address'))
-      else if (code === 'protected_ip') setMsg(t('admin.customers.ip_address_protected_cannot_banned'))
-      else if (code === 'invalid_ip') setMsg(t('admin.customers.invalid_ip_address'))
-      else setMsg(t('admin.customers.could_not_apply_ip_ban'))
-    }
   }
 
   const unbanCustomerIp = async (ip?: string) => {
@@ -1284,8 +1268,8 @@ const Customers: React.FC<{ onOverviewRefresh?: () => void; onStatsRefresh?: () 
           msg={msg}
           onBan={banCustomer}
           onUnban={unbanCustomer}
-          onIpBan={banCustomerIp}
           onIpUnban={unbanCustomerIp}
+          onRefreshCustomer={refreshCustomerDetails}
           onLoyaltyBalanceChange={applyLoyaltyBalance}
         />
       )}
@@ -1339,7 +1323,7 @@ const Customers: React.FC<{ onOverviewRefresh?: () => void; onStatsRefresh?: () 
 
 export default Customers
 
-const CustomerDetailsModal: React.FC<{ isOpen: boolean; onClose: () => void; details: any; busy: boolean; msg: string | null; onBan: (reason: string, expires_at?: string) => void; onUnban: () => void; onIpBan: (ip?: string, reason?: string, type?: 'manual' | 'auto', scope?: 'auth_only' | 'site_wide', expires_at?: string, permanent?: boolean) => void; onIpUnban: (ip?: string) => void; onLoyaltyBalanceChange: (customerId: number, newBalance: number) => void; }> = ({ isOpen, onClose, details, busy, msg, onBan, onUnban, onIpBan, onIpUnban, onLoyaltyBalanceChange }) => {
+const CustomerDetailsModal: React.FC<{ isOpen: boolean; onClose: () => void; details: any; busy: boolean; msg: string | null; onBan: (reason: string) => void; onUnban: () => void; onIpUnban: (ip?: string) => void; onRefreshCustomer: (id: number) => void; onLoyaltyBalanceChange: (customerId: number, newBalance: number) => void; }> = ({ isOpen, onClose, details, busy, msg, onBan, onUnban, onIpUnban, onRefreshCustomer, onLoyaltyBalanceChange }) => {
   const { canCustomer, canSupport } = usePermissions()
   const { loyaltyEnabled } = useLoyaltyStatus()
   const { isLocked } = useModules()
@@ -1527,7 +1511,11 @@ const CustomerDetailsModal: React.FC<{ isOpen: boolean; onClose: () => void; det
                       <div className="dd-cst-submitrow"><button type="button" onClick={confirmPermanentBan} disabled={busy} className="dd-cst-btn rose dd-border">{t('admin.customers.confirm_permanent_ban')}</button></div>
                       <AdminTabContainer
                         tabId="customer_account_temp_ban"
-                        renderProps={{ customerId: details?.id, busy, onBan }}
+                        renderProps={{
+                          customerId: details?.id,
+                          busy,
+                          onRefresh: () => onRefreshCustomer(Number(details?.id || 0)),
+                        }}
                         fallback={
                           <div className="dd-cst-tempban-promo">
                             <span className="dd-cst-tempban-promo-ic"><Clock size={16} /></span>
@@ -1564,7 +1552,12 @@ const CustomerDetailsModal: React.FC<{ isOpen: boolean; onClose: () => void; det
             {(canSupport('ban_ip') || canSupport('unban_ip')) && (
               <AdminTabContainer
                 tabId="customer_ip_bans"
-                renderProps={{ details, busy, onIpBan, onIpUnban }}
+                renderProps={{
+                  details,
+                  busy,
+                  onIpUnban,
+                  onRefresh: () => onRefreshCustomer(Number(details?.id || 0)),
+                }}
                 fallback={
                   <>
                     {activeIpBans.length > 0 && (

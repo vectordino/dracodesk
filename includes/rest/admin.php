@@ -264,10 +264,18 @@ function dracodesk_register_admin_overview(){
       $sessions=(int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE expires_at>UTC_TIMESTAMP()", $p . 'sessions'));
       $sessions_total=(int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i", $p . 'sessions'));
       $messages_total=(int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i", $p . 'messages'));
-      $loyalty_points_total=(int) $wpdb->get_var($wpdb->prepare("SELECT COALESCE(SUM(points),0) FROM %i", $p . 'loyalty_transactions'));
-      $loyalty_points_available=(int) $wpdb->get_var($wpdb->prepare("SELECT COALESCE(SUM(balance),0) FROM %i", $p . 'loyalty_points'));
-      $loyalty_points_earned_total=(int) $wpdb->get_var($wpdb->prepare("SELECT COALESCE(SUM(points),0) FROM %i WHERE type='earned'", $p . 'loyalty_transactions'));
-      $loyalty_points_spent_total=(int) $wpdb->get_var($wpdb->prepare("SELECT COALESCE(SUM(points),0) FROM %i WHERE type='spent'", $p . 'loyalty_transactions'));
+      // Loyalty totals are paid-feature read-only metrics; report zeros while the
+      // loyalty module is locked instead of exposing figures from shared tables.
+      $loyalty_points_total=0;
+      $loyalty_points_available=0;
+      $loyalty_points_earned_total=0;
+      $loyalty_points_spent_total=0;
+      if (function_exists('dracodesk_rest_module_allows') && dracodesk_rest_module_allows('loyalty')){
+        $loyalty_points_total=(int) $wpdb->get_var($wpdb->prepare("SELECT COALESCE(SUM(points),0) FROM %i", $p . 'loyalty_transactions'));
+        $loyalty_points_available=(int) $wpdb->get_var($wpdb->prepare("SELECT COALESCE(SUM(balance),0) FROM %i", $p . 'loyalty_points'));
+        $loyalty_points_earned_total=(int) $wpdb->get_var($wpdb->prepare("SELECT COALESCE(SUM(points),0) FROM %i WHERE type='earned'", $p . 'loyalty_transactions'));
+        $loyalty_points_spent_total=(int) $wpdb->get_var($wpdb->prepare("SELECT COALESCE(SUM(points),0) FROM %i WHERE type='spent'", $p . 'loyalty_transactions'));
+      }
       $banned=(int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE expires_at IS NULL OR expires_at='0000-00-00 00:00:00' OR expires_at > UTC_TIMESTAMP()", $p . 'banned_customers'));
       
       // النظام الهجين لحساب إجمالي الخصومات
@@ -782,10 +790,13 @@ function dracodesk_register_admin_customer_details(){
   // are checked inside each route callback so WordPress never mistakes a
   // WP_REST_Response for a granted permission.
 
-  // عقل قرار الإجراء اليدوي انتقل إلى إضافة المدفوعة. المجاني يبقي
-  // المسارات والبوابات والصلاحيات وغلاف الجواب، ولم يبقَ له أي وصول إلى جدول الملاحظات
-  // ولا كتابة يدوية للحظر. خطّ واحد لكل ميزة: `dracodesk_customer_notes_action`
-  // و`dracodesk_temporary_ban_action`.
+  // عقل إجراءات الملاحظات المدفوعة انتقل إلى الإضافة المدفوعة. المجاني يبقي
+  // مسارات الملاحظات والبوابة والصلاحيات وغلاف الجواب، ولم يبقَ له أي وصول إلى
+  // جدول الملاحظات. خطّ واحد لها: `dracodesk_customer_notes_action`.
+  //
+  // أما الحظر المؤقت اليدوي وحظر IP اليدوي فالمسارات والمحركات والواجهة كلها في
+  // الإضافة المدفوعة؛ لم يبقَ في المجاني سوى الحظر الدائم للحساب وفكّ الحظر
+  // وقراءة الحظر. المسار `/ban` هنا للحظر الدائم فقط ويرفض أي `expires_at`.
   //
   // غلاف مشترك يحوّل جواب المدفوعة إلى استجابة REST. لا مزوّد يردّ = لا عقل، فيكون
   // الجواب 403 بدل تنفيذ محلي (السلوك الآمن: قشرة بلا باب).
@@ -1078,10 +1089,14 @@ function dracodesk_register_admin_customer_details(){
     }
   ));
 
+  // Permanent customer ban only (free). Temporary manual bans are created by
+  // the paid add-on on its own REST route; a request carrying an expiry here
+  // must be rejected explicitly so it can never fall through and create an
+  // unintended permanent ban.
   register_rest_route('dracodesk/v1','/admin/customers/(?P<id>\d+)/ban',array(
     'methods'=> 'POST',
     'permission_callback'=> 'dracodesk_rest_admin_permission',
-    'callback'=> function(WP_REST_Request $req) use ($dispatch){
+    'callback'=> function(WP_REST_Request $req){
       global $wpdb;
       $cid = (int) $req->get_param('id');
       $p = dracodesk_table_prefix();
@@ -1090,26 +1105,21 @@ function dracodesk_register_admin_customer_details(){
       $body = $req->get_json_params();
       if (!is_array($body)) $body = array();
 
-      // تشخيص الفعل فقط، لا قراره: تاريخ انتهاء موجود = حظر مؤقت، وغيابه = حظر دائم.
-      // الحظر المؤقت عقله في المدفوعة (حساب المدة + التحقق + البناء)، والدائم
-      // قرار حرّ ينفَّذ هنا مع فكّه الحرّ في `/unban` أدناه.
       // A non-text expires_at (array/object) must never fall through to the
-      // permanent branch: sanitize_text_field() turns an array into '' and the
-      // customer would be banned forever. Reject it explicitly.
+      // permanent branch. Any non-empty expiry is a temporary-ban request,
+      // which is not handled by the free permanent endpoint.
       if (isset($body['expires_at']) && !is_string($body['expires_at']) && !is_numeric($body['expires_at'])){
         return new WP_REST_Response(array('success'=>false,'error'=>'invalid_duration'),400);
       }
-      $expires_raw = isset($body['expires_at']) ? sanitize_text_field($body['expires_at']) : '';
+      $expires_raw = isset($body['expires_at']) ? sanitize_text_field((string)$body['expires_at']) : '';
       if ($expires_raw !== ''){
-        return $dispatch(apply_filters('dracodesk_temporary_ban_action', null, $cid, $body, array(
-          'user_id' => get_current_user_id(),
-        )));
+        return new WP_REST_Response(array('success'=>false,'error'=>'invalid_duration'),400);
       }
 
       $reason = isset($body['reason']) ? sanitize_text_field($body['reason']) : '';
       $exists = function_exists('dracodesk_get_customer_ban') ? dracodesk_get_customer_ban($cid) : null;
       if ($exists){ return new WP_REST_Response(array('success'=>false,'error'=>'already_banned'),409); }
-      $ok = function_exists('dracodesk_ban_customer') ? dracodesk_ban_customer($cid, $reason, null) : false;
+      $ok = function_exists('dracodesk_ban_customer') ? dracodesk_ban_customer($cid, $reason) : false;
       if (!$ok){ return new WP_REST_Response(array('success'=>false,'error'=>'insert_failed'),500); }
       return new WP_REST_Response(array('success'=>true),200);
     }
@@ -1131,29 +1141,10 @@ function dracodesk_register_admin_customer_details(){
     }
   ));
 
-  register_rest_route('dracodesk/v1','/admin/customers/(?P<id>\d+)/ip-ban',array(
-    'methods'=> 'POST',
-    'permission_callback'=> 'dracodesk_rest_admin_permission',
-    'callback'=> function(WP_REST_Request $req) use ($dispatch){
-      // Creating a manual IP ban is a paid action; the engine itself is free.
-      if (!dracodesk_rest_module_allows('manual_ip_ban')){
-        return dracodesk_rest_module_locked_response();
-      }
-      $cid = (int) $req->get_param('id');
-      $body = $req->get_json_params();
-      if (!is_array($body)) $body = array();
-      $result = apply_filters('dracodesk_ip_ban_action', null, $cid, $body, array(
-        'user_id' => get_current_user_id(),
-      ));
-      // An IP ban is an authentication ban for the targeted customer too:
-      // revoke their sessions immediately so an unban before their next
-      // request cannot leave a pre-ban token alive.
-      if (is_array($result) && !empty($result['success']) && function_exists('dracodesk_destroy_all_sessions')){
-        dracodesk_destroy_all_sessions($cid);
-      }
-      return $dispatch($result);
-    }
-  ));
+  // Manual IP ban creation (temporary or permanent, auth_only or site_wide) is
+  // a paid capability owned entirely by the DracoDesk Pro add-on, including its
+  // `/admin/customers/{id}/ip-ban` route, engine and admin UI. The free core
+  // keeps only reading/enforcing existing rows and the free unban routes below.
 
   register_rest_route('dracodesk/v1','/admin/customers/(?P<id>\d+)/ip-unban',array(
     'methods'=> 'POST',
